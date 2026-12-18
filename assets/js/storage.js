@@ -268,6 +268,11 @@
     var fw1 = buildStandardCriteria('FW-V1');
     var fw2 = buildStandardCriteria('FW-V2');
     var fw3 = buildStandardCriteria('FW-V3');
+    var fwCol = buildStandardCriteria('FW-COL-ABC-1');
+    fwCol.standards.forEach(function (s) {
+      if (s.id === 'STD-1') s.weightage = 20;
+      else if (s.id === 'STD-4') s.weightage = 5;
+    });
 
     // Add a supplementary criterion example created by ABC Business School (excluded from official scoring)
     fw2.criteria.push({
@@ -361,6 +366,27 @@
         history: [
           { date: '2026-08-01', action: 'Cloned from V2.0 into Draft', user: 'Super Admin' },
           { date: '2026-11-20', action: 'Updated Standard 6 & 7 guidelines', user: 'Super Admin' }
+        ]
+      },
+      {
+        id: 'FW-COL-ABC-1',
+        name: 'ABC Internal Quality & Assurance Framework',
+        version: '1.0',
+        effectiveYear: 2026,
+        status: 'Active',
+        isCollegeCustom: true,
+        institutionId: 'INST-001',
+        institutionName: 'ABC Business School',
+        applicability: ['Business School'],
+        description: 'Internal institution-defined quality benchmark customized for ABC Business School continuous improvement.',
+        scoreConfig: { maxScore: 100, passThreshold: 75 },
+        adminOverride: null,
+        standards: fwCol.standards,
+        criteria: fwCol.criteria,
+        createdAt: '2026-02-01',
+        updatedAt: '2026-02-10',
+        history: [
+          { date: '2026-02-01', action: 'Created Custom College Framework', user: 'ABC Business School' }
         ]
       }
     ];

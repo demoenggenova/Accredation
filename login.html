@@ -345,7 +345,7 @@
       document.getElementById('togglePasswordBtn').addEventListener('click', function () {
         var isPwd = passInput.type === 'password';
         passInput.type = isPwd ? 'text' : 'password';
-        this.innerHTML = isPwd ? '<i class="bi bi-eye-fill-slash-fill"></i>' : '<i class="bi bi-eye-fill"></i>';
+        this.innerHTML = isPwd ? '<i class="bi bi-eye-slash-fill"></i>' : '<i class="bi bi-eye-fill"></i>';
       });
 
       document.getElementById('loginForm').addEventListener('submit', function (e) {

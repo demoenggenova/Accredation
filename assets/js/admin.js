@@ -469,7 +469,7 @@
     function render() {
       var data = Storage.getData();
       var tbody = document.getElementById('frameworksTableBody');
-      tbody.innerHTML = data.frameworks.map(function (f) {
+      tbody.innerHTML = data.frameworks.filter(function (f) { return !f.isCollegeCustom; }).map(function (f) {
         var officialCount = (f.criteria || []).filter(function (c) { return !c.isSupplementary; }).length;
         return '<tr>' +
           '<td><div class="fw-bold text-navy">' + App.escapeHtml(f.name) + '</div><div class="small text-muted">Version ' + App.escapeHtml(f.version) + ' • ' + App.escapeHtml(f.id) + '</div></td>' +
@@ -490,6 +490,30 @@
             : '') +
           '</td></tr>';
       }).join('');
+
+      var customBody = document.getElementById('collegeCustomFrameworksBody');
+      if (customBody) {
+        var customFws = data.frameworks.filter(function (f) { return !!f.isCollegeCustom; });
+        customBody.innerHTML = customFws.length ? customFws.map(function (f) {
+          var sc = f.scoreConfig || { maxScore: 100, passThreshold: 75 };
+          var ov = f.adminOverride;
+          var ovBadge = '<span class="badge bg-light text-dark border">Pending Review</span>';
+          if (ov) {
+            var cls = ov.locked ? 'bg-danger' : (ov.status === 'Enforce Official Weights' ? 'bg-warning text-dark' : 'bg-success');
+            ovBadge = '<span class="badge ' + cls + '">' + App.escapeHtml(ov.status) + '</span>' +
+              (ov.remarks ? '<div class="small text-muted mt-1">' + App.escapeHtml(ov.remarks) + '</div>' : '');
+          }
+          return '<tr>' +
+            '<td><div class="fw-bold text-navy">' + App.escapeHtml(f.name) + '</div><div class="small text-muted">v' + App.escapeHtml(f.version) + ' • ' + App.escapeHtml(f.id) + ' (' + f.effectiveYear + ')</div></td>' +
+            '<td><span class="fw-semibold">' + App.escapeHtml(f.institutionName || f.institutionId || '-') + '</span></td>' +
+            '<td class="small"><div>Max: <strong>' + sc.maxScore + '</strong> | Pass: <strong>' + sc.passThreshold + '%</strong></div><div class="text-muted">' + (f.standards ? f.standards.length : 0) + ' Standards / ' + (f.criteria ? f.criteria.length : 0) + ' Criteria</div></td>' +
+            '<td>' + ovBadge + '</td>' +
+            '<td class="text-end text-nowrap">' +
+            '<button class="btn btn-outline-navy btn-sm me-1 preview-custom-fw-btn" data-id="' + f.id + '" title="Preview"><i class="bi bi-eye-fill"></i></button>' +
+            '<button class="btn btn-primary btn-sm override-fw-btn" data-id="' + f.id + '"><i class="bi bi-sliders me-1"></i>Admin Override</button>' +
+            '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="text-center text-muted py-4">No institution custom frameworks created yet.</td></tr>';
+      }
     }
 
     function openFwModal(fwId) {
@@ -619,6 +643,122 @@
       App.showToast('Framework cloned as Draft.', 'success');
       render();
     });
+
+    function updateOvWeightSum() {
+      var sum = 0;
+      document.querySelectorAll('.ov-weight-input').forEach(function (inp) {
+        sum += Number(inp.value) || 0;
+      });
+      var badge = document.getElementById('ovWeightSumBadge');
+      if (badge) {
+        badge.textContent = 'Total: ' + sum + '%';
+        badge.className = 'badge ' + (Math.abs(sum - 100) < 0.01 ? 'bg-success' : 'bg-danger');
+      }
+      return sum;
+    }
+
+    var customBodyEl = document.getElementById('collegeCustomFrameworksBody');
+    if (customBodyEl) {
+      customBodyEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+        var id = btn.getAttribute('data-id');
+        var data = Storage.getData();
+        var fw = getFramework(data, id);
+        if (!fw) return;
+
+        if (btn.classList.contains('preview-custom-fw-btn')) {
+          document.getElementById('fwPreviewBody').innerHTML = FW.buildPreviewHtml(fw);
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('frameworkPreviewModal')).show();
+        } else if (btn.classList.contains('override-fw-btn')) {
+          var sc = fw.scoreConfig || { maxScore: 100, passThreshold: 75 };
+          var ov = fw.adminOverride || {};
+          document.getElementById('ovFwId').value = fw.id;
+          document.getElementById('ovFwSummary').innerHTML =
+            '<strong>' + App.escapeHtml(fw.name) + '</strong> (v' + App.escapeHtml(fw.version) + ') &bull; Institution: <strong>' +
+            App.escapeHtml(fw.institutionName || fw.institutionId || '-') + '</strong>';
+          document.getElementById('ovActionSelect').value = ov.status || 'Override Approved';
+          document.getElementById('ovMaxScore').value = sc.maxScore || 100;
+          document.getElementById('ovPassThreshold').value = sc.passThreshold || 75;
+          document.getElementById('ovRemarksInput').value = ov.remarks || '';
+          document.getElementById('ovStandardsBody').innerHTML = (fw.standards || []).map(function (s) {
+            return '<tr><td><strong>' + App.escapeHtml(s.code) + '</strong></td><td>' + App.escapeHtml(s.name) + '</td>' +
+              '<td><input type="number" class="form-control form-control-sm ov-weight-input" data-std="' + s.id + '" value="' + s.weightage + '" min="0" max="100"></td></tr>';
+          }).join('');
+          document.querySelectorAll('.ov-weight-input').forEach(function (inp) {
+            inp.addEventListener('input', updateOvWeightSum);
+          });
+          updateOvWeightSum();
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('adminOverrideModal')).show();
+        }
+      });
+    }
+
+    var ovActionSel = document.getElementById('ovActionSelect');
+    if (ovActionSel) {
+      ovActionSel.addEventListener('change', function () {
+        if (ovActionSel.value === 'Enforce Official Weights') {
+          var inputs = document.querySelectorAll('.ov-weight-input');
+          var official = [15, 15, 15, 10, 15, 15, 15];
+          if (inputs.length === official.length) {
+            inputs.forEach(function (inp, idx) { inp.value = official[idx]; });
+          } else if (inputs.length > 0) {
+            var even = Math.floor(100 / inputs.length);
+            var rem = 100 - even * inputs.length;
+            inputs.forEach(function (inp, idx) { inp.value = even + (idx === 0 ? rem : 0); });
+          }
+          updateOvWeightSum();
+        }
+      });
+    }
+
+    var ovForm = document.getElementById('adminOverrideForm');
+    if (ovForm) {
+      ovForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var sum = updateOvWeightSum();
+        if (Math.abs(sum - 100) >= 0.01) {
+          App.showToast('Standard weights must total exactly 100% (currently ' + sum + '%).', 'danger');
+          return;
+        }
+        var fwId = document.getElementById('ovFwId').value;
+        var action = document.getElementById('ovActionSelect').value;
+        var maxScore = Number(document.getElementById('ovMaxScore').value) || 100;
+        var passThreshold = Number(document.getElementById('ovPassThreshold').value) || 75;
+        var remarks = document.getElementById('ovRemarksInput').value.trim();
+        var weightMap = {};
+        document.querySelectorAll('.ov-weight-input').forEach(function (inp) {
+          weightMap[inp.getAttribute('data-std')] = Number(inp.value) || 0;
+        });
+        var today = new Date().toISOString().slice(0, 10);
+
+        Storage.update(function (d) {
+          var fw = getFramework(d, fwId);
+          if (!fw) return;
+          fw.scoreConfig = { maxScore: maxScore, passThreshold: passThreshold };
+          (fw.standards || []).forEach(function (s) {
+            if (weightMap[s.id] !== undefined) s.weightage = weightMap[s.id];
+          });
+          (fw.criteria || []).forEach(function (cr) { cr.maxScore = maxScore; });
+          fw.adminOverride = {
+            status: action,
+            locked: action === 'Locked by Admin',
+            remarks: remarks || (action === 'Locked by Admin' ? 'Custom edits locked by Super Admin.' : 'Score setup reviewed and overridden by Super Admin.'),
+            maxScore: maxScore,
+            passThreshold: passThreshold,
+            overriddenBy: 'Super Admin',
+            updatedAt: today
+          };
+          fw.updatedAt = today;
+          fw.history = fw.history || [];
+          fw.history.unshift({ date: today, action: 'Admin Override: ' + action, user: 'Super Admin' });
+        });
+        Storage.logAudit('Super Admin', 'Framework Override', 'Applied ' + action + ' on ' + fwId);
+        bootstrap.Modal.getInstance(document.getElementById('adminOverrideModal')).hide();
+        App.showToast('Admin framework override applied.', 'success');
+        render();
+      });
+    }
 
     render();
   };
@@ -1432,7 +1572,7 @@
           '<td class="text-end text-nowrap">' +
           '<button class="btn btn-outline-navy btn-sm me-1 view-inv-btn" data-id="' + p.id + '"><i class="bi bi-file-text-fill"></i> Invoice</button>' +
           (p.status === 'Paid'
-            ? '<button class="btn btn-outline-success btn-sm view-rcpt-btn" data-id="' + p.id + '"><i class="bi bi-receipt-cutoff"></i> Receipt</button>'
+            ? '<button class="btn btn-outline-success btn-sm view-rcpt-btn" data-id="' + p.id + '"><i class="bi bi-credit-card-fill"></i> Receipt</button>'
             : '<button class="btn btn-teal btn-sm mark-paid-btn" data-id="' + p.id + '">Mark Paid</button>') +
           '</td></tr>';
       }).join('');

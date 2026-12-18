@@ -624,26 +624,92 @@
   College.initFramework = function () {
     App.initShell({ portalType: 'college', activePage: 'framework', pageTitle: 'Framework & Criteria Workspace', breadcrumbs: ['Framework & Criteria'] });
     document.getElementById('pageHeaderActions').innerHTML =
-      '<button class="btn btn-outline-navy btn-sm" id="addSuppCriterionBtn"><i class="bi bi-plus-circle-fill me-1"></i>Add Supplementary Criterion</button>';
+      '<div class="d-flex flex-wrap gap-2">' +
+      '<button class="btn btn-outline-teal btn-sm" id="createCollegeFwBtn"><i class="bi bi-layers-fill me-1"></i>Create Custom Framework</button>' +
+      '<button class="btn btn-outline-primary btn-sm" id="collegeScoreSetupBtn"><i class="bi bi-sliders me-1"></i>Score Setup</button>' +
+      '<button class="btn btn-outline-navy btn-sm" id="addSuppCriterionBtn"><i class="bi bi-plus-circle-fill me-1"></i>Add Supplementary Criterion</button>' +
+      '</div>';
 
-    var ctx = getContext();
+    var wsFwSel = document.getElementById('wsFrameworkSelect');
     var stdSelect = document.getElementById('wsStdFilter');
-    stdSelect.innerHTML = '<option value="">All Standards</option>' + ctx.fw.standards.map(function (s) {
-      return '<option value="' + s.id + '">' + App.escapeHtml(s.code + ': ' + s.name) + '</option>';
-    }).join('');
-
     var yearSel = document.getElementById('wsYearFilter');
+    var ctx = getContext();
     yearSel.value = ctx.year;
+
+    function getCollegeFrameworks(c) {
+      var list = [c.fw];
+      (c.data.frameworks || []).forEach(function (f) {
+        if (f.isCollegeCustom && f.institutionId === c.inst.id && f.id !== c.fw.id) {
+          list.push(f);
+        }
+      });
+      return list;
+    }
+
+    function populateFrameworkSelector(preferId) {
+      var c = getContext();
+      var list = getCollegeFrameworks(c);
+      var currentVal = preferId || wsFwSel.value || c.fw.id;
+      wsFwSel.innerHTML = list.map(function (f) {
+        var tag = f.isCollegeCustom ? ' [Institution Custom]' : ' [Official ACBSP]';
+        return '<option value="' + f.id + '">' + App.escapeHtml(f.name + ' (v' + f.version + ')' + tag) + '</option>';
+      }).join('');
+      if (list.some(function (f) { return f.id === currentVal; })) {
+        wsFwSel.value = currentVal;
+      } else {
+        wsFwSel.value = c.fw.id;
+      }
+    }
+
+    function getSelectedFramework(c) {
+      var id = wsFwSel.value;
+      var found = (c.data.frameworks || []).find(function (f) { return f.id === id; });
+      return found || c.fw;
+    }
+
+    function populateStdFilter(activeFw) {
+      var prev = stdSelect.value;
+      stdSelect.innerHTML = '<option value="">All Standards</option>' + activeFw.standards.map(function (s) {
+        return '<option value="' + s.id + '">' + App.escapeHtml(s.code + ': ' + s.name + ' (' + s.weightage + '%)') + '</option>';
+      }).join('');
+      if (activeFw.standards.some(function (s) { return s.id === prev; })) {
+        stdSelect.value = prev;
+      }
+    }
+
+    populateFrameworkSelector();
+    populateStdFilter(getSelectedFramework(ctx));
 
     function render() {
       var c = getContext();
+      var activeFw = getSelectedFramework(c);
       var yr = yearSel.value;
       var sf = stdSelect.value;
       var stf = document.getElementById('wsStatusFilter').value;
 
-      document.getElementById('wsFwHeaderBadge').textContent = c.fw.name + ' (v' + c.fw.version + ')';
+      var sc = activeFw.scoreConfig || { maxScore: 100, passThreshold: 75 };
+      document.getElementById('wsFwHeaderBadge').textContent =
+        activeFw.name + ' (v' + activeFw.version + ') • Max ' + sc.maxScore + ' | Pass ' + sc.passThreshold + '%';
 
-      var criteria = c.fw.criteria.filter(function (cr) {
+      var bannerEl = document.getElementById('wsAdminOverrideBanner');
+      if (activeFw.isCollegeCustom && activeFw.adminOverride) {
+        var ov = activeFw.adminOverride;
+        bannerEl.className = 'alert ' + (ov.locked ? 'alert-danger' : 'alert-warning') + ' py-2 px-3 small mb-3';
+        bannerEl.innerHTML = '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">' +
+          '<div><i class="bi bi-shield-lock-fill me-1"></i><strong>Super Admin Override Active (' + App.escapeHtml(ov.status) + '):</strong> ' +
+          App.escapeHtml(ov.remarks || 'Score setup adjusted by accreditation administrator.') +
+          (ov.locked ? ' <span class="badge bg-danger ms-1">Locked</span>' : '') + '</div>' +
+          '<span class="text-muted">Updated ' + App.escapeHtml(ov.updatedAt || '-') + '</span></div>';
+        bannerEl.classList.remove('d-none');
+      } else if (activeFw.isCollegeCustom) {
+        bannerEl.className = 'alert alert-info py-2 px-3 small mb-3';
+        bannerEl.innerHTML = '<i class="bi bi-layers-fill me-1"></i><strong>Institution Custom Framework:</strong> Custom score weights and criteria are active for internal quality tracking. Super Admin retains review and override control.';
+        bannerEl.classList.remove('d-none');
+      } else {
+        bannerEl.classList.add('d-none');
+      }
+
+      var criteria = activeFw.criteria.filter(function (cr) {
         if (cr.isSupplementary && cr.institutionId && cr.institutionId !== c.inst.id) return false;
         if (sf && cr.standardId !== sf) return false;
         var resp = c.data.responses[c.inst.id + '::' + yr + '::' + cr.id];
@@ -655,7 +721,7 @@
       var docs = c.data.documents.filter(function (d) { return d.institutionId === c.inst.id && d.academicYear === yr; });
 
       document.getElementById('workspaceCriteriaList').innerHTML = criteria.length ? criteria.map(function (cr) {
-        var std = c.fw.standards.find(function (s) { return s.id === cr.standardId; });
+        var std = activeFw.standards.find(function (s) { return s.id === cr.standardId; });
         var key = c.inst.id + '::' + yr + '::' + cr.id;
         var resp = c.data.responses[key] || { status: 'Pending', assignedDepartment: 'Office of the Dean', responseText: '', selfScore: '' };
         var linked = docs.filter(function (d) { return d.criterionId === cr.id; });
@@ -663,18 +729,19 @@
         return '<div class="enterprise-card mb-3">' +
           '<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">' +
           '<div class="d-flex flex-wrap align-items-center gap-2 min-w-0">' +
-          (cr.isSupplementary ? '<span class="supplementary-badge">Institution-Defined Supplementary</span>' : '<span class="badge bg-navy-soft">' + (std ? std.code : cr.standardId) + '</span>') +
+          (cr.isSupplementary ? '<span class="supplementary-badge">Institution-Defined Supplementary</span>' : '<span class="badge bg-navy-soft">' + (std ? App.escapeHtml(std.code + ' (' + std.weightage + '%)') : App.escapeHtml(cr.standardId)) + '</span>') +
           '<strong class="text-navy">' + App.escapeHtml(cr.code + ' — ' + cr.name) + '</strong>' +
+          '<span class="badge bg-light text-dark border">Max: ' + (cr.maxScore || 100) + ' | Wt: ' + (cr.weightage || 0) + '%</span>' +
           '</div>' +
           '<div class="d-flex align-items-center gap-2 flex-shrink-0">' + App.statusBadge(resp.status || 'Pending') +
-          '<button class="btn btn-primary btn-sm py-1 px-2 open-cr-edit-btn" data-id="' + cr.id + '"><i class="bi bi-pencil-fill-square me-1"></i>Edit Response</button></div></div>' +
+          '<button class="btn btn-primary btn-sm py-1 px-2 open-cr-edit-btn" data-id="' + cr.id + '"><i class="bi bi-pencil-square me-1"></i>Edit Response</button></div></div>' +
           '<div class="card-body">' +
           '<div class="row g-3 small">' +
           '<div class="col-lg-6">' +
           '<div class="workspace-section-box">' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-info-circle-fill text-teal me-1"></i>Criterion Description</strong><div>' + App.escapeHtml(cr.description) + '</div></div>' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-journal-check text-primary me-1"></i>Evaluation Guidelines</strong><div class="text-muted">' + App.escapeHtml(cr.guidelines) + '</div></div>' +
-          '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-diagram-2-fill text-navy me-1"></i>Sub-Criteria</strong><div>' + ((cr.subCriteria && cr.subCriteria.length) ? cr.subCriteria.map(function (sc) { return '<div class="text-muted">&bull; ' + App.escapeHtml(sc) + '</div>'; }).join('') : '<span class="text-muted">None</span>') + '</div></div>' +
+          '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-diagram-2-fill text-navy me-1"></i>Sub-Criteria</strong><div>' + ((cr.subCriteria && cr.subCriteria.length) ? cr.subCriteria.map(function (scItem) { return '<div class="text-muted">&bull; ' + App.escapeHtml(scItem) + '</div>'; }).join('') : '<span class="text-muted">None</span>') + '</div></div>' +
           '<div><strong class="text-navy d-block mb-1"><i class="bi bi-file-earmark-text-fill text-teal me-1"></i>Required Documents</strong><div class="d-flex flex-wrap gap-1">' +
           (cr.requiredEvidence || []).map(function (re) { return '<span class="evidence-chip">' + App.escapeHtml(re) + '</span>'; }).join('') +
           '</div></div></div></div>' +
@@ -706,8 +773,9 @@
       if (guardReadOnly()) return;
       var crId = btn.getAttribute('data-id');
       var c = getContext();
+      var activeFw = getSelectedFramework(c);
       var yr = yearSel.value;
-      var cr = c.fw.criteria.find(function (x) { return x.id === crId; });
+      var cr = activeFw.criteria.find(function (x) { return x.id === crId; });
       var resp = c.data.responses[c.inst.id + '::' + yr + '::' + crId] || {};
 
       document.getElementById('editCrId').value = crId;
@@ -724,6 +792,7 @@
     document.getElementById('editCriterionResponseForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var c = getContext();
+      var activeFw = getSelectedFramework(c);
       var yr = yearSel.value;
       var crId = document.getElementById('editCrId').value;
       var dept = document.getElementById('editCrDept').value;
@@ -734,7 +803,7 @@
       Storage.update(function (d) {
         var key = c.inst.id + '::' + yr + '::' + crId;
         if (!d.responses[key]) {
-          d.responses[key] = { institutionId: c.inst.id, academicYear: yr, frameworkId: c.fw.id, criterionId: crId };
+          d.responses[key] = { institutionId: c.inst.id, academicYear: yr, frameworkId: activeFw.id, criterionId: crId };
         }
         d.responses[key].assignedDepartment = dept;
         d.responses[key].status = status;
@@ -746,26 +815,216 @@
       render();
     });
 
+    document.getElementById('createCollegeFwBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      document.getElementById('collegeCustomFwForm').reset();
+      document.getElementById('colFwVersion').value = '1.0';
+      document.getElementById('colFwYear').value = new Date().getFullYear();
+      document.getElementById('colFwPassScore').value = 75;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('collegeCustomFwModal')).show();
+    });
+
+    document.getElementById('collegeCustomFwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = getContext();
+      var name = document.getElementById('colFwName').value.trim();
+      var ver = document.getElementById('colFwVersion').value.trim();
+      var yr = Number(document.getElementById('colFwYear').value);
+      var passScore = Number(document.getElementById('colFwPassScore').value) || 75;
+      var tplMode = document.getElementById('colFwTemplate').value;
+      var desc = document.getElementById('colFwDesc').value.trim();
+      var newId = 'FW-COL-' + c.inst.id + '-' + Date.now().toString().slice(-4);
+      var today = new Date().toISOString().slice(0, 10);
+
+      var newStds = [];
+      var newCrits = [];
+      if (tplMode === 'clone') {
+        newStds = JSON.parse(JSON.stringify(c.fw.standards));
+        newCrits = JSON.parse(JSON.stringify(c.fw.criteria.filter(function (cr) { return !cr.isSupplementary; }))).map(function (cr) {
+          cr.frameworkId = newId;
+          cr.effectiveFrameworkVersion = newId;
+          return cr;
+        });
+      } else {
+        newStds = [
+          { id: 'CSTD-1', code: 'INT-1', name: 'Institutional Governance & Strategy', weightage: 35 },
+          { id: 'CSTD-2', code: 'INT-2', name: 'Academic Quality & Assurance of Learning', weightage: 35 },
+          { id: 'CSTD-3', code: 'INT-3', name: 'Faculty Excellence & Student Outcomes', weightage: 30 }
+        ];
+        newCrits = [
+          {
+            id: newId + '-C1', frameworkId: newId, standardId: 'CSTD-1', code: 'INT-1.1',
+            name: 'Internal Governance & Strategic KPIs',
+            description: 'Institutional governance effectiveness and strategic milestone execution.',
+            guidelines: 'Verify annual strategic plan review and academic board minutes.',
+            requiredEvidence: ['Strategic Plan Review.pdf'], maxScore: 100, weightage: 100, mandatory: true,
+            applicableTypes: [c.inst.type], effectiveFrameworkVersion: newId,
+            scoringRules: 'Custom college score setup.', subCriteria: ['1.1.a Board Oversight'], order: 1, isSupplementary: false
+          },
+          {
+            id: newId + '-C2', frameworkId: newId, standardId: 'CSTD-2', code: 'INT-2.1',
+            name: 'Curriculum Currency & Assessment Rubrics',
+            description: 'Periodic syllabus review and course-level outcome mapping.',
+            guidelines: 'Check annual program review reports and rubric calibration logs.',
+            requiredEvidence: ['Assurance of Learning Report.pdf'], maxScore: 100, weightage: 100, mandatory: true,
+            applicableTypes: [c.inst.type], effectiveFrameworkVersion: newId,
+            scoringRules: 'Custom college score setup.', subCriteria: ['2.1.a Outcome Tracking'], order: 2, isSupplementary: false
+          },
+          {
+            id: newId + '-C3', frameworkId: newId, standardId: 'CSTD-3', code: 'INT-3.1',
+            name: 'Faculty Development & Graduate Placement',
+            description: 'Faculty research support and student career placement outcomes.',
+            guidelines: 'Review faculty qualification matrix and alumni placement statistics.',
+            requiredEvidence: ['Faculty Qualification Matrix.xlsx'], maxScore: 100, weightage: 100, mandatory: true,
+            applicableTypes: [c.inst.type], effectiveFrameworkVersion: newId,
+            scoringRules: 'Custom college score setup.', subCriteria: ['3.1.a Career Outcomes'], order: 3, isSupplementary: false
+          }
+        ];
+      }
+
+      Storage.update(function (d) {
+        d.frameworks.push({
+          id: newId,
+          name: name,
+          version: ver,
+          effectiveYear: yr,
+          status: 'Active',
+          isCollegeCustom: true,
+          institutionId: c.inst.id,
+          institutionName: c.inst.name,
+          applicability: [c.inst.type],
+          description: desc || 'Custom institutional framework created by ' + c.inst.name + '.',
+          scoreConfig: { maxScore: 100, passThreshold: passScore },
+          adminOverride: null,
+          standards: newStds,
+          criteria: newCrits,
+          createdAt: today,
+          updatedAt: today,
+          history: [{ date: today, action: 'Created Custom College Framework', user: c.inst.name }]
+        });
+      });
+      Storage.logAudit(c.inst.name, 'College Framework', 'Created custom framework ' + name + ' (v' + ver + ')');
+      bootstrap.Modal.getInstance(document.getElementById('collegeCustomFwModal')).hide();
+      populateFrameworkSelector(newId);
+      populateStdFilter(getSelectedFramework(getContext()));
+      App.showToast('Custom framework created and selected.', 'success');
+      render();
+    });
+
+    function updateCsWeightSum() {
+      var inputs = document.querySelectorAll('.cs-weight-input');
+      var sum = 0;
+      inputs.forEach(function (inp) { sum += Number(inp.value) || 0; });
+      var badge = document.getElementById('csWeightSumBadge');
+      badge.textContent = 'Total: ' + sum + '%';
+      badge.className = 'badge ' + (Math.abs(sum - 100) < 0.01 ? 'bg-success' : 'bg-danger');
+      return sum;
+    }
+
+    document.getElementById('collegeScoreSetupBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      var c = getContext();
+      var activeFw = getSelectedFramework(c);
+      var sc = activeFw.scoreConfig || { maxScore: 100, passThreshold: 75 };
+      var isLocked = !activeFw.isCollegeCustom || (activeFw.adminOverride && activeFw.adminOverride.locked);
+      var lockAlert = document.getElementById('scoreSetupLockAlert');
+
+      if (!activeFw.isCollegeCustom) {
+        lockAlert.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Official ACBSP framework score weights are governed by Super Admin. Switch to or create an <strong>Institution Custom Framework</strong> to customize weights and thresholds.';
+        lockAlert.classList.remove('d-none');
+      } else if (activeFw.adminOverride && activeFw.adminOverride.locked) {
+        lockAlert.innerHTML = '<i class="bi bi-shield-lock-fill me-1"></i><strong>Locked by Super Admin Override:</strong> ' + App.escapeHtml(activeFw.adminOverride.remarks || 'Score edits are locked by accreditation admin.');
+        lockAlert.classList.remove('d-none');
+      } else {
+        lockAlert.classList.add('d-none');
+      }
+
+      document.getElementById('csMaxScore').value = sc.maxScore || 100;
+      document.getElementById('csPassThreshold').value = sc.passThreshold || 75;
+      document.getElementById('csMaxScore').disabled = isLocked;
+      document.getElementById('csPassThreshold').disabled = isLocked;
+      document.getElementById('csSaveBtn').disabled = isLocked;
+
+      document.getElementById('csStandardsBody').innerHTML = activeFw.standards.map(function (s) {
+        return '<tr>' +
+          '<td><strong>' + App.escapeHtml(s.code) + '</strong></td>' +
+          '<td>' + App.escapeHtml(s.name) + '</td>' +
+          '<td><input type="number" class="form-control form-control-sm cs-weight-input" data-std="' + s.id + '" value="' + s.weightage + '" min="0" max="100" ' + (isLocked ? 'disabled' : '') + '></td>' +
+          '</tr>';
+      }).join('');
+      document.querySelectorAll('.cs-weight-input').forEach(function (inp) {
+        inp.addEventListener('input', updateCsWeightSum);
+      });
+      updateCsWeightSum();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('collegeScoreSetupModal')).show();
+    });
+
+    document.getElementById('collegeScoreSetupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var sum = updateCsWeightSum();
+      if (Math.abs(sum - 100) >= 0.01) {
+        App.showToast('Standard weights must total exactly 100% (currently ' + sum + '%).', 'danger');
+        return;
+      }
+      var c = getContext();
+      var activeFw = getSelectedFramework(c);
+      if (!activeFw.isCollegeCustom) {
+        App.showToast('Official ACBSP frameworks cannot be edited by college users.', 'warning');
+        return;
+      }
+      var maxScore = Number(document.getElementById('csMaxScore').value) || 100;
+      var passThreshold = Number(document.getElementById('csPassThreshold').value) || 75;
+      var weightMap = {};
+      document.querySelectorAll('.cs-weight-input').forEach(function (inp) {
+        weightMap[inp.getAttribute('data-std')] = Number(inp.value) || 0;
+      });
+      var today = new Date().toISOString().slice(0, 10);
+
+      Storage.update(function (d) {
+        var fw = d.frameworks.find(function (f) { return f.id === activeFw.id; });
+        if (!fw) return;
+        fw.scoreConfig = { maxScore: maxScore, passThreshold: passThreshold };
+        fw.standards.forEach(function (s) {
+          if (weightMap[s.id] !== undefined) s.weightage = weightMap[s.id];
+        });
+        fw.criteria.forEach(function (cr) { cr.maxScore = maxScore; });
+        fw.updatedAt = today;
+        fw.history = fw.history || [];
+        fw.history.unshift({ date: today, action: 'Updated Score Setup (Max ' + maxScore + ', Pass ' + passThreshold + '%)', user: c.inst.name });
+      });
+      Storage.logAudit(c.inst.name, 'Score Setup', 'Updated score setup for ' + activeFw.name);
+      bootstrap.Modal.getInstance(document.getElementById('collegeScoreSetupModal')).hide();
+      populateStdFilter(getSelectedFramework(getContext()));
+      App.showToast('Score setup and standard weights saved.', 'success');
+      render();
+    });
+
     document.getElementById('addSuppCriterionBtn').addEventListener('click', function () {
       if (guardReadOnly()) return;
       var c = getContext();
-      document.getElementById('suppStdSelect').innerHTML = c.fw.standards.map(function (s) {
+      var activeFw = getSelectedFramework(c);
+      document.getElementById('suppStdSelect').innerHTML = activeFw.standards.map(function (s) {
         return '<option value="' + s.id + '">' + App.escapeHtml(s.code + ': ' + s.name) + '</option>';
       }).join('');
+      document.getElementById('suppMaxScore').value = (activeFw.scoreConfig && activeFw.scoreConfig.maxScore) || 100;
+      document.getElementById('suppWeight').value = 25;
       bootstrap.Modal.getOrCreateInstance(document.getElementById('suppCriterionModal')).show();
     });
 
     document.getElementById('suppCriterionForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var c = getContext();
+      var activeFw = getSelectedFramework(c);
       var stdId = document.getElementById('suppStdSelect').value;
       var code = document.getElementById('suppCode').value.trim();
       var name = document.getElementById('suppName').value.trim();
       var desc = document.getElementById('suppDesc').value.trim();
       var guide = document.getElementById('suppGuide').value.trim();
+      var maxScore = Number(document.getElementById('suppMaxScore').value) || 100;
+      var weight = Number(document.getElementById('suppWeight').value) || 0;
 
       Storage.update(function (d) {
-        var fw = d.frameworks.find(function (f) { return f.id === c.fw.id; });
+        var fw = d.frameworks.find(function (f) { return f.id === activeFw.id; });
         fw.criteria.push({
           id: 'SUPP-' + c.inst.id + '-' + Date.now().toString().slice(-4),
           frameworkId: fw.id,
@@ -775,8 +1034,8 @@
           description: desc,
           guidelines: guide,
           requiredEvidence: ['Internal Assessment Evidence.pdf'],
-          maxScore: 100,
-          weightage: 0,
+          maxScore: maxScore,
+          weightage: weight,
           mandatory: false,
           applicableTypes: [c.inst.type],
           effectiveFrameworkVersion: fw.id,
@@ -792,6 +1051,10 @@
       render();
     });
 
+    wsFwSel.addEventListener('change', function () {
+      populateStdFilter(getSelectedFramework(getContext()));
+      render();
+    });
     stdSelect.addEventListener('change', render);
     yearSel.addEventListener('change', render);
     document.getElementById('wsStatusFilter').addEventListener('change', render);
@@ -938,12 +1201,32 @@
       if (btn.classList.contains('preview-doc-btn')) {
         document.getElementById('docPreviewTitle').textContent = doc.name + ' (' + doc.version + ')';
         var body = document.getElementById('docPreviewBody');
+        var metaBar = '<div class="d-flex flex-wrap justify-content-between gap-2 small p-2 mb-3 rounded bg-light border">' +
+          '<span><strong>Cycle:</strong> ' + doc.academicYear + ' &bull; <strong>Uploaded By:</strong> ' + App.escapeHtml(doc.uploadedBy) + ' (' + doc.uploadDate + ')</span>' +
+          '<span>' + App.statusBadge(doc.status) + '</span></div>';
+
         if (doc.dataUrl && doc.fileType && doc.fileType.indexOf('image/') === 0) {
-          body.innerHTML = '<img src="' + doc.dataUrl + '" class="img-fluid rounded border" alt="Preview">';
+          body.innerHTML = metaBar + '<img src="' + doc.dataUrl + '" class="img-fluid rounded border" alt="Preview">';
         } else if (doc.dataUrl && doc.fileType === 'application/pdf') {
-          body.innerHTML = '<iframe src="' + doc.dataUrl + '" style="width:100%;height:420px;" class="border rounded"></iframe>';
+          body.innerHTML = metaBar + '<iframe src="' + doc.dataUrl + '" style="width:100%;height:420px;" class="border rounded"></iframe>';
+        } else if (DocMgr.getExtension(doc.name) === 'pdf') {
+          var pdfLines = [
+            'Document: ' + doc.name + ' (' + (doc.version || 'v1.0') + ')',
+            'Academic Year: ' + (doc.academicYear || '-'),
+            'Uploaded By: ' + (doc.uploadedBy || '-') + ' | Date: ' + (doc.uploadDate || '-'),
+            'Status: ' + (doc.status || '-'),
+            'Description: ' + (doc.description || '-'),
+            '----------------------------------------------------------------------'
+          ].concat(String(doc.previewText || 'Sample accreditation evidence document.').split('\n'));
+          var pdfUrl = URL.createObjectURL(DocMgr.buildSimplePdfBlob('ACBSP Accreditation Portal - Evidence Document', pdfLines));
+          body.innerHTML = metaBar + '<iframe src="' + pdfUrl + '" style="width:100%;height:380px;" class="border rounded mb-2"></iframe>' +
+            '<div class="p-2 bg-light border rounded small"><strong>Extracted Text Summary:</strong><pre class="mb-0 mt-1" style="white-space:pre-wrap;">' + App.escapeHtml(doc.previewText || '') + '</pre></div>';
         } else {
-          body.innerHTML = '<div class="p-3 bg-light border rounded"><pre class="mb-0 small" style="white-space:pre-wrap;">' + App.escapeHtml(doc.previewText || 'Document metadata preview.') + '</pre></div>';
+          body.innerHTML = metaBar + '<div class="p-3 bg-light border rounded"><pre class="mb-0 small" style="white-space:pre-wrap;">' + App.escapeHtml(doc.previewText || 'Document metadata preview.') + '</pre></div>';
+        }
+        var dlModalBtn = document.getElementById('docPreviewDownloadBtn');
+        if (dlModalBtn) {
+          dlModalBtn.onclick = function () { DocMgr.downloadDocument(doc); };
         }
         bootstrap.Modal.getOrCreateInstance(document.getElementById('docPreviewModal')).show();
       } else if (btn.classList.contains('dl-doc-btn')) {
@@ -1111,7 +1394,7 @@
           '<td class="text-end text-nowrap">' +
           '<button class="btn btn-outline-navy btn-sm me-1 col-inv-btn" data-id="' + p.id + '"><i class="bi bi-file-text-fill"></i> Invoice</button>' +
           (p.status === 'Paid'
-            ? '<button class="btn btn-outline-success btn-sm col-rcpt-btn" data-id="' + p.id + '"><i class="bi bi-receipt-cutoff"></i> Receipt</button>'
+            ? '<button class="btn btn-outline-success btn-sm col-rcpt-btn" data-id="' + p.id + '"><i class="bi bi-credit-card-fill"></i> Receipt</button>'
             : '<button class="btn btn-teal btn-sm col-pay-btn" data-id="' + p.id + '"><i class="bi bi-credit-card-fill me-1"></i>Pay Now</button>') +
           '</td></tr>';
       }).join('');
@@ -1174,15 +1457,46 @@
   };
 
   /* ------------------------------------------------------------------------
-     5.9 Inspection and Visit Management
+     5.9 Inspection and Visit Management (Add / Edit / Delete; No Checklist)
      ------------------------------------------------------------------------ */
   College.initInspection = function () {
     App.initShell({ portalType: 'college', activePage: 'inspection', pageTitle: 'Site Inspection & Visit Management', breadcrumbs: ['Inspection'] });
+    document.getElementById('pageHeaderActions').innerHTML =
+      '<button class="btn btn-primary btn-sm" id="addVisitBtn"><i class="bi bi-plus-lg me-1"></i>Schedule Visit</button>';
+
+    var visitSelect = document.getElementById('inspVisitSelect');
+
+    function getSelectedVisit(data, instId) {
+      var list = data.inspections.filter(function (x) { return x.institutionId === instId; });
+      if (!list.length) return null;
+      var found = list.find(function (x) { return x.id === visitSelect.value; });
+      return found || list[0];
+    }
 
     function render() {
       var ctx = getContext();
-      var insp = ctx.data.inspections.find(function (x) { return x.institutionId === ctx.inst.id; }) || ctx.data.inspections[0];
-      if (!insp) return;
+      var visits = ctx.data.inspections.filter(function (x) { return x.institutionId === ctx.inst.id; });
+      var prevVal = visitSelect.value;
+      visitSelect.innerHTML = visits.length ? visits.map(function (v) {
+        return '<option value="' + v.id + '">' + App.escapeHtml(v.scheduledDates + ' — ' + v.mode) + '</option>';
+      }).join('') : '<option value="">No visits scheduled</option>';
+      if (prevVal && visits.some(function (v) { return v.id === prevVal; })) visitSelect.value = prevVal;
+
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      document.getElementById('editVisitBtn').disabled = !insp;
+      document.getElementById('deleteVisitBtn').disabled = !insp;
+      document.getElementById('addReqBtn').disabled = !insp;
+      document.getElementById('addAgendaBtn').disabled = !insp;
+
+      if (!insp) {
+        document.getElementById('inspSummaryRow').innerHTML = '<div class="col-12"><div class="alert alert-info small mb-0">No site inspection visits scheduled. Click <strong>Schedule Visit</strong> to add one.</div></div>';
+        document.getElementById('inspPanelList').innerHTML = '';
+        document.getElementById('inspRequirementsList').innerHTML = '';
+        document.getElementById('inspAgendaBody').innerHTML = '';
+        document.getElementById('inspObservationsText').textContent = 'No inspection visit selected.';
+        return;
+      }
+
       var pan = ctx.data.panels.find(function (p) { return p.id === insp.panelId; });
       var members = pan ? (pan.memberIds || []).map(function (rid) {
         var r = ctx.data.reviewers.find(function (x) { return x.id === rid; });
@@ -1190,45 +1504,209 @@
       }) : [];
 
       document.getElementById('inspSummaryRow').innerHTML =
-        '<div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Inspection Dates</div><div class="fw-bold text-navy mt-1">' + App.escapeHtml(insp.scheduledDates) + '</div></div></div>' +
-        '<div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Visit Mode</div><div class="fw-bold text-navy mt-1">' + App.escapeHtml(insp.mode) + '</div></div></div>' +
-        '<div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Assigned Panel</div><div class="fw-bold text-teal mt-1">' + App.escapeHtml(pan ? pan.name.split('–')[0] : '-') + '</div></div></div>' +
-        '<div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Visit Status</div><div class="mt-1">' + App.statusBadge(insp.status) + '</div></div></div>';
+        '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Inspection Dates</div><div class="fw-bold text-navy mt-1">' + App.escapeHtml(insp.scheduledDates) + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Visit Mode</div><div class="fw-bold text-navy mt-1">' + App.escapeHtml(insp.mode) + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Assigned Panel</div><div class="fw-bold text-teal mt-1">' + App.escapeHtml(pan ? pan.name.split('–')[0] : '-') + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-label">Visit Status</div><div class="mt-1">' + App.statusBadge(insp.status) + '</div></div></div>';
 
-      document.getElementById('inspPanelList').innerHTML = members.map(function (m) {
+      document.getElementById('inspPanelList').innerHTML = members.length ? members.map(function (m) {
         return '<li class="list-group-item small"><i class="bi bi-person-badge-fill me-2 text-navy"></i>' + App.escapeHtml(m) + '</li>';
-      }).join('');
+      }).join('') : '<li class="list-group-item small text-muted">No panel assigned yet.</li>';
 
-      document.getElementById('inspRequirementsList').innerHTML = (insp.requirements || []).map(function (r) {
-        return '<li class="list-group-item small"><i class="bi bi-check2 text-teal me-2"></i>' + App.escapeHtml(r) + '</li>';
-      }).join('');
+      var reqs = insp.requirements || [];
+      document.getElementById('inspRequirementsList').innerHTML = reqs.length ? reqs.map(function (r, idx) {
+        return '<li class="list-group-item small d-flex justify-content-between align-items-center gap-2">' +
+          '<span><i class="bi bi-check-circle-fill text-teal me-2"></i>' + App.escapeHtml(r) + '</span>' +
+          '<button class="btn btn-outline-danger btn-sm py-0 px-1 del-req-btn" data-idx="' + idx + '" title="Delete Requirement"><i class="bi bi-trash-fill"></i></button></li>';
+      }).join('') : '<li class="list-group-item small text-muted">No visit requirements added.</li>';
 
-      document.getElementById('inspAgendaBody').innerHTML = (insp.agenda || []).map(function (a) {
-        return '<tr><td class="fw-semibold text-navy">' + App.escapeHtml(a.day) + '</td><td class="text-nowrap">' + App.escapeHtml(a.time) + '</td><td>' + App.escapeHtml(a.session) + '</td><td class="small text-muted">' + App.escapeHtml(a.participants) + '</td></tr>';
-      }).join('');
-
-      document.getElementById('inspChecklistBox').innerHTML = (insp.checklist || []).map(function (c) {
-        return '<div class="form-check mb-2"><input class="form-check-input insp-chk-item" type="checkbox" data-id="' + c.id + '" id="ic_' + c.id + '" ' + (c.completed ? 'checked' : '') + '>' +
-          '<label class="form-check-label small ' + (c.completed ? 'text-decoration-line-through text-muted' : '') + '" for="ic_' + c.id + '">' + App.escapeHtml(c.item) + '</label></div>';
-      }).join('');
+      var agenda = insp.agenda || [];
+      document.getElementById('inspAgendaBody').innerHTML = agenda.length ? agenda.map(function (a, idx) {
+        return '<tr><td class="fw-semibold text-navy">' + App.escapeHtml(a.day) + '</td><td class="text-nowrap">' + App.escapeHtml(a.time) + '</td><td>' + App.escapeHtml(a.session) + '</td><td class="small text-muted">' + App.escapeHtml(a.participants) + '</td>' +
+          '<td class="text-end text-nowrap">' +
+          '<button class="btn btn-outline-navy btn-sm py-0 px-1 me-1 edit-ag-btn" data-idx="' + idx + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+          '<button class="btn btn-outline-danger btn-sm py-0 px-1 del-ag-btn" data-idx="' + idx + '" title="Delete"><i class="bi bi-trash-fill"></i></button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="text-center text-muted py-3">No agenda sessions added yet.</td></tr>';
 
       document.getElementById('inspObservationsText').textContent = insp.observations || 'No observations recorded yet.';
     }
 
-    document.getElementById('inspChecklistBox').addEventListener('change', function (e) {
-      if (!e.target.classList.contains('insp-chk-item')) return;
-      if (guardReadOnly()) { e.target.checked = !e.target.checked; return; }
-      var chkId = e.target.getAttribute('data-id');
+    function openVisitModal(visit) {
       var ctx = getContext();
+      document.getElementById('inspPanelSelect').innerHTML = '<option value="">-- None --</option>' + ctx.data.panels.map(function (p) {
+        return '<option value="' + p.id + '">' + App.escapeHtml(p.name) + '</option>';
+      }).join('');
+      document.getElementById('inspVisitModalTitle').textContent = visit ? 'Edit Inspection Visit' : 'Schedule New Inspection Visit';
+      document.getElementById('inspVisitEditId').value = visit ? visit.id : '';
+      document.getElementById('inspDatesInput').value = visit ? visit.scheduledDates : '';
+      document.getElementById('inspModeInput').value = visit ? visit.mode : 'On-Site Peer Visit';
+      document.getElementById('inspPanelSelect').value = visit ? (visit.panelId || '') : '';
+      document.getElementById('inspStatusSelect').value = visit ? visit.status : 'Scheduled';
+      document.getElementById('inspObsInput').value = visit ? (visit.observations || '') : '';
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('inspVisitModal')).show();
+    }
+
+    document.getElementById('addVisitBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      openVisitModal(null);
+    });
+
+    document.getElementById('editVisitBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (insp) openVisitModal(insp);
+    });
+
+    document.getElementById('deleteVisitBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (!insp) return;
+      App.confirmAction('Delete Inspection Visit', 'Remove scheduled visit <strong>' + App.escapeHtml(insp.scheduledDates) + '</strong>?', function () {
+        Storage.update(function (d) {
+          d.inspections = d.inspections.filter(function (x) { return x.id !== insp.id; });
+        });
+        App.showToast('Inspection visit deleted.', 'success');
+        render();
+      }, 'btn-danger');
+    });
+
+    document.getElementById('inspVisitForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ctx = getContext();
+      var editId = document.getElementById('inspVisitEditId').value;
+      var payload = {
+        scheduledDates: document.getElementById('inspDatesInput').value.trim(),
+        mode: document.getElementById('inspModeInput').value.trim(),
+        panelId: document.getElementById('inspPanelSelect').value,
+        status: document.getElementById('inspStatusSelect').value,
+        observations: document.getElementById('inspObsInput').value.trim()
+      };
+      var newId = null;
       Storage.update(function (d) {
-        var insp = d.inspections.find(function (x) { return x.institutionId === ctx.inst.id; }) || d.inspections[0];
-        var item = insp.checklist.find(function (c) { return c.id === chkId; });
-        if (item) item.completed = e.target.checked;
+        if (editId) {
+          var existing = d.inspections.find(function (x) { return x.id === editId; });
+          if (existing) Object.assign(existing, payload);
+        } else {
+          newId = 'INSP-' + Date.now().toString().slice(-5);
+          d.inspections.unshift(Object.assign({
+            id: newId,
+            institutionId: ctx.inst.id,
+            applicationId: ctx.app ? ctx.app.id : '',
+            academicYear: ctx.year,
+            agenda: [],
+            requirements: []
+          }, payload));
+        }
       });
-      App.showToast('Preparation checklist updated.', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('inspVisitModal')).hide();
+      App.showToast('Inspection visit saved.', 'success');
+      if (newId) visitSelect.value = newId;
       render();
     });
 
+    document.getElementById('addAgendaBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      document.getElementById('inspAgendaModalTitle').textContent = 'Add Agenda Session';
+      document.getElementById('inspAgendaIdx').value = '';
+      document.getElementById('inspAgendaForm').reset();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('inspAgendaModal')).show();
+    });
+
+    document.getElementById('inspAgendaBody').addEventListener('click', function (e) {
+      var editBtn = e.target.closest('.edit-ag-btn');
+      var delBtn = e.target.closest('.del-ag-btn');
+      if (!editBtn && !delBtn) return;
+      if (guardReadOnly()) return;
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (!insp) return;
+      var idx = Number((editBtn || delBtn).getAttribute('data-idx'));
+      if (editBtn) {
+        var row = insp.agenda[idx];
+        document.getElementById('inspAgendaModalTitle').textContent = 'Edit Agenda Session';
+        document.getElementById('inspAgendaIdx').value = idx;
+        document.getElementById('agDayInput').value = row.day;
+        document.getElementById('agTimeInput').value = row.time;
+        document.getElementById('agSessionInput').value = row.session;
+        document.getElementById('agParticipantsInput').value = row.participants;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('inspAgendaModal')).show();
+      } else if (delBtn) {
+        Storage.update(function (d) {
+          var target = d.inspections.find(function (x) { return x.id === insp.id; });
+          if (target) target.agenda.splice(idx, 1);
+        });
+        App.showToast('Agenda session deleted.', 'success');
+        render();
+      }
+    });
+
+    document.getElementById('inspAgendaForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (!insp) return;
+      var idxStr = document.getElementById('inspAgendaIdx').value;
+      var row = {
+        day: document.getElementById('agDayInput').value.trim(),
+        time: document.getElementById('agTimeInput').value.trim(),
+        session: document.getElementById('agSessionInput').value.trim(),
+        participants: document.getElementById('agParticipantsInput').value.trim()
+      };
+      Storage.update(function (d) {
+        var target = d.inspections.find(function (x) { return x.id === insp.id; });
+        if (!target) return;
+        target.agenda = target.agenda || [];
+        if (idxStr !== '') target.agenda[Number(idxStr)] = row;
+        else target.agenda.push(row);
+      });
+      bootstrap.Modal.getInstance(document.getElementById('inspAgendaModal')).hide();
+      App.showToast('Agenda session saved.', 'success');
+      render();
+    });
+
+    document.getElementById('addReqBtn').addEventListener('click', function () {
+      if (guardReadOnly()) return;
+      document.getElementById('inspReqInput').value = '';
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('inspReqModal')).show();
+    });
+
+    document.getElementById('inspReqForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (!insp) return;
+      var txt = document.getElementById('inspReqInput').value.trim();
+      Storage.update(function (d) {
+        var target = d.inspections.find(function (x) { return x.id === insp.id; });
+        if (target) {
+          target.requirements = target.requirements || [];
+          target.requirements.push(txt);
+        }
+      });
+      bootstrap.Modal.getInstance(document.getElementById('inspReqModal')).hide();
+      App.showToast('Visit requirement added.', 'success');
+      render();
+    });
+
+    document.getElementById('inspRequirementsList').addEventListener('click', function (e) {
+      var delBtn = e.target.closest('.del-req-btn');
+      if (!delBtn) return;
+      if (guardReadOnly()) return;
+      var ctx = getContext();
+      var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+      if (!insp) return;
+      var idx = Number(delBtn.getAttribute('data-idx'));
+      Storage.update(function (d) {
+        var target = d.inspections.find(function (x) { return x.id === insp.id; });
+        if (target && target.requirements) target.requirements.splice(idx, 1);
+      });
+      App.showToast('Visit requirement deleted.', 'success');
+      render();
+    });
+
+    visitSelect.addEventListener('change', render);
     render();
   };
 
@@ -1238,6 +1716,7 @@
   College.initResults = function () {
     App.initShell({ portalType: 'college', activePage: 'results', pageTitle: 'Accreditation Results & Certificate', breadcrumbs: ['Results'] });
     document.getElementById('pageHeaderActions').innerHTML =
+      '<button class="btn btn-teal btn-sm" id="downloadCertificateBtn"><i class="bi bi-download me-1"></i>Download Certificate</button>' +
       '<button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print Results &amp; Certificate</button>';
 
     var ctx = getContext();
@@ -1280,6 +1759,94 @@
     document.getElementById('certScore').textContent = res.finalScore + '%';
     document.getElementById('certValidity').textContent = res.validFrom + ' — ' + res.validUntil;
     document.getElementById('certNumber').textContent = res.certificateNo;
+
+    // Certificate Download (High-Res PNG via Canvas)
+    document.getElementById('downloadCertificateBtn').addEventListener('click', function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1120;
+      var c2d = canvas.getContext('2d');
+
+      c2d.fillStyle = '#ffffff';
+      c2d.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Outer navy border & inner teal border
+      c2d.strokeStyle = '#0f294a';
+      c2d.lineWidth = 18;
+      c2d.strokeRect(36, 36, 1528, 1048);
+      c2d.strokeStyle = '#0d9488';
+      c2d.lineWidth = 4;
+      c2d.strokeRect(62, 62, 1476, 996);
+
+      c2d.textAlign = 'center';
+      c2d.fillStyle = '#0d9488';
+      c2d.font = 'bold 24px Inter, Arial, sans-serif';
+      c2d.fillText('ACCREDITATION COUNCIL FOR BUSINESS SCHOOLS AND PROGRAMS (PROTOTYPE)', 800, 150);
+
+      c2d.fillStyle = '#0f294a';
+      c2d.font = 'bold 56px Georgia, serif';
+      c2d.fillText('CERTIFICATE OF ACCREDITATION', 800, 235);
+
+      c2d.fillStyle = '#64748b';
+      c2d.font = 'italic 26px Georgia, serif';
+      c2d.fillText('This certifies that', 800, 315);
+
+      c2d.fillStyle = '#0f294a';
+      c2d.font = 'bold 62px Georgia, serif';
+      c2d.fillText(ctx.inst.name, 800, 415);
+
+      c2d.fillStyle = '#475569';
+      c2d.font = '26px Inter, Arial, sans-serif';
+      c2d.fillText(ctx.inst.location || '', 800, 468);
+
+      c2d.fillStyle = '#1e293b';
+      c2d.font = '26px Inter, Arial, sans-serif';
+      c2d.fillText('has successfully met the academic quality, governance, assurance of learning, and', 800, 560);
+      c2d.fillText('faculty qualification standards established under ' + res.frameworkName, 800, 602);
+      c2d.fillStyle = '#0d9488';
+      c2d.font = 'bold 30px Inter, Arial, sans-serif';
+      c2d.fillText('Composite Accreditation Score: ' + res.finalScore + '%', 800, 665);
+
+      // Gold Seal
+      c2d.beginPath();
+      c2d.arc(800, 845, 72, 0, Math.PI * 2);
+      c2d.fillStyle = '#f59e0b';
+      c2d.fill();
+      c2d.lineWidth = 6;
+      c2d.strokeStyle = '#fef3c7';
+      c2d.stroke();
+      c2d.fillStyle = '#ffffff';
+      c2d.font = 'bold 22px Inter, Arial, sans-serif';
+      c2d.fillText('ACBSP', 800, 840);
+      c2d.fillText('VERIFIED', 800, 870);
+
+      // Signature & Validity lines
+      c2d.strokeStyle = '#cbd5e1';
+      c2d.lineWidth = 2;
+      c2d.beginPath();
+      c2d.moveTo(150, 880); c2d.lineTo(520, 880);
+      c2d.moveTo(1080, 880); c2d.lineTo(1450, 880);
+      c2d.stroke();
+
+      c2d.fillStyle = '#0f294a';
+      c2d.font = 'bold 22px Inter, Arial, sans-serif';
+      c2d.fillText('Dr. Alexander Sterling', 335, 918);
+      c2d.fillText('Validity Period', 1265, 918);
+
+      c2d.fillStyle = '#64748b';
+      c2d.font = '20px Inter, Arial, sans-serif';
+      c2d.fillText('Chief Accreditation Administrator', 335, 948);
+      c2d.fillText(res.validFrom + ' to ' + res.validUntil, 1265, 948);
+      c2d.fillText('Cert No: ' + res.certificateNo, 1265, 980);
+
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'ACBSP_Certificate_' + (res.certificateNo || ctx.inst.code) + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      App.showToast('Accreditation certificate downloaded.', 'success');
+    });
 
     if (typeof Chart !== 'undefined') {
       new Chart(document.getElementById('chartResultStandards'), {

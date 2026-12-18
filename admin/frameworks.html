@@ -21,7 +21,8 @@
           <i class="bi bi-info-circle-fill me-2"></i>Published <strong>Active</strong> frameworks become immediately available to eligible institutions. Historical applications always preserve their original framework version.
         </div>
 
-        <div class="enterprise-card">
+        <div class="enterprise-card mb-4">
+          <div class="card-header"><i class="bi bi-layers-fill text-navy me-2"></i>Official ACBSP Framework Versions</div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-hover mb-0">
@@ -29,6 +30,24 @@
                   <tr><th>Framework Version</th><th>Effective Year</th><th>Status</th><th>Applicability</th><th>Structure</th><th class="text-end">Actions</th></tr>
                 </thead>
                 <tbody id="frameworksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Institution Custom Frameworks & Super Admin Override -->
+        <div class="enterprise-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-shield-lock-fill text-teal me-2"></i>Institution Custom Frameworks &amp; Admin Score Override</span>
+            <span class="badge bg-navy-soft">Admin Governance</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr><th>Custom Framework</th><th>Institution</th><th>Score Setup</th><th>Override Status</th><th class="text-end">Admin Override</th></tr>
+                </thead>
+                <tbody id="collegeCustomFrameworksBody"></tbody>
               </table>
             </div>
           </div>
@@ -129,6 +148,54 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-0" id="fwHistoryBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Override Modal -->
+  <div class="modal fade" id="adminOverrideModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title"><i class="bi bi-sliders me-2"></i>Admin Framework &amp; Score Override</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="adminOverrideForm">
+          <div class="modal-body">
+            <input type="hidden" id="ovFwId">
+            <div class="p-2 rounded bg-light border small mb-3" id="ovFwSummary"></div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Override Action</label>
+                <select class="form-select form-select-sm" id="ovActionSelect">
+                  <option value="Override Approved">Override Score Setup &amp; Approve</option>
+                  <option value="Enforce Official Weights">Enforce Official ACBSP Standard Weights</option>
+                  <option value="Locked by Admin">Lock Custom Framework Edits</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Max Score</label><input type="number" class="form-control form-control-sm" id="ovMaxScore" value="100" min="10"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Pass Threshold (%)</label><input type="number" class="form-control form-control-sm" id="ovPassThreshold" value="75" min="1" max="100"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="small text-navy">Standard Weightages Override (Total = 100%)</strong>
+              <span class="badge bg-success" id="ovWeightSumBadge">Total: 100%</span>
+            </div>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>Code</th><th>Standard Name</th><th style="width:130px;">Weight (%)</th></tr></thead>
+                <tbody id="ovStandardsBody"></tbody>
+              </table>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Official Admin Override Remarks</label>
+              <textarea class="form-control form-control-sm" id="ovRemarksInput" rows="2" placeholder="Explain score or weight override decision..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Apply Admin Override</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

@@ -1038,17 +1038,15 @@ html, body {
 }
 
 /* ==========================================================================
-   Workflow Stepper
+   Workflow Stepper (Clean Responsive Grid Alignment)
    ========================================================================== */
 .workflow-stepper {
-  display: flex;
-  overflow-x: auto;
-  gap: 6px;
-  padding: 8px 2px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 12px 8px;
+  padding: 6px 2px 4px;
 }
 .workflow-step {
-  flex: 1 0 auto;
-  min-width: 105px;
   text-align: center;
   position: relative;
 }

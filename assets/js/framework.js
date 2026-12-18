@@ -7,12 +7,12 @@
 
   var FrameworkManager = {
     getPublishedFrameworks: function (data) {
-      return (data.frameworks || []).filter(function (f) { return f.status === 'Active'; });
+      return (data.frameworks || []).filter(function (f) { return !f.isCollegeCustom && f.status === 'Active'; });
     },
 
     getEligibleFrameworks: function (data, institutionType) {
       return (data.frameworks || []).filter(function (f) {
-        if (f.status !== 'Active') return false;
+        if (f.isCollegeCustom || f.status !== 'Active') return false;
         var app = f.applicability || ['All'];
         return app.indexOf('All') !== -1 || app.indexOf(institutionType) !== -1;
       });

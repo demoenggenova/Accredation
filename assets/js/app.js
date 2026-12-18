@@ -34,7 +34,7 @@
     { id: 'documentation', label: 'Documentation', href: 'documentation.html', icon: 'bi-folder-fill', perm: 'Documentation' },
     { id: 'self-assessment', label: 'AI Self-Assessment', href: 'self-assessment.html', icon: 'bi-stars', perm: 'Self-Assessment' },
     { section: 'Compliance & Outcome' },
-    { id: 'payments', label: 'Payments & Invoices', href: 'payments.html', icon: 'bi-receipt-cutoff-cutoff', perm: 'Payments' },
+    { id: 'payments', label: 'Payments & Invoices', href: 'payments.html', icon: 'bi-credit-card-fill', perm: 'Payments' },
     { id: 'inspection', label: 'Inspection & Visit', href: 'inspection.html', icon: 'bi-calendar2-check-fill', perm: 'Inspection' },
     { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' }
   ];

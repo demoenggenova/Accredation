@@ -17,11 +17,20 @@
       <main class="app-content">
         <div class="page-header" id="pageHeaderSlot"></div>
 
+        <!-- Filter & Framework Switcher Bar -->
         <div class="enterprise-card mb-3">
           <div class="card-body py-2 px-3">
             <div class="row g-2 align-items-center">
-              <div class="col-md-4"><select id="wsStdFilter" class="form-select form-select-sm"></select></div>
-              <div class="col-md-3">
+              <div class="col-md-4 col-lg-3">
+                <label class="form-label small fw-semibold text-navy mb-1">Active / Custom Framework</label>
+                <select id="wsFrameworkSelect" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-4 col-lg-3">
+                <label class="form-label small fw-semibold text-navy mb-1">Filter by Standard</label>
+                <select id="wsStdFilter" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-2 col-lg-2">
+                <label class="form-label small fw-semibold text-navy mb-1">Status</label>
                 <select id="wsStatusFilter" class="form-select form-select-sm">
                   <option value="">All Statuses</option>
                   <option value="Completed">Completed</option>
@@ -29,17 +38,23 @@
                   <option value="Pending">Pending</option>
                 </select>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-2 col-lg-2">
+                <label class="form-label small fw-semibold text-navy mb-1">Academic Year</label>
                 <select id="wsYearFilter" class="form-select form-select-sm">
                   <option value="2026-2027">2026-2027</option>
                   <option value="2025-2026">2025-2026</option>
                   <option value="2024-2025">2024-2025</option>
                 </select>
               </div>
-              <div class="col-md-3 text-md-end"><span class="badge bg-navy-soft" id="wsFwHeaderBadge"></span></div>
+              <div class="col-lg-2 text-lg-end pt-lg-3">
+                <span class="badge bg-navy-soft text-wrap" id="wsFwHeaderBadge"></span>
+              </div>
             </div>
           </div>
         </div>
+
+        <!-- Admin Override / Custom Score Setup Notice -->
+        <div id="wsAdminOverrideBanner" class="alert alert-info small py-2 mb-3 d-none"></div>
 
         <div id="workspaceCriteriaList"></div>
       </main>
@@ -70,23 +85,88 @@
     </div>
   </div>
 
-  <!-- Add Supplementary Criterion Modal -->
+  <!-- Add Supplementary / Custom Criterion Modal -->
   <div class="modal fade" id="suppCriterionModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Add Supplementary Criterion</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Add Supplementary / Custom Criterion</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="suppCriterionForm">
           <div class="modal-body">
-            <div class="alert alert-info small py-2">Institution-defined supplementary criteria are tracked separately for internal quality assurance and <strong>never alter the official ACBSP scoring framework</strong>.</div>
+            <div class="alert alert-info small py-2">When added to an official ACBSP framework, supplementary criteria are isolated from official scoring. In your own College Custom Framework, criteria participate in your internal score setup.</div>
             <div class="mb-2"><label class="form-label small fw-semibold">Parent Standard</label><select class="form-select form-select-sm" id="suppStdSelect"></select></div>
             <div class="row g-2 mb-2">
               <div class="col-4"><label class="form-label small fw-semibold">Code</label><input type="text" class="form-control form-control-sm" id="suppCode" value="SUPP-1.4" required></div>
               <div class="col-8"><label class="form-label small fw-semibold">Criterion Name</label><input type="text" class="form-control form-control-sm" id="suppName" required></div>
             </div>
             <div class="mb-2"><label class="form-label small fw-semibold">Description</label><textarea class="form-control form-control-sm" id="suppDesc" rows="2" required></textarea></div>
-            <div class="mb-2"><label class="form-label small fw-semibold">Internal Evaluation Guidelines</label><textarea class="form-control form-control-sm" id="suppGuide" rows="2"></textarea></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Evaluation Guidelines</label><textarea class="form-control form-control-sm" id="suppGuide" rows="2"></textarea></div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Max Score</label><input type="number" class="form-control form-control-sm" id="suppMaxScore" value="100" min="1"></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Criterion Weight (%)</label><input type="number" class="form-control form-control-sm" id="suppWeight" value="25" min="0" max="100"></div>
+            </div>
           </div>
-          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Add Supplementary Criterion</button></div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Add Criterion</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create College Custom Framework Modal -->
+  <div class="modal fade" id="collegeCustomFwModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title"><i class="bi bi-layers-fill me-2"></i>Create College Custom Framework</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="collegeCustomFwForm">
+          <div class="modal-body">
+            <p class="small text-muted">Create an internal quality assurance framework with custom standards and score weights. Super Admin retains review and override authority.</p>
+            <div class="mb-2"><label class="form-label small fw-semibold">Framework Name</label><input type="text" class="form-control form-control-sm" id="colFwName" required placeholder="e.g., ABC Internal Excellence Framework"></div>
+            <div class="row g-2 mb-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Version</label><input type="text" class="form-control form-control-sm" id="colFwVersion" value="1.0" required></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Effective Year</label><input type="number" class="form-control form-control-sm" id="colFwYear" value="2026" required></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Pass Score (%)</label><input type="number" class="form-control form-control-sm" id="colFwPassScore" value="75" min="1" max="100" required></div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Template Basis</label>
+              <select class="form-select form-select-sm" id="colFwTemplate">
+                <option value="clone">Clone 7 Standard Structure from Active ACBSP Framework</option>
+                <option value="minimal">Start with 3 Core Internal Standards</option>
+              </select>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Description</label><textarea class="form-control form-control-sm" id="colFwDesc" rows="2"></textarea></div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Create Framework</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- College Score Setup Modal -->
+  <div class="modal fade" id="collegeScoreSetupModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title"><i class="bi bi-sliders me-2"></i>Framework Score Setup &amp; Standard Weightages</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="collegeScoreSetupForm">
+          <div class="modal-body">
+            <div id="scoreSetupLockAlert" class="alert alert-warning small py-2 d-none"></div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Default Max Score per Criterion</label><input type="number" class="form-control form-control-sm" id="csMaxScore" value="100" min="10" max="1000"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Target Pass Threshold (%)</label><input type="number" class="form-control form-control-sm" id="csPassThreshold" value="75" min="1" max="100"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="small text-navy">Standard Weightage Distribution (Must equal 100%)</strong>
+              <span class="badge bg-success" id="csWeightSumBadge">Total: 100%</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0">
+                <thead><tr><th>Code</th><th>Standard Name</th><th style="width:140px;">Weightage (%)</th></tr></thead>
+                <tbody id="csStandardsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-teal btn-sm" id="csSaveBtn">Save Score Setup</button>
+          </div>
         </form>
       </div>
     </div>
