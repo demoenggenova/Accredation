@@ -804,8 +804,11 @@
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-info-circle-fill text-teal me-1"></i>Criterion Description</strong><div>' + App.escapeHtml(cr.description) + '</div></div>' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-journal-check text-primary me-1"></i>Evaluation Guidelines</strong><div class="text-muted">' + App.escapeHtml(cr.guidelines) + '</div></div>' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-diagram-2-fill text-navy me-1"></i>Sub-Criteria</strong><div>' + ((cr.subCriteria && cr.subCriteria.length) ? cr.subCriteria.map(function (scItem) { return '<div class="text-muted">&bull; ' + App.escapeHtml(scItem) + '</div>'; }).join('') : '<span class="text-muted">None</span>') + '</div></div>' +
-          '<div class="d-flex justify-content-between align-items-center mb-1"><strong class="text-navy"><i class="bi bi-file-earmark-text-fill text-teal me-1"></i>Required Documents</strong>' +
-          '<button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 add-req-doc-btn" data-cr="' + cr.id + '"><i class="bi bi-plus-lg me-1"></i>Add Required Doc</button></div>' +
+          '<div>' +
+          '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">' +
+          '<strong class="text-navy"><i class="bi bi-file-earmark-text-fill text-teal me-1"></i>Required Documents</strong>' +
+          '<button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 add-req-doc-btn" data-cr="' + cr.id + '"><i class="bi bi-plus-lg me-1"></i>Add Required Doc</button>' +
+          '</div>' +
           '<div class="d-flex flex-wrap gap-1">' +
           ((cr.requiredEvidence && cr.requiredEvidence.length) ? cr.requiredEvidence.map(function (re) {
             return '<button type="button" class="evidence-chip btn btn-sm p-1 px-2 border bg-white text-dark download-req-doc-btn" data-cr="' + cr.id + '" data-doc="' + App.escapeHtml(re) + '" title="Click to download meaningful evidence document">' +

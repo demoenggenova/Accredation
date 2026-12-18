@@ -68,6 +68,15 @@ html, body {
   background-color: var(--navy-900);
   color: #fff;
 }
+.btn-outline-teal {
+  color: var(--teal-600);
+  border-color: var(--teal-600);
+}
+.btn-outline-teal:hover, .btn-outline-teal:focus {
+  background-color: var(--teal-600);
+  border-color: var(--teal-600);
+  color: #fff;
+}
 .text-navy { color: var(--navy-900) !important; }
 .text-teal { color: var(--teal-600) !important; }
 .bg-navy { background-color: var(--navy-900) !important; }
@@ -761,6 +770,12 @@ html, body {
   border: 1px solid #cbd5e1;
   font-size: 0.76rem;
   color: #1e293b;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+button.evidence-chip:hover {
+  border-color: var(--teal-600);
+  background: #f0fdfa;
+  color: var(--navy-900);
 }
 
 .app-topbar {
