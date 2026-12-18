@@ -88,6 +88,28 @@
             </div>
           </div>
         </div>
+
+        <!-- Institutional Standards & Report Downloads -->
+        <div class="enterprise-card mt-4">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-file-earmark-bar-graph-fill text-teal me-2"></i>Standard Performance &amp; Downloadable Reports</span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-teal btn-sm" id="collegeDashDownloadPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download Full PDF</button>
+              <button type="button" class="btn btn-outline-navy btn-sm" id="collegeDashDownloadCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Download CSV</button>
+              <a href="reports.html" class="btn btn-outline-primary btn-sm">Open Reports Center</a>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr><th>Standard</th><th>Completed Criteria</th><th>Self Score</th><th>AI Score</th><th>Reviewer Score</th><th class="text-end">Reports</th></tr>
+                </thead>
+                <tbody id="collegeDashReportsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>

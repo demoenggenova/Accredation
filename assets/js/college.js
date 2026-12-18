@@ -279,6 +279,68 @@
         });
       });
     }
+
+    // Standard Performance & Downloadable Reports table
+    var dashRepBody = document.getElementById('collegeDashReportsBody');
+    if (dashRepBody && scores) {
+      dashRepBody.innerHTML = scores.standards.map(function (s) {
+        return '<tr>' +
+          '<td class="fw-semibold text-navy">' + App.escapeHtml(s.code + ': ' + s.name) + ' <span class="badge bg-light text-dark border ms-1">' + s.weightage + '%</span></td>' +
+          '<td>' + s.completedCriteria + ' / ' + s.totalCriteria + '</td>' +
+          '<td>' + (s.selfScore || 0) + '%</td>' +
+          '<td class="text-teal fw-semibold">' + (s.aiScore || 0) + '%</td>' +
+          '<td class="text-primary fw-semibold">' + (s.reviewerScore || 0) + '%</td>' +
+          '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 col-std-pdf-btn" data-std="' + s.id + '"><i class="bi bi-download me-1"></i>PDF Report</button></td>' +
+          '</tr>';
+      }).join('');
+
+      dashRepBody.addEventListener('click', function (e) {
+        var btn = e.target.closest('.col-std-pdf-btn');
+        if (!btn) return;
+        var stdId = btn.getAttribute('data-std');
+        var stObj = scores.standards.find(function (x) { return x.id === stdId; });
+        if (!stObj) return;
+        var critRows = (stObj.criteria || []).map(function (cr) {
+          return [cr.code, cr.name, cr.status || 'Pending', cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-', cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore : '-', cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-'];
+        });
+        App.downloadPdfReport(
+          ctx.inst.name + ' - ' + stObj.code + ': ' + stObj.name,
+          'Framework: ' + ctx.fw.name + ' | Year: ' + ctx.year + ' | Weight: ' + stObj.weightage + '%',
+          ['Code', 'Criterion', 'Status', 'Self', 'AI', 'Reviewer'],
+          critRows,
+          ctx.inst.code + '_' + stObj.code + '_Report.pdf'
+        );
+      });
+
+      var pdfAllBtn = document.getElementById('collegeDashDownloadPdfBtn');
+      if (pdfAllBtn) {
+        pdfAllBtn.addEventListener('click', function () {
+          var stdRows = scores.standards.map(function (s) {
+            return [s.code, s.name, s.weightage + '%', s.completedCriteria + '/' + s.totalCriteria, s.selfScore + '%', s.aiScore + '%', s.reviewerScore + '%'];
+          });
+          App.downloadPdfReport(
+            ctx.inst.name + ' - Accreditation Readiness Report',
+            'Framework: ' + ctx.fw.name + ' | Academic Year: ' + ctx.year,
+            ['Code', 'Standard', 'Weight', 'Done', 'Self', 'AI', 'Reviewer'],
+            stdRows,
+            ctx.inst.code + '_Readiness_Report.pdf'
+          );
+        });
+      }
+
+      var csvAllBtn = document.getElementById('collegeDashDownloadCsvBtn');
+      if (csvAllBtn) {
+        csvAllBtn.addEventListener('click', function () {
+          App.exportToCSV(
+            ctx.inst.code + '_standards_report.csv',
+            ['Code', 'Standard', 'Weight (%)', 'Completed Criteria', 'Total Criteria', 'Self Score (%)', 'AI Score (%)', 'Reviewer Score (%)'],
+            scores.standards.map(function (s) {
+              return [s.code, s.name, s.weightage, s.completedCriteria, s.totalCriteria, s.selfScore, s.aiScore, s.reviewerScore];
+            })
+          );
+        });
+      }
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -742,8 +804,13 @@
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-info-circle-fill text-teal me-1"></i>Criterion Description</strong><div>' + App.escapeHtml(cr.description) + '</div></div>' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-journal-check text-primary me-1"></i>Evaluation Guidelines</strong><div class="text-muted">' + App.escapeHtml(cr.guidelines) + '</div></div>' +
           '<div class="mb-2"><strong class="text-navy d-block mb-1"><i class="bi bi-diagram-2-fill text-navy me-1"></i>Sub-Criteria</strong><div>' + ((cr.subCriteria && cr.subCriteria.length) ? cr.subCriteria.map(function (scItem) { return '<div class="text-muted">&bull; ' + App.escapeHtml(scItem) + '</div>'; }).join('') : '<span class="text-muted">None</span>') + '</div></div>' +
-          '<div><strong class="text-navy d-block mb-1"><i class="bi bi-file-earmark-text-fill text-teal me-1"></i>Required Documents</strong><div class="d-flex flex-wrap gap-1">' +
-          (cr.requiredEvidence || []).map(function (re) { return '<span class="evidence-chip">' + App.escapeHtml(re) + '</span>'; }).join('') +
+          '<div class="d-flex justify-content-between align-items-center mb-1"><strong class="text-navy"><i class="bi bi-file-earmark-text-fill text-teal me-1"></i>Required Documents</strong>' +
+          '<button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 add-req-doc-btn" data-cr="' + cr.id + '"><i class="bi bi-plus-lg me-1"></i>Add Required Doc</button></div>' +
+          '<div class="d-flex flex-wrap gap-1">' +
+          ((cr.requiredEvidence && cr.requiredEvidence.length) ? cr.requiredEvidence.map(function (re) {
+            return '<button type="button" class="evidence-chip btn btn-sm p-1 px-2 border bg-white text-dark download-req-doc-btn" data-cr="' + cr.id + '" data-doc="' + App.escapeHtml(re) + '" title="Click to download meaningful evidence document">' +
+              '<i class="bi bi-file-earmark-arrow-down-fill text-teal"></i><span>' + App.escapeHtml(re) + '</span></button>';
+          }).join('') : '<span class="text-muted">No required documents defined yet.</span>') +
           '</div></div></div></div>' +
           '<div class="col-lg-6">' +
           '<div class="workspace-section-box d-flex flex-column gap-2">' +
@@ -759,7 +826,10 @@
           '</div>' +
           '<div><strong class="text-navy d-block mb-1"><i class="bi bi-paperclip me-1"></i>Evidence Attachments (' + linked.length + ')</strong>' +
           '<div class="d-flex flex-wrap gap-1">' +
-          (linked.length ? linked.map(function (d) { return '<span class="evidence-chip"><i class="bi bi-file-earmark-check-fill text-teal"></i>' + App.escapeHtml(d.name) + '</span>'; }).join('') : '<span class="text-muted">None attached</span>') +
+          (linked.length ? linked.map(function (d) {
+            return '<button type="button" class="evidence-chip btn btn-sm p-1 px-2 border bg-white text-dark download-ev-doc-btn" data-doc-id="' + d.id + '" title="Click to download ' + App.escapeHtml(d.name) + '">' +
+              '<i class="bi bi-file-earmark-arrow-down-fill text-primary"></i><span>' + App.escapeHtml(d.name) + '</span></button>';
+          }).join('') : '<span class="text-muted">None attached</span>') +
           '</div></div>' +
           (resp.reviewerComment ? '<div class="workspace-comment-box"><strong class="text-primary d-block mb-1"><i class="bi bi-chat-left-quote-fill me-1"></i>Reviewer Comments</strong><div>' + App.escapeHtml(resp.reviewerComment) + '</div></div>' : '') +
           (resp.evidenceRequest ? '<div class="alert alert-warning py-2 px-3 mb-0 small"><i class="bi bi-exclamation-triangle-fill me-1"></i><strong>Evidence Requested:</strong> ' + App.escapeHtml(resp.evidenceRequest) + '</div>' : '') +
@@ -767,7 +837,87 @@
       }).join('') : '<div class="enterprise-card p-4 text-center text-muted">No criteria match the selected filters.</div>';
     }
 
+    function buildMeaningfulCriterionDoc(c, activeFw, cr, docTitle) {
+      var yr = yearSel.value;
+      var resp = c.data.responses[c.inst.id + '::' + yr + '::' + cr.id] || {};
+      var safeName = docTitle.toLowerCase().endsWith('.pdf') ? docTitle : (docTitle.replace(/\.[^.]+$/, '') + '.pdf');
+      return {
+        name: safeName,
+        version: 'v1.0',
+        academicYear: yr,
+        uploadedBy: c.inst.name + ' (Accreditation Office)',
+        uploadDate: new Date().toISOString().slice(0, 10),
+        status: resp.status || 'Active Reference',
+        description: cr.code + ' - ' + cr.name + ' (' + activeFw.name + ')',
+        previewText: [
+          'Institution: ' + c.inst.name + ' (' + c.inst.code + ')',
+          'Framework: ' + activeFw.name + ' v' + activeFw.version,
+          'Criterion: ' + cr.code + ' - ' + cr.name,
+          'Description: ' + (cr.description || '-'),
+          'Evaluation Guidelines: ' + (cr.guidelines || '-'),
+          'Sub-Criteria: ' + ((cr.subCriteria && cr.subCriteria.length) ? cr.subCriteria.join('; ') : 'Standard compliance'),
+          'Institutional Narrative: ' + (resp.responseText || 'Formal accreditation evidence documentation package prepared for peer review verification.'),
+          'Scores: Self=' + (resp.selfScore || '-') + ' | AI=' + (resp.aiEvaluation ? resp.aiEvaluation.overallScore : '-') + ' | Reviewer=' + (resp.reviewerScore || '-')
+        ].join('\n')
+      };
+    }
+
+    function openAddReqDocModal(crId) {
+      var c = getContext();
+      var activeFw = getSelectedFramework(c);
+      var cr = activeFw.criteria.find(function (x) { return x.id === crId; });
+      if (!cr) return;
+      document.getElementById('addReqDocCrId').value = crId;
+      document.getElementById('addReqDocCrLabel').textContent = cr.code + ' — ' + cr.name;
+      document.getElementById('addReqDocNameInput').value = '';
+      var fileInp = document.getElementById('addReqDocFileInput');
+      if (fileInp) fileInp.value = '';
+      var listEl = document.getElementById('addReqDocExistingList');
+      var reqs = cr.requiredEvidence || [];
+      listEl.innerHTML = reqs.length ? reqs.map(function (r, idx) {
+        return '<li class="list-group-item d-flex justify-content-between align-items-center py-1 px-2">' +
+          '<span><i class="bi bi-file-earmark-text text-teal me-1"></i>' + App.escapeHtml(r) + '</span>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 remove-req-doc-item" data-idx="' + idx + '" title="Remove"><i class="bi bi-trash-fill"></i></button></li>';
+      }).join('') : '<li class="list-group-item text-muted py-2">No required documents listed yet.</li>';
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('addReqDocModal')).show();
+    }
+
     document.getElementById('workspaceCriteriaList').addEventListener('click', function (e) {
+      var dlEvBtn = e.target.closest('.download-ev-doc-btn');
+      if (dlEvBtn) {
+        var cEv = getContext();
+        var docObj = cEv.data.documents.find(function (d) { return d.id === dlEvBtn.getAttribute('data-doc-id'); });
+        if (docObj) DocMgr.downloadDocument(docObj);
+        return;
+      }
+
+      var dlReqBtn = e.target.closest('.download-req-doc-btn');
+      if (dlReqBtn) {
+        var cReq = getContext();
+        var fwReq = getSelectedFramework(cReq);
+        var crIdReq = dlReqBtn.getAttribute('data-cr');
+        var docNameReq = dlReqBtn.getAttribute('data-doc');
+        var crObj = fwReq.criteria.find(function (x) { return x.id === crIdReq; });
+        var yr = yearSel.value;
+        var matchedDoc = cReq.data.documents.find(function (d) {
+          return d.institutionId === cReq.inst.id && d.academicYear === yr &&
+            (d.name.toLowerCase() === docNameReq.toLowerCase() || d.criterionId === crIdReq);
+        });
+        if (matchedDoc && matchedDoc.name.toLowerCase() === docNameReq.toLowerCase()) {
+          DocMgr.downloadDocument(matchedDoc);
+        } else if (crObj) {
+          DocMgr.downloadDocument(buildMeaningfulCriterionDoc(cReq, fwReq, crObj, docNameReq));
+        }
+        return;
+      }
+
+      var addReqBtn = e.target.closest('.add-req-doc-btn');
+      if (addReqBtn) {
+        if (guardReadOnly()) return;
+        openAddReqDocModal(addReqBtn.getAttribute('data-cr'));
+        return;
+      }
+
       var btn = e.target.closest('.open-cr-edit-btn');
       if (!btn) return;
       if (guardReadOnly()) return;
@@ -787,6 +937,77 @@
       document.getElementById('editCrScore').value = resp.selfScore !== null && resp.selfScore !== undefined ? resp.selfScore : '';
       document.getElementById('editCrResponse').value = resp.responseText || '';
       bootstrap.Modal.getOrCreateInstance(document.getElementById('editCriterionResponseModal')).show();
+    });
+
+    document.getElementById('addReqDocExistingList').addEventListener('click', function (e) {
+      var rmBtn = e.target.closest('.remove-req-doc-item');
+      if (!rmBtn) return;
+      var crId = document.getElementById('addReqDocCrId').value;
+      var idx = Number(rmBtn.getAttribute('data-idx'));
+      var c = getContext();
+      var activeFw = getSelectedFramework(c);
+      Storage.update(function (d) {
+        var fw = d.frameworks.find(function (f) { return f.id === activeFw.id; });
+        var cr = fw && fw.criteria.find(function (x) { return x.id === crId; });
+        if (cr && Array.isArray(cr.requiredEvidence)) cr.requiredEvidence.splice(idx, 1);
+      });
+      App.showToast('Required document removed.', 'info');
+      openAddReqDocModal(crId);
+      render();
+    });
+
+    document.getElementById('addReqDocForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var crId = document.getElementById('addReqDocCrId').value;
+      var docName = document.getElementById('addReqDocNameInput').value.trim();
+      if (!docName) return;
+      var c = getContext();
+      var activeFw = getSelectedFramework(c);
+      var yr = yearSel.value;
+      var fileInp = document.getElementById('addReqDocFileInput');
+      var file = fileInp && fileInp.files && fileInp.files[0] ? fileInp.files[0] : null;
+
+      function persistReqAndOptionalDoc(uploadedMeta) {
+        Storage.update(function (d) {
+          var fw = d.frameworks.find(function (f) { return f.id === activeFw.id; });
+          var cr = fw && fw.criteria.find(function (x) { return x.id === crId; });
+          if (cr) {
+            cr.requiredEvidence = cr.requiredEvidence || [];
+            if (cr.requiredEvidence.indexOf(docName) === -1) cr.requiredEvidence.push(docName);
+          }
+          if (uploadedMeta) {
+            d.documents.unshift({
+              id: 'DOC-' + Date.now().toString().slice(-5),
+              institutionId: c.inst.id,
+              academicYear: yr,
+              criterionId: crId,
+              name: uploadedMeta.name,
+              fileType: uploadedMeta.fileType,
+              sizeBytes: uploadedMeta.sizeBytes,
+              description: 'Attached via Required Document for ' + docName,
+              version: 'v1.0',
+              uploadedBy: c.session.fullName,
+              uploadDate: new Date().toISOString().slice(0, 10),
+              status: 'Under Review',
+              dataUrl: uploadedMeta.dataUrl,
+              largeBinaryNotice: uploadedMeta.largeBinaryNotice,
+              previewText: uploadedMeta.previewText
+            });
+          }
+        });
+        App.showToast('Required document "' + docName + '" added to criterion.', 'success');
+        openAddReqDocModal(crId);
+        render();
+      }
+
+      if (file) {
+        DocMgr.readFileForStorage(file, function (err, meta) {
+          if (err) { App.showToast(err.message, 'danger'); return; }
+          persistReqAndOptionalDoc(meta);
+        });
+      } else {
+        persistReqAndOptionalDoc(null);
+      }
     });
 
     document.getElementById('editCriterionResponseForm').addEventListener('submit', function (e) {
@@ -913,27 +1134,69 @@
 
     function updateCsWeightSum() {
       var inputs = document.querySelectorAll('.cs-weight-input');
+      var maxScore = Number(document.getElementById('csMaxScore').value) || 100;
+      var passPct = Number(document.getElementById('csPassThreshold').value) || 75;
       var sum = 0;
-      inputs.forEach(function (inp) { sum += Number(inp.value) || 0; });
+      inputs.forEach(function (inp) {
+        var w = Number(inp.value) || 0;
+        sum += w;
+        var row = inp.closest('tr');
+        var ptsEl = row && row.querySelector('.cs-row-pts');
+        if (ptsEl) {
+          ptsEl.textContent = (Math.round((maxScore * w) / 10) / 10) + ' pts';
+        }
+      });
       var badge = document.getElementById('csWeightSumBadge');
       badge.textContent = 'Total: ' + sum + '%';
       badge.className = 'badge ' + (Math.abs(sum - 100) < 0.01 ? 'bg-success' : 'bg-danger');
+      var passPtsEl = document.getElementById('csPassPointsPreview');
+      if (passPtsEl) {
+        passPtsEl.textContent = (Math.round((maxScore * passPct) / 10) / 10) + ' / ' + maxScore;
+      }
       return sum;
     }
+
+    document.getElementById('csMaxScore').addEventListener('input', updateCsWeightSum);
+    document.getElementById('csPassThreshold').addEventListener('input', updateCsWeightSum);
+    document.getElementById('csAutoBalanceBtn').addEventListener('click', function () {
+      var inputs = document.querySelectorAll('.cs-weight-input');
+      if (!inputs.length) return;
+      var sum = 0;
+      inputs.forEach(function (inp) { sum += Number(inp.value) || 0; });
+      if (sum <= 0) {
+        var even = Math.floor(100 / inputs.length);
+        var rem = 100 - even * inputs.length;
+        inputs.forEach(function (inp, idx) { inp.value = even + (idx === 0 ? rem : 0); });
+      } else {
+        var running = 0;
+        inputs.forEach(function (inp, idx) {
+          if (idx === inputs.length - 1) {
+            inp.value = Math.max(0, 100 - running);
+          } else {
+            var val = Math.round(((Number(inp.value) || 0) / sum) * 100);
+            running += val;
+            inp.value = val;
+          }
+        });
+      }
+      updateCsWeightSum();
+    });
 
     document.getElementById('collegeScoreSetupBtn').addEventListener('click', function () {
       if (guardReadOnly()) return;
       var c = getContext();
       var activeFw = getSelectedFramework(c);
       var sc = activeFw.scoreConfig || { maxScore: 100, passThreshold: 75 };
-      var isLocked = !activeFw.isCollegeCustom || (activeFw.adminOverride && activeFw.adminOverride.locked);
+      var isLocked = !!(activeFw.isCollegeCustom && activeFw.adminOverride && activeFw.adminOverride.locked);
       var lockAlert = document.getElementById('scoreSetupLockAlert');
 
-      if (!activeFw.isCollegeCustom) {
-        lockAlert.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Official ACBSP framework score weights are governed by Super Admin. Switch to or create an <strong>Institution Custom Framework</strong> to customize weights and thresholds.';
-        lockAlert.classList.remove('d-none');
-      } else if (activeFw.adminOverride && activeFw.adminOverride.locked) {
+      if (isLocked) {
+        lockAlert.className = 'alert alert-danger small py-2';
         lockAlert.innerHTML = '<i class="bi bi-shield-lock-fill me-1"></i><strong>Locked by Super Admin Override:</strong> ' + App.escapeHtml(activeFw.adminOverride.remarks || 'Score edits are locked by accreditation admin.');
+        lockAlert.classList.remove('d-none');
+      } else if (!activeFw.isCollegeCustom) {
+        lockAlert.className = 'alert alert-info small py-2';
+        lockAlert.innerHTML = '<i class="bi bi-info-circle-fill me-1"></i>Edit Max Score, Pass Threshold, or Standard Weights below. Saving on an Official framework will store an <strong>Institution Customized Score Setup</strong> synced for Super Admin review.';
         lockAlert.classList.remove('d-none');
       } else {
         lockAlert.classList.add('d-none');
@@ -943,6 +1206,7 @@
       document.getElementById('csPassThreshold').value = sc.passThreshold || 75;
       document.getElementById('csMaxScore').disabled = isLocked;
       document.getElementById('csPassThreshold').disabled = isLocked;
+      document.getElementById('csAutoBalanceBtn').disabled = isLocked;
       document.getElementById('csSaveBtn').disabled = isLocked;
 
       document.getElementById('csStandardsBody').innerHTML = activeFw.standards.map(function (s) {
@@ -950,6 +1214,7 @@
           '<td><strong>' + App.escapeHtml(s.code) + '</strong></td>' +
           '<td>' + App.escapeHtml(s.name) + '</td>' +
           '<td><input type="number" class="form-control form-control-sm cs-weight-input" data-std="' + s.id + '" value="' + s.weightage + '" min="0" max="100" ' + (isLocked ? 'disabled' : '') + '></td>' +
+          '<td class="text-end fw-semibold text-navy cs-row-pts"></td>' +
           '</tr>';
       }).join('');
       document.querySelectorAll('.cs-weight-input').forEach(function (inp) {
@@ -963,15 +1228,11 @@
       e.preventDefault();
       var sum = updateCsWeightSum();
       if (Math.abs(sum - 100) >= 0.01) {
-        App.showToast('Standard weights must total exactly 100% (currently ' + sum + '%).', 'danger');
+        App.showToast('Standard weights must total exactly 100% (currently ' + sum + '%). Use Auto-Balance 100% or adjust weights.', 'danger');
         return;
       }
       var c = getContext();
       var activeFw = getSelectedFramework(c);
-      if (!activeFw.isCollegeCustom) {
-        App.showToast('Official ACBSP frameworks cannot be edited by college users.', 'warning');
-        return;
-      }
       var maxScore = Number(document.getElementById('csMaxScore').value) || 100;
       var passThreshold = Number(document.getElementById('csPassThreshold').value) || 75;
       var weightMap = {};
@@ -979,8 +1240,55 @@
         weightMap[inp.getAttribute('data-std')] = Number(inp.value) || 0;
       });
       var today = new Date().toISOString().slice(0, 10);
+      var targetId = activeFw.id;
 
       Storage.update(function (d) {
+        if (!activeFw.isCollegeCustom) {
+          targetId = 'FW-COL-' + c.inst.id + '-' + activeFw.id;
+          var existingCustom = d.frameworks.find(function (f) { return f.id === targetId; });
+          if (!existingCustom) {
+            var clonedStds = JSON.parse(JSON.stringify(activeFw.standards));
+            clonedStds.forEach(function (s) {
+              if (weightMap[s.id] !== undefined) s.weightage = weightMap[s.id];
+            });
+            var clonedCrits = JSON.parse(JSON.stringify(activeFw.criteria)).map(function (cr) {
+              cr.frameworkId = targetId;
+              cr.effectiveFrameworkVersion = targetId;
+              cr.maxScore = maxScore;
+              return cr;
+            });
+            d.frameworks.push({
+              id: targetId,
+              name: c.inst.code + ' Custom Score Setup (' + activeFw.name + ')',
+              version: activeFw.version + '-C',
+              effectiveYear: activeFw.effectiveYear,
+              status: 'Active',
+              isCollegeCustom: true,
+              institutionId: c.inst.id,
+              institutionName: c.inst.name,
+              applicability: [c.inst.type],
+              description: 'Institution score setup customized from ' + activeFw.name + '.',
+              scoreConfig: { maxScore: maxScore, passThreshold: passThreshold },
+              adminOverride: null,
+              standards: clonedStds,
+              criteria: clonedCrits,
+              createdAt: today,
+              updatedAt: today,
+              history: [{ date: today, action: 'Customized Score Setup (Max ' + maxScore + ', Pass ' + passThreshold + '%)', user: c.inst.name }]
+            });
+          } else {
+            existingCustom.scoreConfig = { maxScore: maxScore, passThreshold: passThreshold };
+            existingCustom.standards.forEach(function (s) {
+              if (weightMap[s.id] !== undefined) s.weightage = weightMap[s.id];
+            });
+            existingCustom.criteria.forEach(function (cr) { cr.maxScore = maxScore; });
+            existingCustom.updatedAt = today;
+            existingCustom.history = existingCustom.history || [];
+            existingCustom.history.unshift({ date: today, action: 'Updated Score Setup (Max ' + maxScore + ', Pass ' + passThreshold + '%)', user: c.inst.name });
+          }
+          return;
+        }
+
         var fw = d.frameworks.find(function (f) { return f.id === activeFw.id; });
         if (!fw) return;
         fw.scoreConfig = { maxScore: maxScore, passThreshold: passThreshold };
@@ -992,8 +1300,9 @@
         fw.history = fw.history || [];
         fw.history.unshift({ date: today, action: 'Updated Score Setup (Max ' + maxScore + ', Pass ' + passThreshold + '%)', user: c.inst.name });
       });
-      Storage.logAudit(c.inst.name, 'Score Setup', 'Updated score setup for ' + activeFw.name);
+      Storage.logAudit(c.inst.name, 'Score Setup', 'Saved dynamic score setup (Max ' + maxScore + ', Pass ' + passThreshold + '%)');
       bootstrap.Modal.getInstance(document.getElementById('collegeScoreSetupModal')).hide();
+      populateFrameworkSelector(targetId);
       populateStdFilter(getSelectedFramework(getContext()));
       App.showToast('Score setup and standard weights saved.', 'success');
       render();
@@ -1487,6 +1796,8 @@
       document.getElementById('deleteVisitBtn').disabled = !insp;
       document.getElementById('addReqBtn').disabled = !insp;
       document.getElementById('addAgendaBtn').disabled = !insp;
+      var editObsBtn = document.getElementById('editObsBtn');
+      if (editObsBtn) editObsBtn.disabled = !insp;
 
       if (!insp) {
         document.getElementById('inspSummaryRow').innerHTML = '<div class="col-12"><div class="alert alert-info small mb-0">No site inspection visits scheduled. Click <strong>Schedule Visit</strong> to add one.</div></div>';
@@ -1517,7 +1828,9 @@
       document.getElementById('inspRequirementsList').innerHTML = reqs.length ? reqs.map(function (r, idx) {
         return '<li class="list-group-item small d-flex justify-content-between align-items-center gap-2">' +
           '<span><i class="bi bi-check-circle-fill text-teal me-2"></i>' + App.escapeHtml(r) + '</span>' +
-          '<button class="btn btn-outline-danger btn-sm py-0 px-1 del-req-btn" data-idx="' + idx + '" title="Delete Requirement"><i class="bi bi-trash-fill"></i></button></li>';
+          '<div class="d-flex gap-1 flex-shrink-0">' +
+          '<button class="btn btn-outline-navy btn-sm py-0 px-1 edit-req-btn" data-idx="' + idx + '" title="Edit Requirement"><i class="bi bi-pencil-fill"></i></button>' +
+          '<button class="btn btn-outline-danger btn-sm py-0 px-1 del-req-btn" data-idx="' + idx + '" title="Delete Requirement"><i class="bi bi-trash-fill"></i></button></div></li>';
       }).join('') : '<li class="list-group-item small text-muted">No visit requirements added.</li>';
 
       var agenda = insp.agenda || [];
@@ -1557,6 +1870,19 @@
       var insp = getSelectedVisit(ctx.data, ctx.inst.id);
       if (insp) openVisitModal(insp);
     });
+
+    var editObsBtnEl = document.getElementById('editObsBtn');
+    if (editObsBtnEl) {
+      editObsBtnEl.addEventListener('click', function () {
+        if (guardReadOnly()) return;
+        var ctx = getContext();
+        var insp = getSelectedVisit(ctx.data, ctx.inst.id);
+        if (insp) {
+          openVisitModal(insp);
+          setTimeout(function () { document.getElementById('inspObsInput').focus(); }, 250);
+        }
+      });
+    }
 
     document.getElementById('deleteVisitBtn').addEventListener('click', function () {
       if (guardReadOnly()) return;
@@ -1668,6 +1994,8 @@
 
     document.getElementById('addReqBtn').addEventListener('click', function () {
       if (guardReadOnly()) return;
+      document.getElementById('inspReqModalTitle').textContent = 'Add Visit Requirement';
+      document.getElementById('inspReqIdx').value = '';
       document.getElementById('inspReqInput').value = '';
       bootstrap.Modal.getOrCreateInstance(document.getElementById('inspReqModal')).show();
     });
@@ -1677,27 +2005,37 @@
       var ctx = getContext();
       var insp = getSelectedVisit(ctx.data, ctx.inst.id);
       if (!insp) return;
+      var idxStr = document.getElementById('inspReqIdx').value;
       var txt = document.getElementById('inspReqInput').value.trim();
       Storage.update(function (d) {
         var target = d.inspections.find(function (x) { return x.id === insp.id; });
         if (target) {
           target.requirements = target.requirements || [];
-          target.requirements.push(txt);
+          if (idxStr !== '') target.requirements[Number(idxStr)] = txt;
+          else target.requirements.push(txt);
         }
       });
       bootstrap.Modal.getInstance(document.getElementById('inspReqModal')).hide();
-      App.showToast('Visit requirement added.', 'success');
+      App.showToast(idxStr !== '' ? 'Visit requirement updated.' : 'Visit requirement added.', 'success');
       render();
     });
 
     document.getElementById('inspRequirementsList').addEventListener('click', function (e) {
+      var editBtn = e.target.closest('.edit-req-btn');
       var delBtn = e.target.closest('.del-req-btn');
-      if (!delBtn) return;
+      if (!editBtn && !delBtn) return;
       if (guardReadOnly()) return;
       var ctx = getContext();
       var insp = getSelectedVisit(ctx.data, ctx.inst.id);
       if (!insp) return;
-      var idx = Number(delBtn.getAttribute('data-idx'));
+      var idx = Number((editBtn || delBtn).getAttribute('data-idx'));
+      if (editBtn) {
+        document.getElementById('inspReqModalTitle').textContent = 'Edit Visit Requirement';
+        document.getElementById('inspReqIdx').value = idx;
+        document.getElementById('inspReqInput').value = (insp.requirements && insp.requirements[idx]) || '';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('inspReqModal')).show();
+        return;
+      }
       Storage.update(function (d) {
         var target = d.inspections.find(function (x) { return x.id === insp.id; });
         if (target && target.requirements) target.requirements.splice(idx, 1);
@@ -1858,6 +2196,141 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
       });
     }
+  };
+
+  /* ------------------------------------------------------------------------
+     5.11 Institution Reports & Downloads
+     ------------------------------------------------------------------------ */
+  College.initReports = function () {
+    App.initShell({ portalType: 'college', activePage: 'reports', pageTitle: 'Institution Reports & Downloads', breadcrumbs: ['Reports'] });
+    document.getElementById('pageHeaderActions').innerHTML =
+      '<button class="btn btn-outline-navy btn-sm me-1" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print Report</button>' +
+      '<button class="btn btn-primary btn-sm me-1" id="colDownloadPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF</button>' +
+      '<button class="btn btn-teal btn-sm" id="colExportCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>';
+
+    var ctx = getContext();
+    var yearSel = document.getElementById('colReportYearFilter');
+    yearSel.value = ctx.year;
+    var reportChart = null;
+    var currentCsv = { filename: 'institution_report.csv', headers: [], rows: [], title: 'Institution Report' };
+
+    function renderReport() {
+      var c = getContext();
+      var yr = yearSel.value;
+      var type = document.getElementById('colReportTypeSelect').value;
+      var scores = Scoring.computeInstitutionScores(c.data, c.inst.id, yr, c.fw.id);
+      var headers = [];
+      var rows = [];
+      var labels = [];
+      var values = [];
+      var chartLabel = 'Score / Count';
+
+      if (type === 'standard_performance') {
+        headers = ['Standard Code', 'Standard Name', 'Weight (%)', 'Completed', 'Self Score (%)', 'AI Score (%)', 'Reviewer Score (%)'];
+        (scores ? scores.standards : []).forEach(function (s) {
+          rows.push([s.code, s.name, s.weightage + '%', s.completedCriteria + '/' + s.totalCriteria, s.selfScore + '%', s.aiScore + '%', s.reviewerScore + '%']);
+          labels.push(s.code);
+          values.push(s.selfScore || 0);
+        });
+        chartLabel = 'Standard Self Score (%)';
+      } else if (type === 'criteria_scores') {
+        headers = ['Code', 'Criterion', 'Status', 'Self Score', 'AI Score', 'Reviewer Score'];
+        (scores ? scores.standards : []).forEach(function (s) {
+          (s.criteria || []).forEach(function (cr) {
+            rows.push([cr.code, cr.name, cr.status || 'Pending', cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-', cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore : '-', cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-']);
+            if (labels.length < 12) {
+              labels.push(cr.code);
+              values.push(cr.selfScore || 0);
+            }
+          });
+        });
+        chartLabel = 'Criterion Self Score (%)';
+      } else if (type === 'documentation_status') {
+        headers = ['Document Name', 'Academic Year', 'Criterion', 'Status', 'Uploaded By', 'Date'];
+        var docs = c.data.documents.filter(function (d) { return d.institutionId === c.inst.id && d.academicYear === yr; });
+        docs.forEach(function (d) {
+          var cr = c.fw.criteria.find(function (x) { return x.id === d.criterionId; });
+          rows.push([d.name, d.academicYear, cr ? cr.code : d.criterionId, d.status, d.uploadedBy, d.uploadDate]);
+        });
+        var appCount = docs.filter(function (d) { return d.status === 'Approved'; }).length;
+        var pendCount = docs.filter(function (d) { return d.status !== 'Approved'; }).length;
+        var missCount = DocMgr.identifyMissingDocuments(c.data, c.inst.id, yr, c.fw.id).length;
+        labels = ['Approved Docs', 'Pending Docs', 'Missing Required'];
+        values = [appCount, pendCount, missCount];
+        chartLabel = 'Evidence Count';
+      } else if (type === 'payment_summary') {
+        headers = ['Invoice No', 'Fee Type', 'Year', 'Amount (USD)', 'Status', 'Paid / Due Date'];
+        var pays = c.data.payments.filter(function (p) { return p.institutionId === c.inst.id; });
+        pays.forEach(function (p) {
+          rows.push([p.invoiceNo, p.feeType, p.academicYear, p.amount, p.status, p.paidDate || p.dueDate]);
+          labels.push(p.invoiceNo);
+          values.push(p.amount);
+        });
+        chartLabel = 'Amount (USD)';
+      } else {
+        var res = c.data.accreditationResults.find(function (r) { return r.institutionId === c.inst.id; }) || c.data.accreditationResults[0];
+        headers = ['Standard', 'Final Score (%)', 'Result Status', 'Certificate No', 'Validity'];
+        (res.standardScores || []).forEach(function (s) {
+          rows.push([s.name, s.score + '%', res.status, res.certificateNo, res.validFrom + ' to ' + res.validUntil]);
+          labels.push(s.name.split(' ')[0]);
+          values.push(s.score);
+        });
+        chartLabel = 'Final Accreditation Score (%)';
+      }
+
+      currentCsv = {
+        filename: c.inst.code + '_' + type + '_' + yr + '.csv',
+        headers: headers,
+        rows: rows,
+        title: c.inst.name + ' - ' + document.getElementById('colReportTypeSelect').selectedOptions[0].textContent
+      };
+
+      document.getElementById('colReportRowCountBadge').textContent = rows.length + ' Records';
+      document.getElementById('colReportTableHead').innerHTML = '<tr>' + headers.map(function (h) { return '<th>' + App.escapeHtml(h) + '</th>'; }).join('') + '<th class="text-end">Reports</th></tr>';
+      document.getElementById('colReportTableBody').innerHTML = rows.length ? rows.map(function (r, idx) {
+        return '<tr>' + r.map(function (cell) { return '<td>' + App.escapeHtml(cell) + '</td>'; }).join('') +
+          '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 col-row-pdf-btn" data-idx="' + idx + '"><i class="bi bi-download me-1"></i>PDF</button></td></tr>';
+      }).join('') : '<tr><td colspan="' + (headers.length + 1) + '" class="text-center text-muted py-4">No records found for ' + yr + '.</td></tr>';
+
+      if (typeof Chart !== 'undefined') {
+        if (reportChart) reportChart.destroy();
+        reportChart = new Chart(document.getElementById('colReportSummaryChart'), {
+          type: 'bar',
+          data: { labels: labels, datasets: [{ label: chartLabel, data: values, backgroundColor: '#0d9488', borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+
+    document.getElementById('colReportTypeSelect').addEventListener('change', renderReport);
+    yearSel.addEventListener('change', renderReport);
+    document.getElementById('colExportCsvBtn').addEventListener('click', function () {
+      App.exportToCSV(currentCsv.filename, currentCsv.headers, currentCsv.rows);
+    });
+    document.getElementById('colDownloadPdfBtn').addEventListener('click', function () {
+      App.downloadPdfReport(
+        currentCsv.title,
+        'Institution: ' + ctx.inst.name + ' | Academic Year: ' + yearSel.value,
+        currentCsv.headers,
+        currentCsv.rows,
+        currentCsv.filename.replace('.csv', '.pdf')
+      );
+    });
+    document.getElementById('colReportTableBody').addEventListener('click', function (e) {
+      var btn = e.target.closest('.col-row-pdf-btn');
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-idx'));
+      var row = currentCsv.rows[idx];
+      if (!row) return;
+      App.downloadPdfReport(
+        currentCsv.title,
+        ctx.inst.name + ' | Record Export (' + yearSel.value + ')',
+        currentCsv.headers,
+        [row],
+        ctx.inst.code + '_Record_' + (idx + 1) + '.pdf'
+      );
+    });
+    renderReport();
   };
 
   global.AccredPortal = global.AccredPortal || {};

@@ -110,18 +110,53 @@
       if (card) handleAdminKpiClick(card.getAttribute('data-admin-kpi'));
     });
 
-    // Recent Applications Table
+    // Recent Applications Table with Reports Download column
     var tbody = document.getElementById('recentApplicationsBody');
-    tbody.innerHTML = data.applications.slice(0, 6).map(function (a) {
+    var recentApps = data.applications.slice(0, 6);
+    tbody.innerHTML = recentApps.map(function (a) {
       return '<tr>' +
         '<td class="fw-semibold text-navy">' + App.escapeHtml(a.id) + '</td>' +
         '<td>' + App.escapeHtml(getInstitutionName(data, a.institutionId)) + '</td>' +
         '<td>' + App.escapeHtml(a.frameworkName) + '</td>' +
         '<td>' + App.escapeHtml(a.academicYear) + '</td>' +
         '<td>' + App.statusBadge(a.status) + '</td>' +
+        '<td><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 dash-app-pdf-btn" data-id="' + a.id + '"><i class="bi bi-download me-1"></i>PDF Report</button></td>' +
         '<td class="text-end"><a href="applications.html" class="btn btn-outline-navy btn-sm py-0 px-2">Manage</a></td>' +
         '</tr>';
     }).join('');
+
+    tbody.addEventListener('click', function (e) {
+      var btn = e.target.closest('.dash-app-pdf-btn');
+      if (!btn) return;
+      var appId = btn.getAttribute('data-id');
+      var app = data.applications.find(function (x) { return x.id === appId; });
+      if (!app) return;
+      var instName = getInstitutionName(data, app.institutionId);
+      var scores = Scoring.computeInstitutionScores(data, app.institutionId, app.academicYear, app.frameworkId);
+      var rows = (scores ? scores.standards : []).map(function (s) {
+        return [s.code, s.name, s.completedCriteria + '/' + s.totalCriteria, s.selfScore + '%', s.aiScore + '%', s.reviewerScore + '%'];
+      });
+      App.downloadPdfReport(
+        'ACBSP Institution Application Report - ' + instName,
+        'Application ' + app.id + ' | Framework: ' + app.frameworkName + ' | Cycle: ' + app.academicYear + ' | Status: ' + app.status,
+        ['Code', 'Standard', 'Completed', 'Self', 'AI', 'Reviewer'],
+        rows,
+        'ACBSP_Report_' + app.id + '.pdf'
+      );
+    });
+
+    var dashCsvBtn = document.getElementById('adminDashDownloadCsvBtn');
+    if (dashCsvBtn) {
+      dashCsvBtn.addEventListener('click', function () {
+        App.exportToCSV(
+          'acbsp_admin_applications_summary.csv',
+          ['Application ID', 'Institution', 'Framework', 'Cycle', 'Status'],
+          data.applications.map(function (a) {
+            return [a.id, getInstitutionName(data, a.institutionId), a.frameworkName, a.academicYear, a.status];
+          })
+        );
+      });
+    }
 
     // Charts
     if (typeof Chart !== 'undefined') {
@@ -1768,6 +1803,7 @@
     App.initShell({ portalType: 'admin', activePage: 'reports', pageTitle: 'Reports & Analytics', breadcrumbs: ['Reports'] });
     document.getElementById('pageHeaderActions').innerHTML =
       '<button class="btn btn-outline-navy btn-sm me-1" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print Report</button>' +
+      '<button class="btn btn-primary btn-sm me-1" id="downloadReportPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF</button>' +
       '<button class="btn btn-teal btn-sm" id="exportReportCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>';
 
     var reportChart = null;
@@ -1863,12 +1899,13 @@
         chartLabel = 'Applications by Cycle';
       }
 
-      currentCsv = { filename: 'acbsp_' + type + '.csv', headers: headers, rows: rows };
+      currentCsv = { filename: 'acbsp_' + type + '.csv', headers: headers, rows: rows, title: document.getElementById('reportTypeSelect').selectedOptions[0].textContent };
 
-      document.getElementById('reportTableHead').innerHTML = '<tr>' + headers.map(function (h) { return '<th>' + App.escapeHtml(h) + '</th>'; }).join('') + '</tr>';
-      document.getElementById('reportTableBody').innerHTML = rows.length ? rows.map(function (r) {
-        return '<tr>' + r.map(function (c) { return '<td>' + App.escapeHtml(c) + '</td>'; }).join('') + '</tr>';
-      }).join('') : '<tr><td colspan="' + headers.length + '" class="text-center text-muted py-4">No records for this report filter.</td></tr>';
+      document.getElementById('reportTableHead').innerHTML = '<tr>' + headers.map(function (h) { return '<th>' + App.escapeHtml(h) + '</th>'; }).join('') + '<th class="text-end">Reports</th></tr>';
+      document.getElementById('reportTableBody').innerHTML = rows.length ? rows.map(function (r, idx) {
+        return '<tr>' + r.map(function (c) { return '<td>' + App.escapeHtml(c) + '</td>'; }).join('') +
+          '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 download-row-pdf-btn" data-idx="' + idx + '"><i class="bi bi-download me-1"></i>PDF</button></td></tr>';
+      }).join('') : '<tr><td colspan="' + (headers.length + 1) + '" class="text-center text-muted py-4">No records for this report filter.</td></tr>';
 
       if (typeof Chart !== 'undefined') {
         if (reportChart) reportChart.destroy();
@@ -1884,6 +1921,29 @@
     document.getElementById('reportYearFilter').addEventListener('change', buildReport);
     document.getElementById('exportReportCsvBtn').addEventListener('click', function () {
       App.exportToCSV(currentCsv.filename, currentCsv.headers, currentCsv.rows);
+    });
+    document.getElementById('downloadReportPdfBtn').addEventListener('click', function () {
+      App.downloadPdfReport(
+        currentCsv.title || 'ACBSP Admin Analytics Report',
+        'Generated on ' + new Date().toISOString().slice(0, 10) + ' | Records: ' + currentCsv.rows.length,
+        currentCsv.headers,
+        currentCsv.rows,
+        currentCsv.filename.replace('.csv', '.pdf')
+      );
+    });
+    document.getElementById('reportTableBody').addEventListener('click', function (e) {
+      var btn = e.target.closest('.download-row-pdf-btn');
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-idx'));
+      var row = currentCsv.rows[idx];
+      if (!row) return;
+      App.downloadPdfReport(
+        currentCsv.title || 'ACBSP Record Report',
+        'Single Record Export (' + new Date().toISOString().slice(0, 10) + ')',
+        currentCsv.headers,
+        [row],
+        'acbsp_record_' + (idx + 1) + '.pdf'
+      );
     });
     buildReport();
   };

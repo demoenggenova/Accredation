@@ -147,18 +147,27 @@
         <div class="modal-header bg-navy text-white"><h6 class="modal-title"><i class="bi bi-sliders me-2"></i>Framework Score Setup &amp; Standard Weightages</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="collegeScoreSetupForm">
           <div class="modal-body">
-            <div id="scoreSetupLockAlert" class="alert alert-warning small py-2 d-none"></div>
-            <div class="row g-2 mb-3">
-              <div class="col-md-6"><label class="form-label small fw-semibold">Default Max Score per Criterion</label><input type="number" class="form-control form-control-sm" id="csMaxScore" value="100" min="10" max="1000"></div>
-              <div class="col-md-6"><label class="form-label small fw-semibold">Target Pass Threshold (%)</label><input type="number" class="form-control form-control-sm" id="csPassThreshold" value="75" min="1" max="100"></div>
+            <div id="scoreSetupLockAlert" class="alert alert-info small py-2 d-none"></div>
+            <div class="row g-2 mb-3 align-items-end">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Default Max Score per Criterion</label><input type="number" class="form-control form-control-sm" id="csMaxScore" value="100" min="10" max="1000"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Target Pass Threshold (%)</label><input type="number" class="form-control form-control-sm" id="csPassThreshold" value="75" min="1" max="100"></div>
+              <div class="col-md-4">
+                <div class="p-2 rounded bg-light border small d-flex justify-content-between align-items-center">
+                  <span class="text-muted">Pass Points:</span>
+                  <strong class="text-navy" id="csPassPointsPreview">75 / 100</strong>
+                </div>
+              </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <strong class="small text-navy">Standard Weightage Distribution (Must equal 100%)</strong>
-              <span class="badge bg-success" id="csWeightSumBadge">Total: 100%</span>
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-navy btn-sm py-0 px-2" id="csAutoBalanceBtn"><i class="bi bi-magic me-1"></i>Auto-Balance 100%</button>
+                <span class="badge bg-success" id="csWeightSumBadge">Total: 100%</span>
+              </div>
             </div>
             <div class="table-responsive">
               <table class="table table-sm table-bordered mb-0">
-                <thead><tr><th>Code</th><th>Standard Name</th><th style="width:140px;">Weightage (%)</th></tr></thead>
+                <thead><tr><th>Code</th><th>Standard Name</th><th style="width:140px;">Weightage (%)</th><th class="text-end" style="width:120px;">Weighted Pts</th></tr></thead>
                 <tbody id="csStandardsBody"></tbody>
               </table>
             </div>
@@ -166,6 +175,37 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
             <button type="submit" class="btn btn-teal btn-sm" id="csSaveBtn">Save Score Setup</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Manage Required Document Modal -->
+  <div class="modal fade" id="addReqDocModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title"><i class="bi bi-file-earmark-plus-fill me-2"></i>Add Required Document</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="addReqDocForm">
+          <div class="modal-body">
+            <input type="hidden" id="addReqDocCrId">
+            <div class="small text-muted mb-2" id="addReqDocCrLabel"></div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Required Document Title / Filename</label>
+              <input type="text" class="form-control form-control-sm" id="addReqDocNameInput" required placeholder="e.g., Department Advisory Minutes.pdf">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Optional: Attach File Immediately (PDF, DOCX, XLSX, PNG)</label>
+              <input type="file" class="form-control form-control-sm" id="addReqDocFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp">
+            </div>
+            <div>
+              <strong class="small text-navy d-block mb-1">Current Required Documents for Criterion:</strong>
+              <ul class="list-group list-group-flush small border rounded" id="addReqDocExistingList"></ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Required Document</button>
           </div>
         </form>
       </div>

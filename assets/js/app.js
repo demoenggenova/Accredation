@@ -36,7 +36,8 @@
     { section: 'Compliance & Outcome' },
     { id: 'payments', label: 'Payments & Invoices', href: 'payments.html', icon: 'bi-credit-card-fill', perm: 'Payments' },
     { id: 'inspection', label: 'Inspection & Visit', href: 'inspection.html', icon: 'bi-calendar2-check-fill', perm: 'Inspection' },
-    { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' }
+    { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' },
+    { id: 'reports', label: 'Reports & Downloads', href: 'reports.html', icon: 'bi-file-earmark-bar-graph-fill' }
   ];
 
   var App = {
@@ -539,8 +540,102 @@
 
     formatCurrency: function (amount) {
       return '$' + Number(amount || 0).toLocaleString('en-US');
+    },
+
+    downloadPdfReport: function (title, subtitle, headers, rows, filename) {
+      var lines = [
+        subtitle || ('Generated: ' + new Date().toISOString().slice(0, 10)),
+        '----------------------------------------------------------------------',
+        (headers || []).join(' | '),
+        '----------------------------------------------------------------------'
+      ];
+      (rows || []).forEach(function (r) {
+        lines.push((r || []).map(function (c) { return String(c === null || c === undefined ? '-' : c); }).join(' | '));
+      });
+      var blob = global.AccredPortal.Documents
+        ? global.AccredPortal.Documents.buildSimplePdfBlob(title || 'ACBSP Report', lines)
+        : new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'acbsp_report.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      App.showToast('Downloaded ' + (filename || 'report.pdf'), 'success');
     }
   };
+
+  // Global Chart.js plugin to display data values directly on all charts
+  if (typeof global.Chart !== 'undefined' && !global.Chart.registry.plugins.get('acbspDataLabels')) {
+    global.Chart.register({
+      id: 'acbspDataLabels',
+      beforeLayout: function (chart) {
+        var t = chart.config.type;
+        if (t === 'bar' || t === 'line' || t === 'radar') {
+          chart.options.layout = chart.options.layout || {};
+          chart.options.layout.padding = chart.options.layout.padding || {};
+          if (typeof chart.options.layout.padding === 'object') {
+            chart.options.layout.padding.top = Math.max(chart.options.layout.padding.top || 0, 18);
+          }
+        }
+      },
+      afterDatasetsDraw: function (chart) {
+        var ctx = chart.ctx;
+        var type = chart.config.type;
+        var yScale = chart.options && chart.options.scales && chart.options.scales.y;
+        var isPct = yScale && yScale.max === 100;
+
+        chart.data.datasets.forEach(function (dataset, dsIndex) {
+          var meta = chart.getDatasetMeta(dsIndex);
+          if (!meta || meta.hidden) return;
+
+          var lblStr = String(dataset.label || '');
+          var suffix = (isPct || lblStr.indexOf('%') !== -1) ? '%' : '';
+
+          meta.data.forEach(function (element, idx) {
+            var val = dataset.data[idx];
+            if (val === null || val === undefined) return;
+            var txt = String(val) + suffix;
+
+            ctx.save();
+            ctx.font = '700 11px Inter, system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (type === 'doughnut' || type === 'pie') {
+              if (Number(val) <= 0) { ctx.restore(); return; }
+              var angleSpan = (element.endAngle || 0) - (element.startAngle || 0);
+              if (angleSpan < 0.22) { ctx.restore(); return; }
+              var midAngle = (element.startAngle + element.endAngle) / 2;
+              var radius = type === 'doughnut'
+                ? (element.innerRadius + element.outerRadius) / 2
+                : element.outerRadius * 0.62;
+              var px = element.x + Math.cos(midAngle) * radius;
+              var py = element.y + Math.sin(midAngle) * radius;
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(txt, px, py);
+            } else if (type === 'bar') {
+              var barY = Math.max(element.y - 8, chart.chartArea.top + 8);
+              ctx.fillStyle = '#0f294a';
+              ctx.fillText(txt, element.x, barY);
+            } else if (type === 'line') {
+              var offset = dsIndex % 2 === 0 ? -10 : 12;
+              var ptY = Math.min(Math.max(element.y + offset, chart.chartArea.top + 8), chart.chartArea.bottom - 8);
+              ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
+              ctx.fillText(txt, element.x, ptY);
+            } else if (type === 'radar') {
+              ctx.font = '700 10px Inter, system-ui, sans-serif';
+              ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
+              ctx.fillText(txt, element.x, element.y - 8);
+            }
+            ctx.restore();
+          });
+        });
+      }
+    });
+  }
 
   global.AccredPortal = global.AccredPortal || {};
   global.AccredPortal.App = App;
