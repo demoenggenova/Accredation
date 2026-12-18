@@ -145,4 +145,5 @@
 
   global.AccredPortal = global.AccredPortal || {};
   global.AccredPortal.ScoringEngine = ScoringEngine;
+  global.AccredPortal.Scoring = ScoringEngine;
 })(window);

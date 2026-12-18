@@ -397,9 +397,10 @@
       var fw = (data.frameworks || []).find(function (f) { return f.id === fwId; }) || (data.frameworks || [])[0];
       var cycle = (app && app.academicYear) || yearOpt || (inst.accreditationHistory && inst.accreditationHistory[0] && inst.accreditationHistory[0].cycle) || (data.settings && data.settings.activeAcademicYear) || '2026-2027';
 
-      var scores = global.AccredPortal.Scoring
-        ? global.AccredPortal.Scoring.computeInstitutionScores(data, inst.id, cycle, fw.id)
-        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedCount: 0, totalOfficial: 0 };
+      var scoringRef = global.AccredPortal.ScoringEngine || global.AccredPortal.Scoring;
+      var scores = scoringRef
+        ? (scoringRef.computeInstitutionScores(data, inst.id, cycle, fw.id) || { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedOfficialCriteria: 0, totalOfficialCriteria: 0 })
+        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedOfficialCriteria: 0, totalOfficialCriteria: 0 };
 
       var resObj = (data.accreditationResults || []).find(function (r) {
         return (app && r.applicationId === app.id) || r.institutionId === inst.id;
@@ -427,9 +428,10 @@
       var rowsHtml = [];
       (scores.standards || []).forEach(function (s) {
         (s.criteria || []).forEach(function (cr) {
-          var key = inst.id + '::' + cycle + '::' + cr.id;
+          var crId = cr.criterionId || cr.id;
+          var key = inst.id + '::' + cycle + '::' + crId;
           var resp = (data.responses && data.responses[key]) || {};
-          var rec = resp.panelNote || resp.reviewerComment || (resp.aiEvaluation && resp.aiEvaluation.recommendations && resp.aiEvaluation.recommendations[0]) || 'No remarks recorded yet.';
+          var rec = resp.panelNote || resp.reviewerComment || (resp.aiEvaluation && resp.aiEvaluation.recommendations && resp.aiEvaluation.recommendations[0]) || 'Pending evaluator review remarks.';
           rowsHtml.push(
             '<tr>' +
             '<td class="fw-bold text-navy text-nowrap">' + App.escapeHtml(cr.code) + '</td>' +
@@ -444,6 +446,9 @@
           );
         });
       });
+
+      var doneCnt = scores.completedOfficialCriteria !== undefined ? scores.completedOfficialCriteria : (scores.completedCount || 0);
+      var totalCnt = scores.totalOfficialCriteria !== undefined ? scores.totalOfficialCriteria : (scores.totalOfficial || 0);
 
       var html =
         '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-light border mb-3">' +
@@ -468,7 +473,7 @@
           '<table class="table table-sm table-hover align-middle mb-0">' +
             '<thead class="table-light"><tr><th>Code</th><th>Criterion &amp; Standard</th><th>Status</th><th>Self</th><th>AI</th><th>Reviewer</th><th>Panel</th><th>Criterion Recommendation / Remarks</th></tr></thead>' +
             '<tbody>' + (rowsHtml.join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No criterion scores recorded yet.</td></tr>') + '</tbody>' +
-            '<tfoot class="table-light fw-bold"><tr><td colspan="3">Overall Weighted Institutional Total (' + scores.completedCount + '/' + scores.totalOfficial + ' Done)</td><td>' + scores.overallSelfScore + '%</td><td class="text-teal">' + scores.overallAiScore + '%</td><td class="text-primary">' + scores.overallReviewerScore + '%</td><td class="text-navy">' + finalPanelVal + '%</td><td>Weighted ACBSP Composite</td></tr></tfoot>' +
+            '<tfoot class="table-light fw-bold"><tr><td colspan="3">Overall Weighted Institutional Total (' + doneCnt + '/' + totalCnt + ' Done)</td><td>' + scores.overallSelfScore + '%</td><td class="text-teal">' + scores.overallAiScore + '%</td><td class="text-primary">' + scores.overallReviewerScore + '%</td><td class="text-navy">' + finalPanelVal + '%</td><td>Weighted ACBSP Composite</td></tr></tfoot>' +
           '</table>' +
         '</div>';
 
@@ -685,9 +690,10 @@
       var fwId = (app && app.frameworkId) || (targetInst && targetInst.currentFrameworkId) || 'FW-V2';
       var fw = (data.frameworks || []).find(function (f) { return f.id === fwId; }) || (data.frameworks || [])[0];
       var cycle = (app && app.academicYear) || (data.settings && data.settings.activeAcademicYear) || '2026-2027';
-      var scores = global.AccredPortal.Scoring
-        ? global.AccredPortal.Scoring.computeInstitutionScores(data, targetInst.id, cycle, fw.id)
-        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedCount: 0, totalOfficial: 0 };
+      var scoringRef2 = global.AccredPortal.ScoringEngine || global.AccredPortal.Scoring;
+      var scores = scoringRef2
+        ? (scoringRef2.computeInstitutionScores(data, targetInst.id, cycle, fw.id) || { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedOfficialCriteria: 0, totalOfficialCriteria: 0 })
+        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedOfficialCriteria: 0, totalOfficialCriteria: 0 };
 
       var pan = (app && app.assignedPanelId)
         ? (data.panels || []).find(function (p) { return p.id === app.assignedPanelId; })
@@ -708,7 +714,7 @@
         : [];
 
       var standardsList = focusStdId
-        ? scores.standards.filter(function (s) { return s.id === focusStdId; })
+        ? scores.standards.filter(function (s) { return (s.standardId || s.id) === focusStdId; })
         : scores.standards;
       var focusStdObj = focusStdId ? standardsList[0] : null;
 
@@ -729,10 +735,11 @@
       var criterionCards = [];
       standardsList.forEach(function (s) {
         (s.criteria || []).forEach(function (cr) {
-          var key = targetInst.id + '::' + cycle + '::' + cr.id;
+          var crId = cr.criterionId || cr.id;
+          var key = targetInst.id + '::' + cycle + '::' + crId;
           var resp = (data.responses && data.responses[key]) || {};
-          var linked = instDocs.filter(function (d) { return d.criterionId === cr.id; }).map(function (d) { return d.name + ' (' + d.status + ')'; });
-          var fullCr = (fw.criteria || []).find(function (x) { return x.id === cr.id; }) || cr;
+          var linked = instDocs.filter(function (d) { return d.criterionId === crId; }).map(function (d) { return d.name + ' (' + d.status + ')'; });
+          var fullCr = (fw.criteria || []).find(function (x) { return x.id === crId; }) || cr;
           var revRemark = resp.reviewerComment ? (' | Reviewer Remark: ' + resp.reviewerComment) : '';
           var panNote = resp.panelNote ? (' | Panel Note: ' + resp.panelNote) : '';
           criterionCards.push({
@@ -772,6 +779,9 @@
         ? resultObj.finalScore + '%'
         : ((scores.overallPanelScore || scores.overallReviewerScore || 0) + '%');
 
+      var doneTotal = scores.completedOfficialCriteria !== undefined ? scores.completedOfficialCriteria : (scores.completedCount || 0);
+      var offTotal = scores.totalOfficialCriteria !== undefined ? scores.totalOfficialCriteria : (scores.totalOfficial || 0);
+
       var sections = [
         {
           title: focusStdObj ? ('SECTION 1: ' + focusStdObj.code + ' - ' + focusStdObj.name + ' WEIGHTED SCORECARD') : 'SECTION 1: ACBSP STANDARD-WISE WEIGHTED EVALUATION SCORECARD',
@@ -783,7 +793,7 @@
             'TOTAL',
             'Weighted Overall Institutional Accreditation Score',
             totalWeight + '%',
-            scores.completedCount + '/' + scores.totalOfficial,
+            doneTotal + '/' + offTotal,
             scores.overallSelfScore + '%',
             scores.overallAiScore + '%',
             scores.overallReviewerScore + '%',

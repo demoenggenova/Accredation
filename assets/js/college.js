@@ -280,21 +280,116 @@
       });
     }
 
-    // Standard Performance & Downloadable Reports table
+    // Standard Performance & Downloadable Reports table (clickable numbers -> original details)
     var dashRepBody = document.getElementById('collegeDashReportsBody');
     if (dashRepBody && scores) {
       dashRepBody.innerHTML = scores.standards.map(function (s) {
+        var sid = s.standardId || s.id;
         return '<tr>' +
           '<td class="fw-semibold text-navy">' + App.escapeHtml(s.code + ': ' + s.name) + ' <span class="badge bg-light text-dark border ms-1">' + s.weightage + '%</span></td>' +
-          '<td>' + s.completedCriteria + ' / ' + s.totalCriteria + '</td>' +
-          '<td>' + (s.selfScore || 0) + '%</td>' +
-          '<td class="text-teal fw-semibold">' + (s.aiScore || 0) + '%</td>' +
-          '<td class="text-primary fw-semibold">' + (s.reviewerScore || 0) + '%</td>' +
-          '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 col-std-pdf-btn" data-std="' + s.id + '"><i class="bi bi-download me-1"></i>PDF Report</button></td>' +
+          '<td><button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-navy text-decoration-underline col-metric-btn" data-std="' + sid + '" data-metric="completed" title="View criteria responses & evidence">' + s.completedCriteria + ' / ' + s.totalCriteria + '</button></td>' +
+          '<td><button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-navy text-decoration-underline col-metric-btn" data-std="' + sid + '" data-metric="self" title="View criterion self-assessment details">' + (s.selfScore || 0) + '%</button></td>' +
+          '<td><button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-teal text-decoration-underline col-metric-btn" data-std="' + sid + '" data-metric="ai" title="View simulated AI evaluation breakdown">' + (s.aiScore || 0) + '%</button></td>' +
+          '<td><button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-primary text-decoration-underline col-metric-btn" data-std="' + sid + '" data-metric="reviewer" title="View peer reviewer & panel remarks">' + (s.reviewerScore || 0) + '%</button></td>' +
+          '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 col-std-pdf-btn" data-std="' + sid + '"><i class="bi bi-download me-1"></i>PDF Report</button></td>' +
           '</tr>';
       }).join('');
 
       dashRepBody.addEventListener('click', function (e) {
+        var metricBtn = e.target.closest('.col-metric-btn');
+        if (metricBtn) {
+          var mStdId = metricBtn.getAttribute('data-std');
+          var metric = metricBtn.getAttribute('data-metric');
+          var freshCtx = getContext();
+          var freshScores = Scoring.computeInstitutionScores(freshCtx.data, freshCtx.inst.id, freshCtx.year, freshCtx.fw.id);
+          var st = freshScores.standards.find(function (x) { return (x.standardId || x.id) === mStdId; });
+          if (!st) return;
+
+          var instDocs = (freshCtx.data.documents || []).filter(function (d) {
+            return d.institutionId === freshCtx.inst.id && d.academicYear === freshCtx.year;
+          });
+          var metricTitles = {
+            completed: 'Criteria Completion & Submitted Responses',
+            self: 'Self-Assessment Score Breakdown',
+            ai: 'AI-Assisted Evaluation Breakdown (Simulated)',
+            reviewer: 'Peer Reviewer & Panel Evaluation Remarks'
+          };
+
+          var rowsHtml = (st.criteria || []).map(function (cr) {
+            var crId = cr.criterionId || cr.id;
+            var key = freshCtx.inst.id + '::' + freshCtx.year + '::' + crId;
+            var resp = (freshCtx.data.responses && freshCtx.data.responses[key]) || {};
+            var linked = instDocs.filter(function (d) { return d.criterionId === crId; });
+            var docsBadges = linked.length
+              ? linked.map(function (d) { return '<span class="badge bg-light text-dark border me-1"><i class="bi bi-file-earmark-text text-teal me-1"></i>' + App.escapeHtml(d.name) + ' (' + App.escapeHtml(d.status) + ')</span>'; }).join('')
+              : '<span class="text-muted small">No files uploaded</span>';
+
+            if (metric === 'completed') {
+              return '<tr>' +
+                '<td class="fw-bold text-navy">' + App.escapeHtml(cr.code) + '</td>' +
+                '<td class="small"><div class="fw-semibold text-navy">' + App.escapeHtml(cr.name) + '</div><div class="text-muted mt-1">' + (resp.responseText ? App.escapeHtml(resp.responseText) : '<em>No response submitted yet.</em>') + '</div></td>' +
+                '<td class="small">' + App.escapeHtml(resp.assignedDepartment || '-') + '</td>' +
+                '<td>' + App.statusBadge(cr.status || 'Pending') + '</td>' +
+                '<td>' + docsBadges + '</td>' +
+                '</tr>';
+            }
+            if (metric === 'self') {
+              return '<tr>' +
+                '<td class="fw-bold text-navy">' + App.escapeHtml(cr.code) + '</td>' +
+                '<td class="small"><div class="fw-semibold text-navy">' + App.escapeHtml(cr.name) + '</div><div class="text-muted mt-1">' + (resp.responseText ? App.escapeHtml(resp.responseText) : '<em>No narrative entered.</em>') + '</div></td>' +
+                '<td>' + (cr.weightage || 0) + '%</td>' +
+                '<td>' + App.statusBadge(cr.status || 'Pending') + '</td>' +
+                '<td class="fw-bold text-navy">' + (cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore + '%' : '-') + '</td>' +
+                '</tr>';
+            }
+            if (metric === 'ai') {
+              var aiObj = resp.aiEvaluation || null;
+              var paramsStr = aiObj && aiObj.parameters
+                ? 'Relevance: ' + aiObj.parameters.responseRelevance + ' | Evidence: ' + aiObj.parameters.evidenceAvailability + ' | Quality: ' + aiObj.parameters.documentationQuality + ' | Compliance: ' + aiObj.parameters.compliance
+                : 'AI simulation not yet run for this criterion.';
+              var aiRec = aiObj && aiObj.recommendations && aiObj.recommendations.length ? aiObj.recommendations[0] : '-';
+              return '<tr>' +
+                '<td class="fw-bold text-navy">' + App.escapeHtml(cr.code) + '</td>' +
+                '<td class="small"><div class="fw-semibold text-navy">' + App.escapeHtml(cr.name) + '</div><div class="text-muted">' + App.escapeHtml(paramsStr) + '</div></td>' +
+                '<td class="fw-bold text-teal">' + (cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore + '%' : '-') + '</td>' +
+                '<td class="small">' + App.escapeHtml(aiRec) + '</td>' +
+                '</tr>';
+            }
+            return '<tr>' +
+              '<td class="fw-bold text-navy">' + App.escapeHtml(cr.code) + '</td>' +
+              '<td class="small fw-semibold text-navy">' + App.escapeHtml(cr.name) + '</td>' +
+              '<td class="fw-bold text-primary">' + (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore + '%' : '-') + '</td>' +
+              '<td class="fw-semibold text-navy">' + (cr.panelScore !== null && cr.panelScore !== undefined ? cr.panelScore + '%' : '-') + '</td>' +
+              '<td class="small">' + App.escapeHtml(resp.reviewerComment || resp.panelNote || 'Pending reviewer remarks.') + '</td>' +
+              '</tr>';
+          }).join('');
+
+          var theadMap = {
+            completed: '<tr><th>Code</th><th>Criterion &amp; Institutional Narrative</th><th>Department</th><th>Status</th><th>Evidence Attachments</th></tr>',
+            self: '<tr><th>Code</th><th>Criterion &amp; Self-Study Narrative</th><th>Weight</th><th>Status</th><th>Self Score</th></tr>',
+            ai: '<tr><th>Code</th><th>Criterion &amp; Simulated AI Parameters</th><th>AI Score</th><th>AI Recommendation</th></tr>',
+            reviewer: '<tr><th>Code</th><th>Criterion</th><th>Reviewer Score</th><th>Panel Score</th><th>Reviewer &amp; Panel Remarks</th></tr>'
+          };
+
+          var summaryStrip =
+            '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-light border mb-3 small">' +
+              '<div><strong class="text-navy">' + App.escapeHtml(st.code + ': ' + st.name) + '</strong> <span class="badge bg-navy-soft ms-1">Weight: ' + st.weightage + '%</span></div>' +
+              '<div class="d-flex flex-wrap gap-3">' +
+                '<span>Completed: <strong>' + st.completedCriteria + '/' + st.totalCriteria + '</strong></span>' +
+                '<span>Self: <strong>' + (st.selfScore || 0) + '%</strong></span>' +
+                '<span class="text-teal">AI: <strong>' + (st.aiScore || 0) + '%</strong></span>' +
+                '<span class="text-primary">Reviewer: <strong>' + (st.reviewerScore || 0) + '%</strong></span>' +
+              '</div>' +
+            '</div>';
+
+          var detailHtml = summaryStrip +
+            '<div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0"><thead class="table-light">' +
+            theadMap[metric] + '</thead><tbody>' + rowsHtml + '</tbody></table></div>';
+
+          App.openDetailModal(st.code + ' — ' + metricTitles[metric], detailHtml);
+          return;
+        }
+
         var btn = e.target.closest('.col-std-pdf-btn');
         if (!btn) return;
         var stdId = btn.getAttribute('data-std');
