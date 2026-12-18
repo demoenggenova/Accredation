@@ -1952,7 +1952,6 @@
   Admin.initReports = function () {
     App.initShell({ portalType: 'admin', activePage: 'reports', pageTitle: 'Reports & Analytics', breadcrumbs: ['Reports'] });
     document.getElementById('pageHeaderActions').innerHTML =
-      '<button class="btn btn-outline-navy btn-sm me-1" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print Report</button>' +
       '<button class="btn btn-primary btn-sm me-1" id="downloadReportPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF</button>' +
       '<button class="btn btn-teal btn-sm" id="exportReportCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>';
 

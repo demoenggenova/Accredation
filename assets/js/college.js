@@ -2191,7 +2191,6 @@
   College.initReports = function () {
     App.initShell({ portalType: 'college', activePage: 'reports', pageTitle: 'Institution Reports & Downloads', breadcrumbs: ['Reports'] });
     document.getElementById('pageHeaderActions').innerHTML =
-      '<button class="btn btn-outline-navy btn-sm me-1" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print Report</button>' +
       '<button class="btn btn-primary btn-sm me-1" id="colDownloadPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF</button>' +
       '<button class="btn btn-teal btn-sm" id="colExportCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>';
 
