@@ -1117,7 +1117,7 @@
             '<div>' + linkBtn('profile.html', 'Profile') + linkBtn('users.html', 'Users & Roles') + linkBtn('application.html', 'Application') + '</div>';
         }
 
-        return 'I am your <strong>Local Institution Workflow Assistant</strong>. Ask me about:<br>' +
+        return 'I am your <strong>ACBSP Assistant</strong>. Ask me about:<br>' +
           '&bull; <strong>My Accreditation Status</strong> &amp; live standard scores<br>' +
           '&bull; <strong>Missing Documents</strong> &amp; year-wise evidence uploads<br>' +
           '&bull; <strong>Custom Framework, Score Setup &amp; Required Docs</strong><br>' +
@@ -1129,7 +1129,9 @@
       fab.type = 'button';
       fab.id = 'portalChatbotToggle';
       fab.className = 'portal-chatbot-fab no-print';
-      fab.innerHTML = '<i class="bi bi-chat-dots-fill fs-5"></i><span>Process Assistant</span>';
+      fab.title = 'ACBSP Assistant';
+      fab.setAttribute('aria-label', 'ACBSP Assistant');
+      fab.innerHTML = '<i class="bi bi-chat-dots-fill fs-4"></i>';
 
       var widget = document.createElement('div');
       widget.id = 'portalChatbotWidget';
@@ -1138,8 +1140,8 @@
         '<div class="portal-chatbot-header">' +
           '<div class="d-flex align-items-center gap-2">' +
             '<i class="bi bi-robot fs-5" style="color:#5CE1D5;"></i>' +
-            '<div><div class="fw-bold small lh-sm">ACBSP Local Assistant</div>' +
-            '<div style="font-size:0.68rem;color:#99f6e4;">' + (isAdmin ? 'Super Admin Process Guide' : 'Institution Lifecycle Helper') + '</div></div>' +
+            '<div><div class="fw-bold small lh-sm">ACBSP Assistant</div>' +
+            '<div style="font-size:0.68rem;color:#99f6e4;">' + (isAdmin ? 'Super Admin Process Guide' : 'Institution Workflow Guide') + '</div></div>' +
           '</div>' +
           '<div class="d-flex align-items-center gap-1">' +
             '<button type="button" class="btn btn-sm text-white-50 p-1" id="chatbotClearBtn" title="Reset Chat"><i class="bi bi-arrow-counterclockwise"></i></button>' +
@@ -1170,7 +1172,7 @@
       if (!history.length) {
         history.push({
           role: 'bot',
-          html: 'Hello <strong>' + App.escapeHtml(session ? session.fullName : 'User') + '</strong>! I am your local rule-based accreditation assistant powered by your live portal data. Pick a quick topic below or type a question.'
+          html: 'Hello <strong>' + App.escapeHtml(session ? session.fullName : 'User') + '</strong>! I am the <strong>ACBSP Assistant</strong>, powered by your live portal data. Pick a quick topic below or type a question.'
         });
       }
 
