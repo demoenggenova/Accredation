@@ -208,7 +208,7 @@
 
       // 4. Framework-wise Institution Distribution
       var fwCounts = {};
-      data.frameworks.forEach(function (f) { fwCounts[f.name] = 0; });
+      data.frameworks.filter(function (f) { return !f.isCollegeCustom; }).forEach(function (f) { fwCounts[f.name] = 0; });
       data.institutions.forEach(function (i) {
         var fw = getFramework(data, i.currentFrameworkId);
         var lbl = fw ? fw.name : 'Other';
@@ -218,19 +218,22 @@
         type: 'pie',
         data: {
           labels: Object.keys(fwCounts),
-          datasets: [{ data: Object.values(fwCounts), backgroundColor: ['#64748b', '#1e4b82', '#0d9488', '#f59e0b'] }]
+          datasets: [{ data: Object.values(fwCounts), backgroundColor: ['#64748b', '#1e4b82', '#0d9488', '#f59e0b', '#6366f1'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
       };
 
       // 5. Monthly Application Statistics (2026)
+      var totalSubSeries = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, Math.max(4, totalApps), totalApps];
+      var evalTotal = Math.max(3, (data.evaluations || []).length);
+      var revSeries = [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, Math.max(3, evalTotal), evalTotal];
       var cfgMonthly = {
         type: 'line',
         data: {
           labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
           datasets: [
-            { label: 'Submitted / Active', data: [1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4], borderColor: '#0f294a', backgroundColor: 'rgba(15,41,74,0.1)', fill: true, tension: 0.3 },
-            { label: 'Reviews Completed', data: [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4], borderColor: '#0d9488', tension: 0.3 }
+            { label: 'Submitted / Active', data: totalSubSeries, borderColor: '#0f294a', backgroundColor: 'rgba(15,41,74,0.1)', fill: true, tension: 0.3 },
+            { label: 'Reviews Completed', data: revSeries, borderColor: '#0d9488', tension: 0.3 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }

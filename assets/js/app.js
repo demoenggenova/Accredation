@@ -569,70 +569,69 @@
 
   // Global Chart.js plugin to display data values directly on all charts
   if (typeof global.Chart !== 'undefined' && !global.Chart.registry.plugins.get('acbspDataLabels')) {
+    if (global.Chart.defaults && global.Chart.defaults.layout) {
+      global.Chart.defaults.layout.padding = { top: 20, right: 12, bottom: 4, left: 4 };
+    }
     global.Chart.register({
       id: 'acbspDataLabels',
-      beforeLayout: function (chart) {
-        var t = chart.config.type;
-        if (t === 'bar' || t === 'line' || t === 'radar') {
-          chart.options.layout = chart.options.layout || {};
-          chart.options.layout.padding = chart.options.layout.padding || {};
-          if (typeof chart.options.layout.padding === 'object') {
-            chart.options.layout.padding.top = Math.max(chart.options.layout.padding.top || 0, 18);
-          }
-        }
-      },
       afterDatasetsDraw: function (chart) {
-        var ctx = chart.ctx;
-        var type = chart.config.type;
-        var yScale = chart.options && chart.options.scales && chart.options.scales.y;
-        var isPct = yScale && yScale.max === 100;
+        try {
+          if (!chart || !chart.chartArea) return;
+          var ctx = chart.ctx;
+          var type = chart.config.type;
+          var yScale = chart.options && chart.options.scales && chart.options.scales.y;
+          var isPct = yScale && yScale.max === 100;
 
-        chart.data.datasets.forEach(function (dataset, dsIndex) {
-          var meta = chart.getDatasetMeta(dsIndex);
-          if (!meta || meta.hidden) return;
+          chart.data.datasets.forEach(function (dataset, dsIndex) {
+            var meta = chart.getDatasetMeta(dsIndex);
+            if (!meta || meta.hidden || !Array.isArray(meta.data)) return;
 
-          var lblStr = String(dataset.label || '');
-          var suffix = (isPct || lblStr.indexOf('%') !== -1) ? '%' : '';
+            var lblStr = String(dataset.label || '');
+            var suffix = (isPct || lblStr.indexOf('%') !== -1) ? '%' : '';
 
-          meta.data.forEach(function (element, idx) {
-            var val = dataset.data[idx];
-            if (val === null || val === undefined) return;
-            var txt = String(val) + suffix;
+            meta.data.forEach(function (element, idx) {
+              var val = dataset.data[idx];
+              if (val === null || val === undefined) return;
+              if (typeof element.x !== 'number' || typeof element.y !== 'number' || isNaN(element.x) || isNaN(element.y)) return;
+              var txt = String(val) + suffix;
 
-            ctx.save();
-            ctx.font = '700 11px Inter, system-ui, -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+              ctx.save();
+              ctx.font = '700 11px Inter, system-ui, -apple-system, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
 
-            if (type === 'doughnut' || type === 'pie') {
-              if (Number(val) <= 0) { ctx.restore(); return; }
-              var angleSpan = (element.endAngle || 0) - (element.startAngle || 0);
-              if (angleSpan < 0.22) { ctx.restore(); return; }
-              var midAngle = (element.startAngle + element.endAngle) / 2;
-              var radius = type === 'doughnut'
-                ? (element.innerRadius + element.outerRadius) / 2
-                : element.outerRadius * 0.62;
-              var px = element.x + Math.cos(midAngle) * radius;
-              var py = element.y + Math.sin(midAngle) * radius;
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(txt, px, py);
-            } else if (type === 'bar') {
-              var barY = Math.max(element.y - 8, chart.chartArea.top + 8);
-              ctx.fillStyle = '#0f294a';
-              ctx.fillText(txt, element.x, barY);
-            } else if (type === 'line') {
-              var offset = dsIndex % 2 === 0 ? -10 : 12;
-              var ptY = Math.min(Math.max(element.y + offset, chart.chartArea.top + 8), chart.chartArea.bottom - 8);
-              ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
-              ctx.fillText(txt, element.x, ptY);
-            } else if (type === 'radar') {
-              ctx.font = '700 10px Inter, system-ui, sans-serif';
-              ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
-              ctx.fillText(txt, element.x, element.y - 8);
-            }
-            ctx.restore();
+              if (type === 'doughnut' || type === 'pie') {
+                if (Number(val) <= 0) { ctx.restore(); return; }
+                var angleSpan = (element.endAngle || 0) - (element.startAngle || 0);
+                if (angleSpan < 0.22) { ctx.restore(); return; }
+                var midAngle = (element.startAngle + element.endAngle) / 2;
+                var radius = type === 'doughnut'
+                  ? (element.innerRadius + element.outerRadius) / 2
+                  : element.outerRadius * 0.62;
+                var px = element.x + Math.cos(midAngle) * radius;
+                var py = element.y + Math.sin(midAngle) * radius;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(txt, px, py);
+              } else if (type === 'bar') {
+                var barY = Math.max(element.y - 9, chart.chartArea.top + 8);
+                ctx.fillStyle = '#0f294a';
+                ctx.fillText(txt, element.x, barY);
+              } else if (type === 'line') {
+                var offset = dsIndex % 2 === 0 ? -11 : 13;
+                var ptY = Math.min(Math.max(element.y + offset, chart.chartArea.top + 8), chart.chartArea.bottom - 8);
+                ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
+                ctx.fillText(txt, element.x, ptY);
+              } else if (type === 'radar') {
+                ctx.font = '700 10px Inter, system-ui, sans-serif';
+                ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
+                ctx.fillText(txt, element.x, element.y - 8);
+              }
+              ctx.restore();
+            });
           });
-        });
+        } catch (err) {
+          // Safeguard chart rendering
+        }
       }
     });
   }
