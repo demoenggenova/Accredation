@@ -52,26 +52,26 @@
           A unified digital platform to manage accreditation, institutional quality assurance and continuous improvement.
         </p>
 
-        <div class="d-flex flex-column gap-2">
+        <div class="d-flex flex-column gap-3 login-features-list">
           <div class="login-feature-card">
             <div class="login-feature-icon"><i class="bi bi-layers-fill"></i></div>
             <div>
               <div class="fw-semibold text-white">Intelligent Accreditation Management</div>
-              <div class="small" style="color:rgba(203,213,225,0.8);">End-to-end workflow from application to certification</div>
+              <div class="small" style="color:rgba(203,213,225,0.82);">End-to-end workflow from application to certification</div>
             </div>
           </div>
           <div class="login-feature-card">
             <div class="login-feature-icon"><i class="bi bi-cpu-fill"></i></div>
             <div>
               <div class="fw-semibold text-white">AI-Powered Self Assessment</div>
-              <div class="small" style="color:rgba(203,213,225,0.8);">Evaluate, score and improve with AI-driven insights</div>
+              <div class="small" style="color:rgba(203,213,225,0.82);">Evaluate, score and improve with AI-driven insights</div>
             </div>
           </div>
           <div class="login-feature-card">
             <div class="login-feature-icon"><i class="bi bi-people-fill"></i></div>
             <div>
               <div class="fw-semibold text-white">Peer Review &amp; Certification</div>
-              <div class="small" style="color:rgba(203,213,225,0.8);">Panel reviews, scoring and accredited results</div>
+              <div class="small" style="color:rgba(203,213,225,0.82);">Panel reviews, scoring and accredited results</div>
             </div>
           </div>
         </div>
@@ -114,44 +114,16 @@
     <!-- Right White Login Card Panel (40%) -->
     <div class="login-form-panel">
       <div class="login-float-card">
-        <div class="mb-3">
+        <div class="mb-4">
           <h2 class="fw-bold mb-1" style="color:#071B32;font-size:1.75rem;">Welcome Back</h2>
           <p class="text-muted small mb-2">Access your accreditation workspace securely.</p>
           <div class="login-cyan-bar"></div>
         </div>
 
-        <!-- Role Selector Cards -->
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <button type="button" class="login-type-btn active" id="selectAdminType" data-type="admin" aria-pressed="true">
-              <i class="bi bi-check-circle-fill login-type-check"></i>
-              <div class="d-flex align-items-center gap-2 pe-3">
-                <div class="login-type-badge-icon"><i class="bi bi-shield-fill-check"></i></div>
-                <div class="min-w-0">
-                  <div class="fw-bold small lh-sm" style="color:#071B32;">Super Admin</div>
-                  <div class="text-muted lh-sm mt-1" style="font-size:0.67rem;">Platform &amp; Panel Control</div>
-                </div>
-              </div>
-            </button>
-          </div>
-          <div class="col-6">
-            <button type="button" class="login-type-btn" id="selectCollegeType" data-type="college" aria-pressed="false">
-              <i class="bi bi-check-circle-fill login-type-check"></i>
-              <div class="d-flex align-items-center gap-2 pe-3">
-                <div class="login-type-badge-icon"><i class="bi bi-bank2"></i></div>
-                <div class="min-w-0">
-                  <div class="fw-bold small lh-sm" style="color:#071B32;">Institution / College</div>
-                  <div class="text-muted lh-sm mt-1" style="font-size:0.67rem;">Self-Study &amp; Evidence</div>
-                </div>
-              </div>
-            </button>
-          </div>
-        </div>
-
         <div id="loginErrorAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
 
         <form id="loginForm" novalidate>
-          <input type="hidden" id="loginTypeInput" value="admin">
+          <input type="hidden" id="loginTypeInput" value="auto">
 
           <div class="mb-3">
             <label for="usernameInput" class="form-label fw-semibold small mb-1" style="color:#071B32;">
@@ -278,8 +250,6 @@
       };
 
       var typeInput = document.getElementById('loginTypeInput');
-      var adminBtn = document.getElementById('selectAdminType');
-      var collegeBtn = document.getElementById('selectCollegeType');
       var userInput = document.getElementById('usernameInput');
       var passInput = document.getElementById('passwordInput');
       var userErr = document.getElementById('usernameError');
@@ -311,17 +281,13 @@
       }
 
       function setLoginType(type) {
-        typeInput.value = type;
-        var isAdmin = type === 'admin';
-        adminBtn.classList.toggle('active', isAdmin);
-        collegeBtn.classList.toggle('active', !isAdmin);
-        adminBtn.setAttribute('aria-pressed', isAdmin ? 'true' : 'false');
-        collegeBtn.setAttribute('aria-pressed', !isAdmin ? 'true' : 'false');
+        typeInput.value = type || 'auto';
         clearErrors();
       }
 
-      adminBtn.addEventListener('click', function () { setLoginType('admin'); });
-      collegeBtn.addEventListener('click', function () { setLoginType('college'); });
+      userInput.addEventListener('input', function () {
+        typeInput.value = 'auto';
+      });
 
       // Auto-fill buttons (populate fields, keep password masked, never auto-submit)
       document.getElementById('fillAdminBtn').addEventListener('click', function () {

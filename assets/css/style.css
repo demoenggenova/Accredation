@@ -118,7 +118,7 @@ html, body {
     radial-gradient(circle at 22% 18%, rgba(16, 185, 174, 0.24) 0%, transparent 48%),
     radial-gradient(circle at 82% 72%, rgba(92, 225, 213, 0.14) 0%, transparent 45%),
     linear-gradient(155deg, #071B32 0%, #0B3552 100%);
-  padding: clamp(22px, 3vh, 36px) clamp(24px, 3.6vw, 48px) 0;
+  padding: clamp(26px, 3.6vh, 42px) clamp(28px, 4vw, 56px) 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -130,7 +130,7 @@ html, body {
 .login-brand-inner {
   position: relative;
   z-index: 3;
-  max-width: 520px;
+  max-width: 640px;
 }
 
 .login-cyan-bar {
@@ -141,9 +141,9 @@ html, body {
 }
 
 .login-hero-title {
-  font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+  font-size: clamp(1.7rem, 2.5vw, 2.4rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.16;
   letter-spacing: -0.02em;
   color: #FFFFFF;
 }
@@ -153,28 +153,28 @@ html, body {
 }
 
 .login-hero-sub {
-  font-size: 0.89rem;
-  color: rgba(226, 232, 240, 0.86);
-  line-height: 1.5;
-  max-width: 450px;
+  font-size: 0.94rem;
+  color: rgba(226, 232, 240, 0.88);
+  line-height: 1.55;
+  max-width: 540px;
 }
 
 .login-feature-card {
   display: flex;
-  gap: 13px;
+  gap: 14px;
   align-items: center;
-  padding: 4px 6px;
+  padding: 5px 10px 5px 0;
   border-radius: 10px;
   transition: background 0.18s ease, transform 0.18s ease;
 }
 .login-feature-card:hover {
   background: rgba(16, 185, 174, 0.08);
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 .login-feature-icon {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   background: rgba(16, 185, 174, 0.14);
   border: 1px solid rgba(92, 225, 213, 0.36);
@@ -182,7 +182,7 @@ html, body {
   align-items: center;
   justify-content: center;
   color: #5CE1D5;
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   flex-shrink: 0;
 }
 
@@ -190,8 +190,8 @@ html, body {
   position: relative;
   z-index: 2;
   margin-top: auto;
-  margin-left: calc(-1 * clamp(24px, 3.6vw, 48px));
-  margin-right: calc(-1 * clamp(24px, 3.6vw, 48px));
+  margin-left: calc(-1 * clamp(28px, 4vw, 56px));
+  margin-right: calc(-1 * clamp(28px, 4vw, 56px));
   height: clamp(210px, 30vh, 285px);
   overflow: hidden;
   display: flex;
