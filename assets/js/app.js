@@ -388,6 +388,99 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById('portalDetailModal')).show();
     },
 
+    openInstitutionScorecardModal: function (data, instId, yearOpt) {
+      var inst = (data.institutions || []).find(function (i) { return i.id === instId || i.name === instId; });
+      if (!inst) return;
+      var instApps = (data.applications || []).filter(function (a) { return a.institutionId === inst.id; });
+      var app = (yearOpt && instApps.find(function (a) { return a.academicYear === yearOpt; })) || instApps[0] || null;
+      var fwId = (app && app.frameworkId) || inst.currentFrameworkId || 'FW-V2';
+      var fw = (data.frameworks || []).find(function (f) { return f.id === fwId; }) || (data.frameworks || [])[0];
+      var cycle = (app && app.academicYear) || yearOpt || (inst.accreditationHistory && inst.accreditationHistory[0] && inst.accreditationHistory[0].cycle) || (data.settings && data.settings.activeAcademicYear) || '2026-2027';
+
+      var scores = global.AccredPortal.Scoring
+        ? global.AccredPortal.Scoring.computeInstitutionScores(data, inst.id, cycle, fw.id)
+        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedCount: 0, totalOfficial: 0 };
+
+      var resObj = (data.accreditationResults || []).find(function (r) {
+        return (app && r.applicationId === app.id) || r.institutionId === inst.id;
+      });
+      var pan = (app && app.assignedPanelId)
+        ? (data.panels || []).find(function (p) { return p.id === app.assignedPanelId; })
+        : (data.panels || []).find(function (p) { return app && (p.assignedApplicationIds || []).indexOf(app.id) !== -1; });
+
+      var overallRec = (resObj && resObj.panelRecommendations)
+        || (pan && pan.recommendations)
+        || (inst.accreditationStatus === 'Expired'
+          ? 'Accreditation cycle expired. Immediate reaccreditation submission, updated faculty qualification audit, and ACBSP V2.0 transition recommended.'
+          : (inst.accreditationStatus === 'Under Review'
+            ? 'Complete pending evidence verification and schedule peer review panel consensus meeting.'
+            : 'Complete remaining self-assessment narratives and map mandatory documentation before peer review.'));
+
+      var reviewerSummary = (resObj && resObj.reviewerRemarks)
+        || (pan && pan.discussionNotes)
+        || 'Evaluated criterion responses and evidence submissions against ' + fw.name + ' standards.';
+
+      var finalPanelVal = resObj && resObj.finalScore
+        ? resObj.finalScore
+        : (scores.overallPanelScore || scores.overallReviewerScore || scores.overallSelfScore || 0);
+
+      var rowsHtml = [];
+      (scores.standards || []).forEach(function (s) {
+        (s.criteria || []).forEach(function (cr) {
+          var key = inst.id + '::' + cycle + '::' + cr.id;
+          var resp = (data.responses && data.responses[key]) || {};
+          var rec = resp.panelNote || resp.reviewerComment || (resp.aiEvaluation && resp.aiEvaluation.recommendations && resp.aiEvaluation.recommendations[0]) || 'No remarks recorded yet.';
+          rowsHtml.push(
+            '<tr>' +
+            '<td class="fw-bold text-navy text-nowrap">' + App.escapeHtml(cr.code) + '</td>' +
+            '<td class="small"><div class="fw-semibold text-navy">' + App.escapeHtml(cr.name) + '</div><div class="text-muted">' + App.escapeHtml(s.code + ': ' + s.name) + '</div></td>' +
+            '<td>' + App.statusBadge(cr.status || 'Pending') + '</td>' +
+            '<td class="fw-semibold">' + (cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-') + '</td>' +
+            '<td class="text-teal fw-semibold">' + (cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore : '-') + '</td>' +
+            '<td class="text-primary fw-semibold">' + (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-') + '</td>' +
+            '<td class="fw-bold text-navy">' + (cr.panelScore !== null && cr.panelScore !== undefined ? cr.panelScore : '-') + '</td>' +
+            '<td class="small text-muted">' + App.escapeHtml(rec) + '</td>' +
+            '</tr>'
+          );
+        });
+      });
+
+      var html =
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded bg-light border mb-3">' +
+          '<div class="small">' +
+            '<strong class="text-navy fs-6">' + App.escapeHtml(inst.name) + '</strong> ' + App.statusBadge(inst.accreditationStatus) +
+            '<div class="text-muted mt-1">Code: <strong>' + App.escapeHtml(inst.code) + '</strong> &bull; Framework: <strong>' + App.escapeHtml(fw.name) + ' (v' + App.escapeHtml(fw.version) + ')</strong> &bull; Cycle: <strong>' + App.escapeHtml(cycle) + '</strong></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-teal btn-sm" id="scModalDownloadPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download ACBSP PDF Report</button>' +
+        '</div>' +
+        '<div class="row g-2 mb-3">' +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-white text-center"><div class="small text-muted">Overall Self Score</div><div class="fs-5 fw-bold text-navy">' + scores.overallSelfScore + '%</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-white text-center"><div class="small text-muted">AI Evaluation (Sim)</div><div class="fs-5 fw-bold text-teal">' + scores.overallAiScore + '%</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-white text-center"><div class="small text-muted">Peer Reviewer Score</div><div class="fs-5 fw-bold text-primary">' + scores.overallReviewerScore + '%</div></div></div>' +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-navy-soft text-center"><div class="small fw-semibold">Overall Final Score</div><div class="fs-5 fw-bold text-navy">' + finalPanelVal + '%</div></div></div>' +
+        '</div>' +
+        '<div class="p-3 rounded border mb-3" style="background:#f0fdfa;border-color:#99f6e4 !important;">' +
+          '<div class="fw-bold text-navy small mb-1"><i class="bi bi-lightbulb-fill text-teal me-1"></i>Overall Score Recommendation &amp; Evaluation Summary</div>' +
+          '<div class="small mb-1"><strong>Recommendation:</strong> ' + App.escapeHtml(overallRec) + '</div>' +
+          '<div class="small text-muted"><strong>Evaluator / Panel Remarks:</strong> ' + App.escapeHtml(reviewerSummary) + '</div>' +
+        '</div>' +
+        '<div class="table-responsive" style="max-height:380px;">' +
+          '<table class="table table-sm table-hover align-middle mb-0">' +
+            '<thead class="table-light"><tr><th>Code</th><th>Criterion &amp; Standard</th><th>Status</th><th>Self</th><th>AI</th><th>Reviewer</th><th>Panel</th><th>Criterion Recommendation / Remarks</th></tr></thead>' +
+            '<tbody>' + (rowsHtml.join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No criterion scores recorded yet.</td></tr>') + '</tbody>' +
+            '<tfoot class="table-light fw-bold"><tr><td colspan="3">Overall Weighted Institutional Total (' + scores.completedCount + '/' + scores.totalOfficial + ' Done)</td><td>' + scores.overallSelfScore + '%</td><td class="text-teal">' + scores.overallAiScore + '%</td><td class="text-primary">' + scores.overallReviewerScore + '%</td><td class="text-navy">' + finalPanelVal + '%</td><td>Weighted ACBSP Composite</td></tr></tfoot>' +
+          '</table>' +
+        '</div>';
+
+      App.openDetailModal(inst.name + ' — Criteria Scores & Recommendations', html);
+      var dlBtn = document.getElementById('scModalDownloadPdfBtn');
+      if (dlBtn) {
+        dlBtn.addEventListener('click', function () {
+          App.downloadPdfReport(App.buildAcbspApplicationReportSpec(data, app, inst, null));
+        });
+      }
+    },
+
     openChartModal: function (title, chartConfig, tableHtml) {
       App.ensureModalsExist();
       if (App._activePopupChart) {

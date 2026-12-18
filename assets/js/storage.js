@@ -919,6 +919,51 @@
       };
     });
 
+    function seedExtraInstitutionResponses(targetMap, fws) {
+      var presets = [
+        { instId: 'INST-003', year: '2026-2027', fwId: 'FW-V2', criteria: fws.fw2.criteria, base: 79, hasRev: true, hasPanel: false, dept: 'Academic Quality Office', revNote: 'Good self-study documentation; expand longitudinal graduate outcome benchmarks.', aiRec: 'Attach quantitative 3-year placement trend metrics.' },
+        { instId: 'INST-004', year: '2026-2027', fwId: 'FW-V2', criteria: fws.fw2.criteria, base: 75, hasRev: false, hasPanel: false, dept: 'Dean Office', revNote: '', aiRec: 'Upload signed Governing Council minutes and annual action budget.' },
+        { instId: 'INST-005', year: '2024-2025', fwId: 'FW-V0', criteria: fws.fw0.criteria, base: 72, hasRev: true, hasPanel: true, dept: 'Institutional Effectiveness', revNote: 'Historical cycle expired; prioritize reaccreditation application and updated faculty matrix.', aiRec: 'Update faculty credential audit and transition to ACBSP V2.0.' }
+      ];
+      presets.forEach(function (p) {
+        (p.criteria || []).filter(function (c) { return !c.isSupplementary; }).forEach(function (cr, idx) {
+          var key = p.instId + '::' + p.year + '::' + cr.id;
+          if (targetMap[key]) return;
+          var sScore = Math.min(95, p.base + ((idx * 3) % 9));
+          var aiScore = Math.round((sScore - 2.5) * 10) / 10;
+          var revScore = (p.hasRev && idx < 15) ? Math.max(65, sScore - 2) : null;
+          var panScore = (p.hasPanel && revScore !== null) ? revScore : null;
+          targetMap[key] = {
+            institutionId: p.instId,
+            academicYear: p.year,
+            frameworkId: p.fwId,
+            criterionId: cr.id,
+            responseText: 'Institutional self-study narrative submitted for ' + cr.name + ' under ' + p.fwId + '.',
+            assignedDepartment: p.dept,
+            status: idx < 15 ? 'Completed' : 'In Progress',
+            selfScore: sScore,
+            aiEvaluation: {
+              overallScore: aiScore,
+              parameters: { responseRelevance: sScore, evidenceAvailability: Math.max(60, sScore - 5), documentationQuality: sScore - 2, compliance: sScore - 1 },
+              strengths: ['Clear institutional process aligned with ' + cr.code + ' guidelines.'],
+              weaknesses: ['Include updated multi-year cohort data in appendix.'],
+              missingEvidence: idx >= 15 ? (cr.requiredEvidence || []).slice(0, 1) : [],
+              recommendations: [p.aiRec],
+              evaluatedAt: p.year.slice(0, 4) + '-09-20 11:00'
+            },
+            reviewerScore: revScore,
+            reviewerComment: revScore !== null ? p.revNote : '',
+            reviewerId: revScore !== null ? 'REV-002' : null,
+            reviewerUpdatedAt: revScore !== null ? p.year.slice(0, 4) + '-11-02' : null,
+            panelScore: panScore,
+            panelNote: panScore !== null ? 'Reviewed by Board Panel; reaccreditation action advised.' : '',
+            evidenceRequest: ''
+          };
+        });
+      });
+    }
+    seedExtraInstitutionResponses(responses, { fw0: fw0, fw1: fw1, fw2: fw2 });
+
     var feeConfig = {
       applicationFee: 2500,
       inspectionFee: 4500,
@@ -1216,7 +1261,15 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
           return seed;
         }
-        return JSON.parse(raw);
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.responses && !parsed.responses['INST-003::2026-2027::FW-V2-CR-1']) {
+          var fresh = createSeedData();
+          Object.keys(fresh.responses || {}).forEach(function (k) {
+            if (!parsed.responses[k]) parsed.responses[k] = fresh.responses[k];
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
       } catch (e) {
         console.error('Failed to load portal data from LocalStorage:', e);
         var fallback = createSeedData();

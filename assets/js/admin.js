@@ -116,7 +116,7 @@
     tbody.innerHTML = recentApps.map(function (a) {
       return '<tr>' +
         '<td class="fw-semibold text-navy">' + App.escapeHtml(a.id) + '</td>' +
-        '<td>' + App.escapeHtml(getInstitutionName(data, a.institutionId)) + '</td>' +
+        '<td><a href="#" class="fw-semibold text-decoration-none text-navy dash-view-inst-link" data-inst="' + a.institutionId + '" data-yr="' + App.escapeHtml(a.academicYear) + '">' + App.escapeHtml(getInstitutionName(data, a.institutionId)) + '</a></td>' +
         '<td>' + App.escapeHtml(a.frameworkName) + '</td>' +
         '<td>' + App.escapeHtml(a.academicYear) + '</td>' +
         '<td>' + App.statusBadge(a.status) + '</td>' +
@@ -126,6 +126,12 @@
     }).join('');
 
     tbody.addEventListener('click', function (e) {
+      var instLink = e.target.closest('.dash-view-inst-link');
+      if (instLink) {
+        e.preventDefault();
+        App.openInstitutionScorecardModal(data, instLink.getAttribute('data-inst'), instLink.getAttribute('data-yr'));
+        return;
+      }
       var btn = e.target.closest('.dash-app-pdf-btn');
       if (!btn) return;
       var appId = btn.getAttribute('data-id');
@@ -309,13 +315,14 @@
         tbody.innerHTML = paged.map(function (i) {
           return '<tr>' +
             '<td class="fw-semibold text-navy">' + App.escapeHtml(i.id) + '</td>' +
-            '<td><div class="fw-semibold">' + App.escapeHtml(i.name) + '</div><div class="small text-muted">' + App.escapeHtml(i.email) + '</div></td>' +
+            '<td><a href="#" class="fw-semibold text-decoration-none text-navy scorecard-inst-btn" data-id="' + i.id + '">' + App.escapeHtml(i.name) + '</a><div class="small text-muted">' + App.escapeHtml(i.email) + '</div></td>' +
             '<td>' + App.escapeHtml(i.type) + '</td>' +
             '<td>' + App.escapeHtml(i.location) + '</td>' +
             '<td>' + App.escapeHtml(i.contactPerson) + '</td>' +
             '<td>' + App.escapeHtml(i.registrationDate) + '</td>' +
             '<td>' + App.statusBadge(i.status) + ' <div class="mt-1">' + App.statusBadge(i.accreditationStatus) + '</div></td>' +
             '<td class="text-end text-nowrap">' +
+            '<button class="btn btn-outline-teal btn-sm me-1 scorecard-inst-btn" data-id="' + i.id + '" title="Criteria Scores & Recommendations"><i class="bi bi-award-fill"></i></button>' +
             '<button class="btn btn-outline-navy btn-sm me-1 view-inst-btn" data-id="' + i.id + '" title="View Profile"><i class="bi bi-eye-fill"></i></button>' +
             '<button class="btn btn-outline-secondary btn-sm me-1 edit-inst-btn" data-id="' + i.id + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
             '<button class="btn btn-sm ' + (i.status === 'Active' ? 'btn-outline-danger' : 'btn-outline-success') + ' toggle-inst-btn" data-id="' + i.id + '" title="' + (i.status === 'Active' ? 'Deactivate' : 'Activate') + '">' +
@@ -424,9 +431,15 @@
     });
 
     document.getElementById('institutionsTableBody').addEventListener('click', function (e) {
+      var scBtn = e.target.closest('.scorecard-inst-btn');
       var viewBtn = e.target.closest('.view-inst-btn');
       var editBtn = e.target.closest('.edit-inst-btn');
       var toggleBtn = e.target.closest('.toggle-inst-btn');
+      if (scBtn) {
+        e.preventDefault();
+        App.openInstitutionScorecardModal(Storage.getData(), scBtn.getAttribute('data-id'), null);
+        return;
+      }
       if (viewBtn) openProfileModal(viewBtn.getAttribute('data-id'));
       if (editBtn) openInstModal(editBtn.getAttribute('data-id'));
       if (toggleBtn) {
@@ -1972,8 +1985,12 @@
         headers = ['Institution ID', 'Institution', 'Type', 'Location', 'Framework', 'Accreditation Status', 'Latest Score'];
         data.institutions.forEach(function (i) {
           var res = data.accreditationResults.find(function (r) { return r.institutionId === i.id; });
+          var appForInst = data.applications.find(function (a) { return a.institutionId === i.id; });
+          var scoreCycle = (appForInst && appForInst.academicYear) || (i.accreditationHistory && i.accreditationHistory[0] && i.accreditationHistory[0].cycle) || data.settings.activeAcademicYear;
+          var scoreFw = (appForInst && appForInst.frameworkId) || i.currentFrameworkId;
           var fw = getFramework(data, i.currentFrameworkId);
-          var score = res ? res.finalScore : (Scoring.computeInstitutionScores(data, i.id, data.settings.activeAcademicYear, i.currentFrameworkId) || {}).overallSelfScore || 0;
+          var calc = Scoring.computeInstitutionScores(data, i.id, scoreCycle, scoreFw);
+          var score = res ? res.finalScore : ((calc && (calc.overallPanelScore || calc.overallReviewerScore || calc.overallSelfScore)) || 0);
           rows.push([i.id, i.name, i.type, i.location, fw ? fw.name : '-', i.accreditationStatus, score + '%']);
           chartLabels.push(i.code);
           chartValues.push(score);
@@ -2052,7 +2069,13 @@
 
       document.getElementById('reportTableHead').innerHTML = '<tr>' + headers.map(function (h) { return '<th>' + App.escapeHtml(h) + '</th>'; }).join('') + '<th class="text-end">Reports</th></tr>';
       document.getElementById('reportTableBody').innerHTML = rows.length ? rows.map(function (r, idx) {
-        return '<tr>' + r.map(function (c) { return '<td>' + App.escapeHtml(c) + '</td>'; }).join('') +
+        return '<tr class="report-clickable-row" data-idx="' + idx + '" style="cursor:pointer;" title="Click row to view Criteria-wise Scores & Recommendations">' +
+          r.map(function (c, ci) {
+            if (ci === 1 && String(r[0]).indexOf('INST-') === 0) {
+              return '<td><span class="fw-semibold text-navy">' + App.escapeHtml(c) + '</span> <i class="bi bi-box-arrow-up-right small text-teal ms-1"></i></td>';
+            }
+            return '<td>' + App.escapeHtml(c) + '</td>';
+          }).join('') +
           '<td class="text-end text-nowrap"><button type="button" class="btn btn-outline-teal btn-sm py-0 px-2 download-row-pdf-btn" data-idx="' + idx + '"><i class="bi bi-download me-1"></i>PDF</button></td></tr>';
       }).join('') : '<tr><td colspan="' + (headers.length + 1) + '" class="text-center text-muted py-4">No records for this report filter.</td></tr>';
 
@@ -2082,30 +2105,45 @@
     });
     document.getElementById('reportTableBody').addEventListener('click', function (e) {
       var btn = e.target.closest('.download-row-pdf-btn');
-      if (!btn) return;
-      var idx = Number(btn.getAttribute('data-idx'));
-      var row = currentCsv.rows[idx];
-      if (!row) return;
-      var d = Storage.getData();
-      var firstCol = String(row[0] || '');
-      var matchedApp = d.applications.find(function (a) { return a.id === firstCol; });
-      var matchedInst = d.institutions.find(function (i) { return i.id === firstCol || i.name === firstCol; });
-      if (matchedApp) {
-        App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, matchedApp, null, null));
+      if (btn) {
+        var idx = Number(btn.getAttribute('data-idx'));
+        var row = currentCsv.rows[idx];
+        if (!row) return;
+        var d = Storage.getData();
+        var firstCol = String(row[0] || '');
+        var matchedApp = d.applications.find(function (a) { return a.id === firstCol; });
+        var matchedInst = d.institutions.find(function (i) { return i.id === firstCol || i.name === firstCol; });
+        if (matchedApp) {
+          App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, matchedApp, null, null));
+          return;
+        }
+        if (matchedInst) {
+          var latestInstApp = d.applications.find(function (a) { return a.institutionId === matchedInst.id; }) || null;
+          App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, latestInstApp, matchedInst, null));
+          return;
+        }
+        App.downloadPdfReport(
+          currentCsv.title || 'ACBSP Record Report',
+          'Single Record Export (' + new Date().toISOString().slice(0, 10) + ')',
+          currentCsv.headers,
+          [row],
+          'acbsp_record_' + (idx + 1) + '.pdf'
+        );
         return;
       }
-      if (matchedInst) {
-        var latestInstApp = d.applications.find(function (a) { return a.institutionId === matchedInst.id; }) || null;
-        App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, latestInstApp, matchedInst, null));
-        return;
+      var tr = e.target.closest('tr.report-clickable-row');
+      if (tr) {
+        var rIdx = Number(tr.getAttribute('data-idx'));
+        var rData = currentCsv.rows[rIdx];
+        if (!rData) return;
+        var d2 = Storage.getData();
+        var instMatch = d2.institutions.find(function (i) {
+          return rData.indexOf(i.id) !== -1 || rData.indexOf(i.name) !== -1;
+        });
+        if (instMatch) {
+          App.openInstitutionScorecardModal(d2, instMatch.id, document.getElementById('reportYearFilter').value || null);
+        }
       }
-      App.downloadPdfReport(
-        currentCsv.title || 'ACBSP Record Report',
-        'Single Record Export (' + new Date().toISOString().slice(0, 10) + ')',
-        currentCsv.headers,
-        [row],
-        'acbsp_record_' + (idx + 1) + '.pdf'
-      );
     });
     buildReport();
   };
@@ -2127,22 +2165,51 @@
       document.getElementById('setAdminTitle').value = data.settings.adminProfile.title;
       document.getElementById('setAdminEmail').value = data.settings.adminProfile.email;
 
+      // Platform status overview
+      var instEl = document.getElementById('setStatInst');
+      if (instEl) instEl.textContent = (data.institutions || []).length;
+      var fwEl = document.getElementById('setStatFw');
+      if (fwEl) fwEl.textContent = (data.frameworks || []).length;
+      var appsEl = document.getElementById('setStatApps');
+      if (appsEl) appsEl.textContent = (data.applications || []).length;
+      var kb = Storage.getStorageUsageKB();
+      var stEl = document.getElementById('setStatStorage');
+      if (stEl) stEl.textContent = kb + ' KB / 5,120 KB';
+      var stBar = document.getElementById('setStatStorageBar');
+      if (stBar) stBar.style.width = Math.min(100, Math.max(4, Math.round((kb / 5120) * 100))) + '%';
+
       // Role permissions matrix
       var rp = data.settings.rolePermissions || {};
       document.getElementById('rolePermsBody').innerHTML = Object.keys(rp).map(function (role) {
-        return '<tr><td class="fw-semibold text-navy">' + App.escapeHtml(role) + '</td><td class="small">' + App.escapeHtml(rp[role].join(' • ')) + '</td></tr>';
+        var badges = (rp[role] || []).map(function (p) {
+          return '<span class="badge bg-light text-dark border me-1 mb-1">' + App.escapeHtml(p) + '</span>';
+        }).join('');
+        return '<tr><td class="fw-semibold text-navy">' + App.escapeHtml(role) + '</td><td class="small">' + badges + '</td></tr>';
       }).join('');
 
       // Notification templates
       document.getElementById('notifTemplatesBody').innerHTML = (data.settings.notificationTemplates || []).map(function (t) {
-        return '<tr><td class="fw-semibold">' + App.escapeHtml(t.name) + '</td><td><code>' + App.escapeHtml(t.trigger) + '</code></td><td class="small">' + App.escapeHtml(t.subject) + '</td>' +
-          '<td><div class="form-check form-switch"><input class="form-check-input tpl-toggle" type="checkbox" data-id="' + t.id + '" ' + (t.enabled ? 'checked' : '') + '></div></td></tr>';
+        return '<tr><td class="fw-semibold text-navy">' + App.escapeHtml(t.name) + '</td><td><code>' + App.escapeHtml(t.trigger) + '</code></td><td class="small">' + App.escapeHtml(t.subject) + '</td>' +
+          '<td class="text-end"><div class="form-check form-switch d-inline-block mb-0"><input class="form-check-input tpl-toggle" type="checkbox" data-id="' + t.id + '" ' + (t.enabled ? 'checked' : '') + '></div></td></tr>';
       }).join('');
 
       // Audit logs
-      document.getElementById('auditLogsBody').innerHTML = (data.auditLogs || []).slice(0, 30).map(function (l) {
+      var logs = (data.auditLogs || []).slice(0, 30);
+      var logCntEl = document.getElementById('auditLogCountBadge');
+      if (logCntEl) logCntEl.textContent = (data.auditLogs || []).length + ' Events';
+      document.getElementById('auditLogsBody').innerHTML = logs.map(function (l) {
         return '<tr><td class="small text-muted text-nowrap">' + l.timestamp + '</td><td class="small fw-semibold">' + App.escapeHtml(l.actor) + '</td><td><span class="badge bg-navy-soft">' + App.escapeHtml(l.module) + '</span></td><td class="small">' + App.escapeHtml(l.action) + '</td></tr>';
       }).join('');
+    }
+
+    var expAuditBtn = document.getElementById('exportAuditCsvBtn');
+    if (expAuditBtn) {
+      expAuditBtn.addEventListener('click', function () {
+        var logs = Storage.getData().auditLogs || [];
+        App.exportToCSV('acbsp_audit_logs.csv', ['Timestamp', 'Actor', 'Module', 'Action'], logs.map(function (l) {
+          return [l.timestamp, l.actor, l.module, l.action];
+        }));
+      });
     }
 
     document.getElementById('portalConfigForm').addEventListener('submit', function (e) {

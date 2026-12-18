@@ -17,80 +17,206 @@
       <main class="app-content">
         <div class="page-header" id="pageHeaderSlot"></div>
 
-        <ul class="nav nav-tabs mb-3">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabPortalCfg">Portal &amp; Academic Year</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRolesPerms">Roles &amp; Notifications</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAuditLogs">Audit Log</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabBackupReset">Backup &amp; Profile</button></li>
-        </ul>
+        <!-- Clean Pill Navigation Strip -->
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-2 px-3">
+            <ul class="nav nav-pills flex-wrap gap-2" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active d-flex align-items-center gap-2 py-2 px-3" data-bs-toggle="tab" data-bs-target="#tabPortalCfg" type="button">
+                  <i class="bi bi-sliders"></i><span>Portal &amp; Academic Year</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2 py-2 px-3" data-bs-toggle="tab" data-bs-target="#tabRolesPerms" type="button">
+                  <i class="bi bi-shield-lock-fill"></i><span>Roles &amp; Notifications</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2 py-2 px-3" data-bs-toggle="tab" data-bs-target="#tabAuditLogs" type="button">
+                  <i class="bi bi-clock-history"></i><span>Audit Log</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2 py-2 px-3" data-bs-toggle="tab" data-bs-target="#tabBackupReset" type="button">
+                  <i class="bi bi-hdd-stack-fill"></i><span>Backup &amp; Profile</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
 
         <div class="tab-content">
+          <!-- Tab 1: Portal & Academic Year -->
           <div class="tab-pane fade show active" id="tabPortalCfg">
-            <div class="enterprise-card">
-              <div class="card-header">Portal &amp; Accreditation Year Configuration</div>
-              <div class="card-body">
-                <form id="portalConfigForm" class="row g-3">
-                  <div class="col-md-6"><label class="form-label small fw-semibold">Portal Title</label><input type="text" class="form-control form-control-sm" id="setPortalName"></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold">Short Branding</label><input type="text" class="form-control form-control-sm" id="setOrgShort"></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold">Active Academic Year</label><select class="form-select form-select-sm" id="setActiveYear"><option>2024-2025</option><option>2025-2026</option><option>2026-2027</option></select></div>
-                  <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="setAllowSupp"><label class="form-check-label small" for="setAllowSupp">Allow institutions to define supplementary internal criteria (excluded from official scoring)</label></div></div>
-                  <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Save Configuration</button></div>
+            <div class="row g-3">
+              <div class="col-lg-7">
+                <form id="portalConfigForm" class="enterprise-card h-100 d-flex flex-column">
+                  <div class="card-header"><i class="bi bi-gear-fill text-teal me-2"></i>Portal &amp; Accreditation Year Configuration</div>
+                  <div class="card-body flex-grow-1">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold text-navy mb-1">Portal Display Title</label>
+                        <input type="text" class="form-control form-control-sm" id="setPortalName" required>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-navy mb-1">Short Branding Code</label>
+                        <input type="text" class="form-control form-control-sm" id="setOrgShort" required>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-navy mb-1">Active Academic Year</label>
+                        <select class="form-select form-select-sm" id="setActiveYear">
+                          <option value="2024-2025">2024-2025</option>
+                          <option value="2025-2026">2025-2026</option>
+                          <option value="2026-2027">2026-2027</option>
+                        </select>
+                      </div>
+                      <div class="col-12">
+                        <div class="p-3 rounded bg-light border">
+                          <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="setAllowSupp">
+                            <label class="form-check-label small fw-semibold text-navy" for="setAllowSupp">Allow Supplementary Internal Criteria</label>
+                          </div>
+                          <div class="small text-muted mt-1 ps-4">Enables institutions to define internal quality criteria isolated from official ACBSP scoring weights.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-footer bg-white border-top d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2-circle me-1"></i>Save Configuration</button>
+                  </div>
                 </form>
               </div>
-            </div>
-          </div>
-
-          <div class="tab-pane fade" id="tabRolesPerms">
-            <div class="row g-3">
-              <div class="col-lg-6">
+              <div class="col-lg-5">
                 <div class="enterprise-card h-100">
-                  <div class="card-header">Role Permission Matrix</div>
-                  <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Role</th><th>Permitted Scopes</th></tr></thead><tbody id="rolePermsBody"></tbody></table></div></div>
-                </div>
-              </div>
-              <div class="col-lg-6">
-                <div class="enterprise-card h-100">
-                  <div class="card-header">Notification Templates</div>
-                  <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Template</th><th>Trigger</th><th>Subject</th><th>On</th></tr></thead><tbody id="notifTemplatesBody"></tbody></table></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="tab-pane fade" id="tabAuditLogs">
-            <div class="enterprise-card">
-              <div class="card-header">Recent Portal Audit Trail</div>
-              <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>Timestamp</th><th>Actor</th><th>Module</th><th>Action</th></tr></thead><tbody id="auditLogsBody"></tbody></table></div></div>
-            </div>
-          </div>
-
-          <div class="tab-pane fade" id="tabBackupReset">
-            <div class="row g-3">
-              <div class="col-lg-6">
-                <div class="enterprise-card h-100">
-                  <div class="card-header">Super Admin Profile</div>
-                  <div class="card-body">
-                    <form id="adminProfileForm" class="row g-2">
-                      <div class="col-12"><label class="form-label small fw-semibold">Full Name</label><input type="text" class="form-control form-control-sm" id="setAdminName"></div>
-                      <div class="col-12"><label class="form-label small fw-semibold">Title</label><input type="text" class="form-control form-control-sm" id="setAdminTitle"></div>
-                      <div class="col-12"><label class="form-label small fw-semibold">Email</label><input type="email" class="form-control form-control-sm" id="setAdminEmail"></div>
-                      <div class="col-12 mt-3"><button type="submit" class="btn btn-primary btn-sm">Update Profile</button></div>
-                    </form>
+                  <div class="card-header"><i class="bi bi-activity text-primary me-2"></i>Platform Status Overview</div>
+                  <div class="card-body d-flex flex-column gap-3 small">
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
+                      <span class="text-muted">Registered Institutions</span>
+                      <strong class="text-navy fs-6" id="setStatInst">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
+                      <span class="text-muted">Configured Frameworks</span>
+                      <strong class="text-teal fs-6" id="setStatFw">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
+                      <span class="text-muted">Total Applications Tracked</span>
+                      <strong class="text-primary fs-6" id="setStatApps">0</strong>
+                    </div>
+                    <div class="p-2 rounded bg-light border">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">LocalStorage Footprint</span>
+                        <strong class="text-navy" id="setStatStorage">0 KB</strong>
+                      </div>
+                      <div class="progress" style="height:6px;">
+                        <div class="progress-bar bg-teal" id="setStatStorageBar" style="width:10%"></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-lg-6">
+            </div>
+          </div>
+
+          <!-- Tab 2: Roles & Notifications -->
+          <div class="tab-pane fade" id="tabRolesPerms">
+            <div class="row g-3">
+              <div class="col-xl-5">
                 <div class="enterprise-card h-100">
-                  <div class="card-header">LocalStorage Backup, Restore &amp; Reset</div>
-                  <div class="card-body">
-                    <p class="small text-muted">Export all portal state to a portable JSON file, restore from backup, or reset to clean ACBSP sample data.</p>
-                    <button class="btn btn-outline-navy btn-sm mb-3" id="downloadBackupBtn"><i class="bi bi-download me-1"></i>Download JSON Backup</button>
-                    <div class="input-group input-group-sm mb-3">
-                      <input type="file" class="form-control" id="restoreBackupInput" accept=".json">
-                      <button class="btn btn-teal" id="restoreBackupBtn">Restore JSON</button>
+                  <div class="card-header"><i class="bi bi-person-fill-lock text-navy me-2"></i>Role Permission Matrix</div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th style="width:36%;">Role</th><th>Permitted Scopes</th></tr></thead>
+                        <tbody id="rolePermsBody"></tbody>
+                      </table>
                     </div>
-                    <hr>
-                    <button class="btn btn-outline-danger btn-sm" id="resetDemoBtn"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset All Data to Demo Defaults</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-7">
+                <div class="enterprise-card h-100">
+                  <div class="card-header"><i class="bi bi-bell-fill text-teal me-2"></i>Notification Templates</div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th>Template</th><th>Trigger</th><th>Subject</th><th class="text-end">Active</th></tr></thead>
+                        <tbody id="notifTemplatesBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Audit Log -->
+          <div class="tab-pane fade" id="tabAuditLogs">
+            <div class="enterprise-card">
+              <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-journal-text text-navy me-2"></i>Recent Portal Audit Trail</span>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge bg-navy-soft" id="auditLogCountBadge">0 Events</span>
+                  <button type="button" class="btn btn-outline-teal btn-sm py-0 px-2" id="exportAuditCsvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead><tr><th>Timestamp</th><th>Actor</th><th>Module</th><th>Action</th></tr></thead>
+                    <tbody id="auditLogsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Backup & Profile -->
+          <div class="tab-pane fade" id="tabBackupReset">
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <form id="adminProfileForm" class="enterprise-card h-100 d-flex flex-column">
+                  <div class="card-header"><i class="bi bi-person-badge-fill text-navy me-2"></i>Super Admin Profile</div>
+                  <div class="card-body flex-grow-1">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold text-navy mb-1">Full Name</label>
+                        <input type="text" class="form-control form-control-sm" id="setAdminName" required>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold text-navy mb-1">Designation / Title</label>
+                        <input type="text" class="form-control form-control-sm" id="setAdminTitle" required>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold text-navy mb-1">Official Email Address</label>
+                        <input type="email" class="form-control form-control-sm" id="setAdminEmail" required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-footer bg-white border-top d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2-circle me-1"></i>Update Profile</button>
+                  </div>
+                </form>
+              </div>
+              <div class="col-lg-6">
+                <div class="enterprise-card h-100 d-flex flex-column">
+                  <div class="card-header"><i class="bi bi-database-fill-gear text-teal me-2"></i>LocalStorage Backup, Restore &amp; Reset</div>
+                  <div class="card-body flex-grow-1 d-flex flex-column gap-3">
+                    <p class="small text-muted mb-0">Export complete portal state to a portable JSON file, restore from a saved backup, or reset to clean ACBSP sample defaults.</p>
+                    <div>
+                      <label class="form-label small fw-semibold text-navy mb-1">1. Export Snapshot</label>
+                      <div><button type="button" class="btn btn-outline-navy btn-sm" id="downloadBackupBtn"><i class="bi bi-download me-1"></i>Download JSON Backup</button></div>
+                    </div>
+                    <div>
+                      <label class="form-label small fw-semibold text-navy mb-1">2. Restore from JSON File</label>
+                      <div class="input-group input-group-sm">
+                        <input type="file" class="form-control" id="restoreBackupInput" accept=".json">
+                        <button type="button" class="btn btn-teal" id="restoreBackupBtn"><i class="bi bi-upload me-1"></i>Restore JSON</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Restores seeded ACBSP demo records</span>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="resetDemoBtn"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo Defaults</button>
                   </div>
                 </div>
               </div>
