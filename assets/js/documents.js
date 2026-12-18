@@ -526,4 +526,5 @@
 
   global.AccredPortal = global.AccredPortal || {};
   global.AccredPortal.DocumentManager = DocumentManager;
+  global.AccredPortal.Documents = DocumentManager;
 })(window);

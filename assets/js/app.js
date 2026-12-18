@@ -570,11 +570,12 @@
           decisionStatus: 'Official Portal Report Export'
         };
       }
-      var blob = global.AccredPortal.Documents && global.AccredPortal.Documents.buildAcbspReportPdfBlob
-        ? global.AccredPortal.Documents.buildAcbspReportPdfBlob(spec)
-        : (global.AccredPortal.Documents
-          ? global.AccredPortal.Documents.buildSimplePdfBlob(spec.reportTitle || 'ACBSP Report', [])
-          : new Blob([JSON.stringify(spec, null, 2)], { type: 'text/plain;charset=utf-8' }));
+      var docMgr = global.AccredPortal.DocumentManager || global.AccredPortal.Documents;
+      var blob = docMgr && docMgr.buildAcbspReportPdfBlob
+        ? docMgr.buildAcbspReportPdfBlob(spec)
+        : (docMgr && docMgr.buildSimplePdfBlob
+          ? docMgr.buildSimplePdfBlob(spec.reportTitle || 'ACBSP Report', [])
+          : new Blob([], { type: 'application/pdf' }));
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -608,8 +609,9 @@
       var instPays = (data.payments || []).filter(function (p) {
         return p.institutionId === targetInst.id;
       });
-      var missingDocs = global.AccredPortal.Documents
-        ? global.AccredPortal.Documents.identifyMissingDocuments(data, targetInst.id, cycle, fw.id)
+      var docMgrRef = global.AccredPortal.DocumentManager || global.AccredPortal.Documents;
+      var missingDocs = docMgrRef && docMgrRef.identifyMissingDocuments
+        ? docMgrRef.identifyMissingDocuments(data, targetInst.id, cycle, fw.id)
         : [];
 
       var standardsList = focusStdId
