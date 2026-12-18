@@ -131,18 +131,9 @@
       var appId = btn.getAttribute('data-id');
       var app = data.applications.find(function (x) { return x.id === appId; });
       if (!app) return;
-      var instName = getInstitutionName(data, app.institutionId);
-      var scores = Scoring.computeInstitutionScores(data, app.institutionId, app.academicYear, app.frameworkId);
-      var rows = (scores ? scores.standards : []).map(function (s) {
-        return [s.code, s.name, s.completedCriteria + '/' + s.totalCriteria, s.selfScore + '%', s.aiScore + '%', s.reviewerScore + '%'];
-      });
-      App.downloadPdfReport(
-        'ACBSP Institution Application Report - ' + instName,
-        'Application ' + app.id + ' | Framework: ' + app.frameworkName + ' | Cycle: ' + app.academicYear + ' | Status: ' + app.status,
-        ['Code', 'Standard', 'Completed', 'Self', 'AI', 'Reviewer'],
-        rows,
-        'ACBSP_Report_' + app.id + '.pdf'
-      );
+      var inst = data.institutions.find(function (i) { return i.id === app.institutionId; });
+      var spec = App.buildAcbspApplicationReportSpec(data, app, inst, null);
+      App.downloadPdfReport(spec);
     });
 
     var dashCsvBtn = document.getElementById('adminDashDownloadCsvBtn');
@@ -2096,6 +2087,19 @@
       var idx = Number(btn.getAttribute('data-idx'));
       var row = currentCsv.rows[idx];
       if (!row) return;
+      var d = Storage.getData();
+      var firstCol = String(row[0] || '');
+      var matchedApp = d.applications.find(function (a) { return a.id === firstCol; });
+      var matchedInst = d.institutions.find(function (i) { return i.id === firstCol || i.name === firstCol; });
+      if (matchedApp) {
+        App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, matchedApp, null, null));
+        return;
+      }
+      if (matchedInst) {
+        var latestInstApp = d.applications.find(function (a) { return a.institutionId === matchedInst.id; }) || null;
+        App.downloadPdfReport(App.buildAcbspApplicationReportSpec(d, latestInstApp, matchedInst, null));
+        return;
+      }
       App.downloadPdfReport(
         currentCsv.title || 'ACBSP Record Report',
         'Single Record Export (' + new Date().toISOString().slice(0, 10) + ')',

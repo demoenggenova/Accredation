@@ -542,28 +542,219 @@
       return '$' + Number(amount || 0).toLocaleString('en-US');
     },
 
-    downloadPdfReport: function (title, subtitle, headers, rows, filename) {
-      var lines = [
-        subtitle || ('Generated: ' + new Date().toISOString().slice(0, 10)),
-        '----------------------------------------------------------------------',
-        (headers || []).join(' | '),
-        '----------------------------------------------------------------------'
-      ];
-      (rows || []).forEach(function (r) {
-        lines.push((r || []).map(function (c) { return String(c === null || c === undefined ? '-' : c); }).join(' | '));
-      });
-      var blob = global.AccredPortal.Documents
-        ? global.AccredPortal.Documents.buildSimplePdfBlob(title || 'ACBSP Report', lines)
-        : new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    downloadPdfReport: function (titleOrSpec, subtitle, headers, rows, filename) {
+      var spec = null;
+      var outFilename = filename || 'acbsp_report.pdf';
+      if (titleOrSpec && typeof titleOrSpec === 'object' && !Array.isArray(titleOrSpec)) {
+        spec = titleOrSpec;
+        outFilename = spec.filename || filename || 'ACBSP_Accreditation_Report.pdf';
+      } else {
+        spec = {
+          reportTitle: titleOrSpec || 'ACBSP ACCREDITATION EVALUATION REPORT',
+          reportSubtitle: subtitle || 'Official Quality Assurance & Accreditation Analytics Export',
+          reportCode: 'ACBSP-RPT-' + new Date().getFullYear(),
+          metaPairs: [
+            { label: 'Report Title', value: titleOrSpec || 'ACBSP Analytics Report' },
+            { label: 'Generated Date', value: new Date().toISOString().slice(0, 10) },
+            { label: 'Scope / Notes', value: subtitle || 'Platform Summary' },
+            { label: 'Record Count', value: String((rows || []).length) + ' Entries' }
+          ],
+          sections: [
+            {
+              title: titleOrSpec || 'Detailed Evaluation Table',
+              type: 'table',
+              headers: headers || [],
+              rows: rows || []
+            }
+          ],
+          decisionStatus: 'Official Portal Report Export'
+        };
+      }
+      var blob = global.AccredPortal.Documents && global.AccredPortal.Documents.buildAcbspReportPdfBlob
+        ? global.AccredPortal.Documents.buildAcbspReportPdfBlob(spec)
+        : (global.AccredPortal.Documents
+          ? global.AccredPortal.Documents.buildSimplePdfBlob(spec.reportTitle || 'ACBSP Report', [])
+          : new Blob([JSON.stringify(spec, null, 2)], { type: 'text/plain;charset=utf-8' }));
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = filename || 'acbsp_report.pdf';
+      a.download = outFilename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      App.showToast('Downloaded ' + (filename || 'report.pdf'), 'success');
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+      App.showToast('Downloaded ACBSP Report: ' + outFilename, 'success');
+    },
+
+    buildAcbspApplicationReportSpec: function (data, app, inst, focusStdId) {
+      var targetInst = inst || (data.institutions || []).find(function (i) { return app && i.id === app.institutionId; }) || (data.institutions || [])[0];
+      var fwId = (app && app.frameworkId) || (targetInst && targetInst.currentFrameworkId) || 'FW-V2';
+      var fw = (data.frameworks || []).find(function (f) { return f.id === fwId; }) || (data.frameworks || [])[0];
+      var cycle = (app && app.academicYear) || (data.settings && data.settings.activeAcademicYear) || '2026-2027';
+      var scores = global.AccredPortal.Scoring
+        ? global.AccredPortal.Scoring.computeInstitutionScores(data, targetInst.id, cycle, fw.id)
+        : { standards: [], overallSelfScore: 0, overallAiScore: 0, overallReviewerScore: 0, overallPanelScore: 0, completedCount: 0, totalOfficial: 0 };
+
+      var pan = (app && app.assignedPanelId)
+        ? (data.panels || []).find(function (p) { return p.id === app.assignedPanelId; })
+        : (data.panels || []).find(function (p) { return app && (p.assignedApplicationIds || []).indexOf(app.id) !== -1; });
+      var leadRev = pan ? (data.reviewers || []).find(function (r) { return r.id === pan.leadReviewerId; }) : null;
+      var resultObj = (data.accreditationResults || []).find(function (r) {
+        return (app && r.applicationId === app.id) || r.institutionId === targetInst.id;
+      });
+      var instDocs = (data.documents || []).filter(function (d) {
+        return d.institutionId === targetInst.id && d.academicYear === cycle;
+      });
+      var instPays = (data.payments || []).filter(function (p) {
+        return p.institutionId === targetInst.id;
+      });
+      var missingDocs = global.AccredPortal.Documents
+        ? global.AccredPortal.Documents.identifyMissingDocuments(data, targetInst.id, cycle, fw.id)
+        : [];
+
+      var standardsList = focusStdId
+        ? scores.standards.filter(function (s) { return s.id === focusStdId; })
+        : scores.standards;
+      var focusStdObj = focusStdId ? standardsList[0] : null;
+
+      var stdRows = standardsList.map(function (s) {
+        return [
+          s.code,
+          s.name,
+          s.weightage + '%',
+          s.completedCriteria + '/' + s.totalCriteria,
+          (s.selfScore || 0) + '%',
+          (s.aiScore || 0) + '%',
+          (s.reviewerScore || 0) + '%',
+          (s.panelScore || s.reviewerScore || 0) + '%'
+        ];
+      });
+
+      var totalWeight = standardsList.reduce(function (a, s) { return a + (Number(s.weightage) || 0); }, 0);
+      var criterionCards = [];
+      standardsList.forEach(function (s) {
+        (s.criteria || []).forEach(function (cr) {
+          var key = targetInst.id + '::' + cycle + '::' + cr.id;
+          var resp = (data.responses && data.responses[key]) || {};
+          var linked = instDocs.filter(function (d) { return d.criterionId === cr.id; }).map(function (d) { return d.name + ' (' + d.status + ')'; });
+          var fullCr = (fw.criteria || []).find(function (x) { return x.id === cr.id; }) || cr;
+          var revRemark = resp.reviewerComment ? (' | Reviewer Remark: ' + resp.reviewerComment) : '';
+          var panNote = resp.panelNote ? (' | Panel Note: ' + resp.panelNote) : '';
+          criterionCards.push({
+            heading: s.code + ' / ' + cr.code + ' - ' + cr.name,
+            badge: 'Status: ' + (cr.status || 'Pending') + ' | Self: ' + (cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-') + ' | Rev: ' + (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-'),
+            subtitle: 'Assigned Dept: ' + (resp.assignedDepartment || 'Office of the Dean') + '  |  Submitted Evidence: ' + (linked.length ? linked.join(', ') : 'None attached (Required: ' + ((fullCr.requiredEvidence || []).join(', ') || '-') + ')'),
+            body: resp.responseText || 'No institutional narrative response recorded for this cycle yet.',
+            footer: (revRemark || panNote) ? ('Evaluation Remarks' + revRemark + panNote) : ('Evaluation Guidelines: ' + (fullCr.guidelines || '-'))
+          });
+        });
+      });
+
+      var qaBullets = [];
+      if (resultObj && (resultObj.strengths || []).length) {
+        resultObj.strengths.forEach(function (st) { qaBullets.push('Strength / Commendation: ' + st); });
+      } else {
+        qaBullets.push('Strength / Commendation: Structured governance oversight and stakeholder engagement documented for ' + targetInst.name + '.');
+      }
+      if (resultObj && (resultObj.improvements || []).length) {
+        resultObj.improvements.forEach(function (imp) { qaBullets.push('Opportunity for Improvement (OFI): ' + imp); });
+      }
+      if (pan && pan.recommendations) {
+        qaBullets.push('Peer Review Panel Recommendation: ' + pan.recommendations);
+      }
+      if (missingDocs.length) {
+        qaBullets.push('Pending / Missing Required Evidence (' + missingDocs.length + '): ' + missingDocs.slice(0, 4).map(function (m) { return m.criterionCode + ' (' + m.requiredDocument + ')'; }).join('; '));
+      }
+
+      var historyRows = (app && app.history && app.history.length ? app.history : []).map(function (h) {
+        return [h.date || '-', h.status || '-', h.actor || '-', h.note || '-'];
+      });
+      var payRows = instPays.map(function (p) {
+        return [p.invoiceNo, p.feeType, p.academicYear, '$' + Number(p.amount || 0).toLocaleString('en-US'), p.status, p.paidDate || p.dueDate || '-'];
+      });
+
+      var finalPanelDisplay = resultObj && resultObj.finalScore
+        ? resultObj.finalScore + '%'
+        : ((scores.overallPanelScore || scores.overallReviewerScore || 0) + '%');
+
+      var sections = [
+        {
+          title: focusStdObj ? ('SECTION 1: ' + focusStdObj.code + ' - ' + focusStdObj.name + ' WEIGHTED SCORECARD') : 'SECTION 1: ACBSP STANDARD-WISE WEIGHTED EVALUATION SCORECARD',
+          type: 'table',
+          colWidths: [0.08, 0.34, 0.08, 0.10, 0.10, 0.10, 0.10, 0.10],
+          headers: ['Std', 'Accreditation Standard', 'Weight', 'Done', 'Self', 'AI (Sim)', 'Reviewer', 'Panel'],
+          rows: stdRows,
+          summaryRow: [
+            'TOTAL',
+            'Weighted Overall Institutional Accreditation Score',
+            totalWeight + '%',
+            scores.completedCount + '/' + scores.totalOfficial,
+            scores.overallSelfScore + '%',
+            scores.overallAiScore + '%',
+            scores.overallReviewerScore + '%',
+            finalPanelDisplay
+          ]
+        },
+        {
+          title: 'SECTION 2: CRITERION NARRATIVES, EVIDENCE ARTIFACTS & EVALUATOR REMARKS',
+          type: 'cards',
+          items: criterionCards.slice(0, 24)
+        },
+        {
+          title: 'SECTION 3: QUALITY ASSURANCE FINDINGS (STRENGTHS, OFIs & RECOMMENDATIONS)',
+          type: 'bullets',
+          items: qaBullets
+        }
+      ];
+
+      if (historyRows.length) {
+        sections.push({
+          title: 'SECTION 4: ACCREDITATION WORKFLOW & REVIEW AUDIT TRAIL',
+          type: 'table',
+          colWidths: [0.15, 0.22, 0.23, 0.40],
+          headers: ['Date', 'Workflow Stage', 'Actor / Authority', 'Action / Review Note'],
+          rows: historyRows
+        });
+      }
+
+      if (payRows.length) {
+        sections.push({
+          title: (historyRows.length ? 'SECTION 5' : 'SECTION 4') + ': ACCREDITATION FEE & PAYMENT COMPLIANCE RECORD',
+          type: 'table',
+          colWidths: [0.18, 0.26, 0.14, 0.14, 0.14, 0.14],
+          headers: ['Invoice No', 'Fee Category', 'Cycle', 'Amount', 'Status', 'Paid / Due'],
+          rows: payRows
+        });
+      }
+
+      return {
+        filename: 'ACBSP_Accreditation_Report_' + (app ? app.id : targetInst.code) + (focusStdObj ? '_' + focusStdObj.code : '') + '.pdf',
+        reportCode: (app ? app.id : targetInst.code) + '-' + cycle.replace('-', ''),
+        reportTitle: focusStdObj
+          ? ('ACBSP STANDARD EVALUATION REPORT: ' + focusStdObj.code + ' - ' + focusStdObj.name.toUpperCase())
+          : 'ACBSP INSTITUTIONAL ACCREDITATION EVALUATION REPORT',
+        reportSubtitle: targetInst.name + ' (' + targetInst.code + ')  |  ' + fw.name + ' v' + fw.version + '  |  Academic Cycle ' + cycle,
+        metaPairs: [
+          { label: 'Institution', value: targetInst.name + ' (' + targetInst.code + ')' },
+          { label: 'Application ID', value: (app ? app.id : 'Institutional Profile') + (app ? ' (' + app.applicationType + ')' : '') },
+          { label: 'Institution Type', value: (targetInst.type || '-') + '  |  ' + (targetInst.location || '-') },
+          { label: 'Framework', value: fw.name + ' (v' + fw.version + ')' },
+          { label: 'Academic Cycle', value: cycle },
+          { label: 'Workflow Status', value: (app ? app.status : targetInst.accreditationStatus) },
+          { label: 'Primary Contact', value: (targetInst.contactPerson || '-') + ' (' + (targetInst.email || '-') + ')' },
+          { label: 'Review Panel', value: pan ? (pan.name + (leadRev ? ' | Lead: ' + leadRev.name : '')) : 'Assigned Peer Review Team' }
+        ],
+        kpis: [
+          { label: 'Self-Assessment Score', value: scores.overallSelfScore + '%' },
+          { label: 'AI Readiness (Simulated)', value: scores.overallAiScore + '%' },
+          { label: 'Peer Reviewer Weighted', value: scores.overallReviewerScore + '%' },
+          { label: 'Final / Panel Decision Score', value: finalPanelDisplay }
+        ],
+        sections: sections,
+        signatory: (leadRev ? leadRev.name : 'Dr. Alexander Sterling') + ' — Accreditation Peer Review Chair',
+        decisionStatus: (resultObj ? resultObj.status : (app ? app.status : targetInst.accreditationStatus)) + (resultObj && resultObj.certificateNo ? ' (' + resultObj.certificateNo + ')' : ''),
+        issuedDate: new Date().toISOString().slice(0, 10)
+      };
     }
   };
 

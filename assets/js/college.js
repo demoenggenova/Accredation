@@ -298,33 +298,17 @@
         var btn = e.target.closest('.col-std-pdf-btn');
         if (!btn) return;
         var stdId = btn.getAttribute('data-std');
-        var stObj = scores.standards.find(function (x) { return x.id === stdId; });
-        if (!stObj) return;
-        var critRows = (stObj.criteria || []).map(function (cr) {
-          return [cr.code, cr.name, cr.status || 'Pending', cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-', cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore : '-', cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-'];
-        });
-        App.downloadPdfReport(
-          ctx.inst.name + ' - ' + stObj.code + ': ' + stObj.name,
-          'Framework: ' + ctx.fw.name + ' | Year: ' + ctx.year + ' | Weight: ' + stObj.weightage + '%',
-          ['Code', 'Criterion', 'Status', 'Self', 'AI', 'Reviewer'],
-          critRows,
-          ctx.inst.code + '_' + stObj.code + '_Report.pdf'
-        );
+        var fresh = getContext();
+        var spec = App.buildAcbspApplicationReportSpec(fresh.data, fresh.app, fresh.inst, stdId);
+        App.downloadPdfReport(spec);
       });
 
       var pdfAllBtn = document.getElementById('collegeDashDownloadPdfBtn');
       if (pdfAllBtn) {
         pdfAllBtn.addEventListener('click', function () {
-          var stdRows = scores.standards.map(function (s) {
-            return [s.code, s.name, s.weightage + '%', s.completedCriteria + '/' + s.totalCriteria, s.selfScore + '%', s.aiScore + '%', s.reviewerScore + '%'];
-          });
-          App.downloadPdfReport(
-            ctx.inst.name + ' - Accreditation Readiness Report',
-            'Framework: ' + ctx.fw.name + ' | Academic Year: ' + ctx.year,
-            ['Code', 'Standard', 'Weight', 'Done', 'Self', 'AI', 'Reviewer'],
-            stdRows,
-            ctx.inst.code + '_Readiness_Report.pdf'
-          );
+          var fresh = getContext();
+          var spec = App.buildAcbspApplicationReportSpec(fresh.data, fresh.app, fresh.inst, null);
+          App.downloadPdfReport(spec);
         });
       }
 
