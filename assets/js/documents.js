@@ -72,37 +72,18 @@
     },
 
     buildSimplePdfBlob: function (title, lines) {
-      function pdfEsc(str) {
-        return String(str || '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)').replace(/[^\x20-\x7E]/g, ' ');
-      }
-      var y = 750;
-      var textOps = ['BT', '/F1 14 Tf', '50 ' + y + ' Td', '(' + pdfEsc(title) + ') Tj', '/F1 10 Tf'];
-      (lines || []).forEach(function (ln) {
-        textOps.push('0 -18 Td');
-        textOps.push('(' + pdfEsc(ln.slice(0, 88)) + ') Tj');
+      return this.buildAcbspReportPdfBlob({
+        reportTitle: title || 'ACBSP Accreditation Evidence Document',
+        reportSubtitle: 'Official Evidence Artifact & Compliance Summary',
+        reportCode: 'ACBSP-DOC',
+        sections: [
+          {
+            title: 'DOCUMENT CONTENT & COMPLIANCE DETAILS',
+            type: 'bullets',
+            items: (lines && lines.length) ? lines : ['Sample accreditation evidence document.']
+          }
+        ]
       });
-      textOps.push('ET');
-      var stream = textOps.join('\n');
-      var objects = [
-        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
-        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
-        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
-        '4 0 obj << /Length ' + stream.length + ' >> stream\n' + stream + '\nendstream endobj\n',
-        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n'
-      ];
-      var pdf = '%PDF-1.4\n';
-      var offsets = [];
-      objects.forEach(function (obj) {
-        offsets.push(pdf.length);
-        pdf += obj;
-      });
-      var xrefPos = pdf.length;
-      pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
-      offsets.forEach(function (off) {
-        pdf += String(off).padStart(10, '0') + ' 00000 n \n';
-      });
-      pdf += 'trailer << /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
-      return new Blob([pdf], { type: 'application/pdf' });
     },
 
     buildAcbspReportPdfBlob: function (spec) {
@@ -167,16 +148,16 @@
       var y = PAGE_H - 40;
 
       function fillRect(x, yy, w, h, rgb) {
-        ops.push(rgb + ' rg ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + ' re f');
+        ops.push(rgb + ' rg ' + Number(x).toFixed(1) + ' ' + Number(yy).toFixed(1) + ' ' + Number(w).toFixed(1) + ' ' + Number(h).toFixed(1) + ' re f');
       }
       function strokeRect(x, yy, w, h, rgb, lw) {
-        ops.push((lw || 0.6) + ' w ' + rgb + ' RG ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + ' re S');
+        ops.push((lw || 0.6) + ' w ' + rgb + ' RG ' + Number(x).toFixed(1) + ' ' + Number(yy).toFixed(1) + ' ' + Number(w).toFixed(1) + ' ' + Number(h).toFixed(1) + ' re S');
       }
       function drawLine(x1, y1, x2, y2, rgb, lw) {
-        ops.push((lw || 0.6) + ' w ' + rgb + ' RG ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' m ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' l S');
+        ops.push((lw || 0.6) + ' w ' + rgb + ' RG ' + Number(x1).toFixed(1) + ' ' + Number(y1).toFixed(1) + ' m ' + Number(x2).toFixed(1) + ' ' + Number(y2).toFixed(1) + ' l S');
       }
       function drawText(x, yy, str, size, fontKey, rgb) {
-        ops.push('BT /' + (fontKey || 'F1') + ' ' + size + ' Tf ' + (rgb || '0.06 0.16 0.29') + ' rg ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' Td (' + esc(str) + ') Tj ET');
+        ops.push((rgb || '0.06 0.16 0.29') + ' rg BT /' + (fontKey || 'F1') + ' ' + size + ' Tf ' + Number(x).toFixed(1) + ' ' + Number(yy).toFixed(1) + ' Td (' + esc(str) + ') Tj ET');
       }
       function drawRightText(xRight, yy, str, size, fontKey, rgb) {
         var estW = cleanText(str).length * size * (fontKey === 'F2' ? 0.56 : 0.50);
@@ -415,7 +396,8 @@
         drawRightText(PAGE_W - MR, 28, 'Page ' + (pIdx + 1) + ' of ' + totalPages, 7.5, 'F2', NAVY);
       });
 
-      // Assemble valid multi-page PDF-1.4
+      // Assemble strict ISO 32000-1 / Adobe Acrobat compatible multi-page PDF-1.4
+      var CRLF = '\r\n';
       var objects = [];
       // 1: Catalog, 2: Pages, 3: F1, 4: F2, 5: F3, then alternating Page + Content Stream
       var pageObjNums = [];
@@ -425,33 +407,41 @@
         nextObjNum += 2;
       });
 
-      objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
-      objects.push('2 0 obj << /Type /Pages /Kids [' + pageObjNums.map(function (n) { return n + ' 0 R'; }).join(' ') + '] /Count ' + totalPages + ' >> endobj\n');
-      objects.push('3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n');
-      objects.push('4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n');
-      objects.push('5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >> endobj\n');
+      objects.push('1 0 obj' + CRLF + '<< /Type /Catalog /Pages 2 0 R >>' + CRLF + 'endobj' + CRLF);
+      objects.push('2 0 obj' + CRLF + '<< /Type /Pages /Kids [' + pageObjNums.map(function (n) { return n + ' 0 R'; }).join(' ') + '] /Count ' + totalPages + ' >>' + CRLF + 'endobj' + CRLF);
+      objects.push('3 0 obj' + CRLF + '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>' + CRLF + 'endobj' + CRLF);
+      objects.push('4 0 obj' + CRLF + '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>' + CRLF + 'endobj' + CRLF);
+      objects.push('5 0 obj' + CRLF + '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>' + CRLF + 'endobj' + CRLF);
 
       pages.forEach(function (pOps, idx) {
         var pageNum = pageObjNums[idx];
         var contentNum = pageNum + 1;
-        var stream = pOps.join('\n');
-        objects.push(pageNum + ' 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ' + contentNum + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >> endobj\n');
-        objects.push(contentNum + ' 0 obj << /Length ' + stream.length + ' >> stream\n' + stream + '\nendstream endobj\n');
+        // Strip any stray non-ASCII from content stream to guarantee exact 1-byte-per-char length
+        var stream = pOps.join(CRLF).replace(/[^\x09\x0A\x0D\x20-\x7E]/g, ' ');
+        objects.push(pageNum + ' 0 obj' + CRLF + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ' + contentNum + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>' + CRLF + 'endobj' + CRLF);
+        objects.push(contentNum + ' 0 obj' + CRLF + '<< /Length ' + stream.length + ' >>' + CRLF + 'stream' + CRLF + stream + CRLF + 'endstream' + CRLF + 'endobj' + CRLF);
       });
 
-      var pdf = '%PDF-1.4\n';
+      var pdfStr = '%PDF-1.4' + CRLF;
       var offsets = [];
       objects.forEach(function (obj) {
-        offsets.push(pdf.length);
-        pdf += obj;
+        offsets.push(pdfStr.length);
+        pdfStr += obj;
       });
-      var xrefPos = pdf.length;
-      pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+      var xrefPos = pdfStr.length;
+      pdfStr += 'xref' + CRLF + '0 ' + (objects.length + 1) + CRLF + '0000000000 65535 f' + CRLF;
       offsets.forEach(function (off) {
-        pdf += String(off).padStart(10, '0') + ' 00000 n \n';
+        var s = String(off);
+        while (s.length < 10) s = '0' + s;
+        pdfStr += s + ' 00000 n' + CRLF;
       });
-      pdf += 'trailer << /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
-      return new Blob([pdf], { type: 'application/pdf' });
+      pdfStr += 'trailer' + CRLF + '<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>' + CRLF + 'startxref' + CRLF + xrefPos + CRLF + '%%EOF' + CRLF;
+
+      var byteArr = new Uint8Array(pdfStr.length);
+      for (var bi = 0; bi < pdfStr.length; bi++) {
+        byteArr[bi] = pdfStr.charCodeAt(bi) & 0x7F;
+      }
+      return new Blob([byteArr], { type: 'application/pdf' });
     },
 
     downloadDocument: function (doc) {
