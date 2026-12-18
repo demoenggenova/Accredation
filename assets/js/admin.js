@@ -1416,15 +1416,33 @@
         '<div class="col-md-4"><div class="p-2 border rounded bg-navy-soft text-center"><div class="small">Final Panel Weighted Score</div><div class="fs-5 fw-bold text-navy">' + scores.overallPanelScore + '%</div></div></div>';
 
       var official = fw.criteria.filter(function (c) { return !c.isSupplementary; });
+      var instDocs = (data.documents || []).filter(function (d) {
+        return d.institutionId === app.institutionId && d.academicYear === app.academicYear;
+      });
       document.getElementById('panelCriteriaBody').innerHTML = official.map(function (c) {
         var key = app.institutionId + '::' + app.academicYear + '::' + c.id;
         var resp = data.responses[key] || {};
         var revScore = resp.reviewerScore !== undefined && resp.reviewerScore !== null ? resp.reviewerScore : '-';
         var aiScore = resp.aiEvaluation ? resp.aiEvaluation.overallScore : '-';
         var panVal = resp.panelScore !== undefined && resp.panelScore !== null ? resp.panelScore : (resp.reviewerScore !== undefined && resp.reviewerScore !== null ? resp.reviewerScore : '');
+        var linkedDocs = instDocs.filter(function (d) { return d.criterionId === c.id; });
+        var respText = (resp.responseText || '').trim();
+        var snippet = respText.length > 110 ? respText.slice(0, 110) + '...' : respText;
+        var docBadges = linkedDocs.map(function (d) {
+          return '<button type="button" class="evidence-chip btn btn-sm py-0 px-2 border bg-white text-dark panel-doc-preview-btn" data-cr="' + c.id + '" data-doc-id="' + d.id + '" title="View & download ' + App.escapeHtml(d.name) + '">' +
+            '<i class="bi bi-file-earmark-text-fill text-teal"></i><span>' + App.escapeHtml(d.name) + '</span></button>';
+        }).join('');
+
         return '<tr>' +
           '<td class="fw-bold text-navy">' + App.escapeHtml(c.code) + '</td>' +
           '<td class="small">' + App.escapeHtml(c.name) + '</td>' +
+          '<td class="small">' +
+            '<div class="mb-1 text-dark">' + (snippet ? App.escapeHtml(snippet) : '<em class="text-muted">No institutional response submitted yet.</em>') + '</div>' +
+            '<div class="d-flex flex-wrap align-items-center gap-1">' +
+              docBadges +
+              '<button type="button" class="btn btn-outline-navy btn-sm py-0 px-2 view-panel-ev-btn" data-cr="' + c.id + '"><i class="bi bi-eye-fill me-1"></i>View Response &amp; Docs (' + linkedDocs.length + ')</button>' +
+            '</div>' +
+          '</td>' +
           '<td>' + (resp.selfScore !== undefined && resp.selfScore !== null ? resp.selfScore : '-') + '</td>' +
           '<td class="text-teal">' + aiScore + '</td>' +
           '<td class="fw-semibold">' + revScore + '</td>' +
@@ -1433,6 +1451,144 @@
           '</tr>';
       }).join('');
     }
+
+    var activeModalCrId = null;
+    var activePanelBlobUrl = null;
+
+    function buildPanelDocPreviewHtml(doc, crObj, instName) {
+      if (activePanelBlobUrl) {
+        URL.revokeObjectURL(activePanelBlobUrl);
+        activePanelBlobUrl = null;
+      }
+      var ext = DocMgr.getExtension(doc.name);
+      var mediaHtml = '';
+      if (doc.dataUrl && ['png', 'jpg', 'jpeg', 'webp'].indexOf(ext) !== -1) {
+        mediaHtml = '<img src="' + doc.dataUrl + '" class="img-fluid rounded border mb-2" style="max-height:360px;">';
+      } else if (doc.dataUrl && ext === 'pdf') {
+        mediaHtml = '<iframe src="' + doc.dataUrl + '" class="w-100 rounded border mb-2" style="height:360px;"></iframe>';
+      } else if (ext === 'pdf' && typeof DocMgr.buildSimplePdfBlob === 'function') {
+        var pdfLines = [
+          'Institution: ' + instName,
+          'Criterion: ' + (crObj ? crObj.code + ' - ' + crObj.name : doc.criterionId),
+          'Document: ' + doc.name + ' (' + (doc.version || 'v1.0') + ')',
+          'Status: ' + (doc.status || 'Submitted'),
+          'Uploaded By: ' + (doc.uploadedBy || '-') + ' | ' + (doc.uploadDate || '-'),
+          'Description: ' + (doc.description || '-'),
+          '----------------------------------------------------------------------'
+        ].concat(String(doc.previewText || 'Submitted institutional evidence artifact.').split('\n'));
+        var blob = DocMgr.buildSimplePdfBlob('ACBSP Evidence Preview - ' + doc.name, pdfLines);
+        activePanelBlobUrl = URL.createObjectURL(blob);
+        mediaHtml = '<iframe src="' + activePanelBlobUrl + '" class="w-100 rounded border mb-2" style="height:360px;"></iframe>';
+      } else {
+        mediaHtml = '<div class="p-3 rounded bg-white border font-monospace small mb-2" style="white-space:pre-wrap;">' +
+          App.escapeHtml(doc.previewText || 'Document submitted for review: ' + doc.name) + '</div>';
+      }
+      return '<div class="p-2 rounded bg-light border">' +
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
+        '<div><strong><i class="bi ' + DocMgr.getFileIconClass(doc.name) + ' me-1"></i>' + App.escapeHtml(doc.name) + '</strong> ' + App.statusBadge(doc.status || 'Under Review') +
+        '<div class="small text-muted">' + App.escapeHtml(doc.description || '') + ' &bull; Uploaded by ' + App.escapeHtml(doc.uploadedBy || '-') + ' (' + App.escapeHtml(doc.uploadDate || '-') + ')</div></div>' +
+        '<button type="button" class="btn btn-teal btn-sm" id="panelModalDlDocBtn" data-doc-id="' + doc.id + '"><i class="bi bi-download me-1"></i>Download File</button>' +
+        '</div>' + mediaHtml + '</div>';
+    }
+
+    function openPanelEvidenceModal(crId, focusDocId) {
+      var data = Storage.getData();
+      var appId = document.getElementById('panelAppSelect').value;
+      var app = data.applications.find(function (a) { return a.id === appId; });
+      if (!app) return;
+      var fw = getFramework(data, app.frameworkId);
+      var cr = fw && fw.criteria.find(function (x) { return x.id === crId; });
+      if (!cr) return;
+      var instName = getInstitutionName(data, app.institutionId);
+      var key = app.institutionId + '::' + app.academicYear + '::' + cr.id;
+      var resp = data.responses[key] || {};
+      var linkedDocs = (data.documents || []).filter(function (d) {
+        return d.institutionId === app.institutionId && d.academicYear === app.academicYear && d.criterionId === cr.id;
+      });
+
+      activeModalCrId = cr.id;
+      document.getElementById('panelEvModalTitle').innerHTML =
+        '<i class="bi bi-file-earmark-richtext-fill me-2"></i>' + App.escapeHtml(cr.code + ' — ' + cr.name + ' (' + instName + ')');
+
+      var scoreInp = document.querySelector('.panel-score-inp[data-cr="' + cr.id + '"]');
+      var noteInp = document.querySelector('.panel-note-inp[data-cr="' + cr.id + '"]');
+      document.getElementById('panelModalScoreInput').value = scoreInp ? scoreInp.value : '';
+      document.getElementById('panelModalNoteInput').value = noteInp ? noteInp.value : '';
+
+      var selectedDoc = (focusDocId && linkedDocs.find(function (d) { return d.id === focusDocId; })) || linkedDocs[0] || null;
+      var docListHtml = linkedDocs.length ? linkedDocs.map(function (d) {
+        var isSel = selectedDoc && selectedDoc.id === d.id;
+        return '<button type="button" class="btn btn-sm ' + (isSel ? 'btn-primary' : 'btn-outline-navy') + ' panel-modal-switch-doc" data-doc-id="' + d.id + '">' +
+          '<i class="bi ' + DocMgr.getFileIconClass(d.name) + ' me-1"></i>' + App.escapeHtml(d.name) + '</button>';
+      }).join('') : '<span class="small text-muted">No documents attached to this criterion for ' + App.escapeHtml(app.academicYear) + '.</span>';
+
+      document.getElementById('panelEvModalBody').innerHTML =
+        '<div class="row g-3 mb-3">' +
+          '<div class="col-md-6"><div class="p-3 rounded bg-light border h-100 small">' +
+            '<div class="fw-bold text-navy mb-1"><i class="bi bi-info-circle-fill text-teal me-1"></i>Criterion &amp; Evaluation Guidelines</div>' +
+            '<div class="mb-2">' + App.escapeHtml(cr.description || '-') + '</div>' +
+            '<div class="text-muted"><strong>Guidelines:</strong> ' + App.escapeHtml(cr.guidelines || '-') + '</div>' +
+            '<div class="mt-2"><strong>Expected Evidence:</strong> ' + ((cr.requiredEvidence || []).map(function (re) { return '<span class="badge bg-white text-dark border me-1">' + App.escapeHtml(re) + '</span>'; }).join('') || '-') + '</div>' +
+          '</div></div>' +
+          '<div class="col-md-6"><div class="p-3 rounded bg-white border h-100 small">' +
+            '<div class="d-flex justify-content-between align-items-center mb-1">' +
+              '<strong class="text-navy"><i class="bi bi-chat-square-text-fill text-teal me-1"></i>College / Institution Response</strong>' +
+              '<span class="badge bg-light text-dark border">' + App.escapeHtml(resp.assignedDepartment || 'Institution Submission') + '</span>' +
+            '</div>' +
+            '<div class="p-2 rounded bg-light border mb-2">' + (resp.responseText ? App.escapeHtml(resp.responseText) : '<em class="text-muted">No response narrative submitted yet.</em>') + '</div>' +
+            '<div class="d-flex flex-wrap gap-2 mb-2">' +
+              '<span class="badge bg-light text-dark border">Self Score: <strong>' + (resp.selfScore !== undefined && resp.selfScore !== null ? resp.selfScore : '-') + '</strong></span>' +
+              '<span class="badge bg-teal-soft">AI Score: <strong>' + (resp.aiEvaluation ? resp.aiEvaluation.overallScore : '-') + '</strong></span>' +
+              '<span class="badge bg-primary-subtle text-primary">Reviewer Score: <strong>' + (resp.reviewerScore !== undefined && resp.reviewerScore !== null ? resp.reviewerScore : '-') + '</strong></span>' +
+            '</div>' +
+            (resp.reviewerComment ? '<div class="p-2 rounded bg-primary-subtle small"><strong>Reviewer Comment:</strong> ' + App.escapeHtml(resp.reviewerComment) + '</div>' : '') +
+          '</div></div>' +
+        '</div>' +
+        '<div class="mb-2"><strong class="small text-navy d-block mb-2"><i class="bi bi-paperclip me-1"></i>Submitted Evidence Documents (' + linkedDocs.length + ')</strong>' +
+          '<div class="d-flex flex-wrap gap-2 mb-2">' + docListHtml + '</div>' +
+          '<div id="panelModalDocPreviewArea">' + (selectedDoc ? buildPanelDocPreviewHtml(selectedDoc, cr, instName) : '') + '</div>' +
+        '</div>';
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('panelEvidenceModal')).show();
+    }
+
+    document.getElementById('panelCriteriaBody').addEventListener('click', function (e) {
+      var evBtn = e.target.closest('.view-panel-ev-btn');
+      if (evBtn) {
+        openPanelEvidenceModal(evBtn.getAttribute('data-cr'), null);
+        return;
+      }
+      var docBtn = e.target.closest('.panel-doc-preview-btn');
+      if (docBtn) {
+        openPanelEvidenceModal(docBtn.getAttribute('data-cr'), docBtn.getAttribute('data-doc-id'));
+      }
+    });
+
+    document.getElementById('panelEvModalBody').addEventListener('click', function (e) {
+      var swBtn = e.target.closest('.panel-modal-switch-doc');
+      if (swBtn && activeModalCrId) {
+        openPanelEvidenceModal(activeModalCrId, swBtn.getAttribute('data-doc-id'));
+        return;
+      }
+      var dlBtn = e.target.closest('#panelModalDlDocBtn');
+      if (dlBtn) {
+        var dData = Storage.getData();
+        var docObj = dData.documents.find(function (x) { return x.id === dlBtn.getAttribute('data-doc-id'); });
+        if (docObj) DocMgr.downloadDocument(docObj);
+      }
+    });
+
+    document.getElementById('panelModalApplyScoreBtn').addEventListener('click', function () {
+      if (!activeModalCrId) return;
+      var newScore = document.getElementById('panelModalScoreInput').value.trim();
+      var newNote = document.getElementById('panelModalNoteInput').value.trim();
+      var rowScore = document.querySelector('.panel-score-inp[data-cr="' + activeModalCrId + '"]');
+      var rowNote = document.querySelector('.panel-note-inp[data-cr="' + activeModalCrId + '"]');
+      if (rowScore) rowScore.value = newScore;
+      if (rowNote) rowNote.value = newNote;
+      bootstrap.Modal.getInstance(document.getElementById('panelEvidenceModal')).hide();
+      App.showToast('Panel marks & note applied to table row. Click "Save Panel Scores" to persist.', 'info');
+    });
 
     document.getElementById('addPanelBtn').addEventListener('click', function () {
       var data = Storage.getData();
