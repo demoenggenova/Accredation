@@ -126,19 +126,20 @@
     }).join('');
 
     tbody.addEventListener('click', function (e) {
+      var latestData = Storage.getData();
       var instLink = e.target.closest('.dash-view-inst-link');
       if (instLink) {
         e.preventDefault();
-        App.openInstitutionScorecardModal(data, instLink.getAttribute('data-inst'), instLink.getAttribute('data-yr'));
+        App.openInstitutionScorecardModal(latestData, instLink.getAttribute('data-inst'), instLink.getAttribute('data-yr'));
         return;
       }
       var btn = e.target.closest('.dash-app-pdf-btn');
       if (!btn) return;
       var appId = btn.getAttribute('data-id');
-      var app = data.applications.find(function (x) { return x.id === appId; });
+      var app = latestData.applications.find(function (x) { return x.id === appId; });
       if (!app) return;
-      var inst = data.institutions.find(function (i) { return i.id === app.institutionId; });
-      var spec = App.buildAcbspApplicationReportSpec(data, app, inst, null);
+      var inst = latestData.institutions.find(function (i) { return i.id === app.institutionId; });
+      var spec = App.buildAcbspApplicationReportSpec(latestData, app, inst, null);
       App.downloadPdfReport(spec);
     });
 

@@ -732,27 +732,68 @@
       });
 
       var totalWeight = standardsList.reduce(function (a, s) { return a + (Number(s.weightage) || 0); }, 0);
+      var criterionScoreRows = [];
       var criterionCards = [];
       standardsList.forEach(function (s) {
         (s.criteria || []).forEach(function (cr) {
           var crId = cr.criterionId || cr.id;
           var key = targetInst.id + '::' + cycle + '::' + crId;
           var resp = (data.responses && data.responses[key]) || {};
-          var linked = instDocs.filter(function (d) { return d.criterionId === crId; }).map(function (d) { return d.name + ' (' + d.status + ')'; });
+          var linked = instDocs.filter(function (d) { return d.criterionId === crId; }).map(function (d) { return d.name + ' [' + d.status + ', ' + (d.version || 'v1.0') + ']'; });
           var fullCr = (fw.criteria || []).find(function (x) { return x.id === crId; }) || cr;
-          var revRemark = resp.reviewerComment ? (' | Reviewer Remark: ' + resp.reviewerComment) : '';
-          var panNote = resp.panelNote ? (' | Panel Note: ' + resp.panelNote) : '';
+          var aiParams = (resp.aiEvaluation && resp.aiEvaluation.parameters)
+            ? ('Rel:' + resp.aiEvaluation.parameters.responseRelevance + ' Evid:' + resp.aiEvaluation.parameters.evidenceAvailability + ' Qual:' + resp.aiEvaluation.parameters.documentationQuality + ' Comp:' + resp.aiEvaluation.parameters.compliance)
+            : '';
+
+          criterionScoreRows.push([
+            cr.code,
+            cr.name + ' (' + s.code + ')',
+            (cr.weightage || 0) + '%',
+            String(fullCr.maxScore || 100),
+            cr.status || 'Pending',
+            (cr.selfScore !== null && cr.selfScore !== undefined ? String(cr.selfScore) : '-'),
+            (cr.aiScore !== null && cr.aiScore !== undefined ? String(cr.aiScore) : '-'),
+            (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? String(cr.reviewerScore) : '-'),
+            (cr.panelScore !== null && cr.panelScore !== undefined ? String(cr.panelScore) : '-')
+          ]);
+
+          var revRemark = resp.reviewerComment ? ('Reviewer: ' + resp.reviewerComment) : '';
+          var panNote = resp.panelNote ? ('Panel: ' + resp.panelNote) : '';
+          var remarksLine = [revRemark, panNote].filter(Boolean).join(' | ');
           criterionCards.push({
             heading: s.code + ' / ' + cr.code + ' - ' + cr.name,
-            badge: 'Status: ' + (cr.status || 'Pending') + ' | Self: ' + (cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-') + ' | Rev: ' + (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-'),
-            subtitle: 'Assigned Dept: ' + (resp.assignedDepartment || 'Office of the Dean') + '  |  Submitted Evidence: ' + (linked.length ? linked.join(', ') : 'None attached (Required: ' + ((fullCr.requiredEvidence || []).join(', ') || '-') + ')'),
+            badge: (cr.status || 'Pending') + ' | Self:' + (cr.selfScore !== null && cr.selfScore !== undefined ? cr.selfScore : '-') + ' AI:' + (cr.aiScore !== null && cr.aiScore !== undefined ? cr.aiScore : '-') + ' Rev:' + (cr.reviewerScore !== null && cr.reviewerScore !== undefined ? cr.reviewerScore : '-') + ' Pan:' + (cr.panelScore !== null && cr.panelScore !== undefined ? cr.panelScore : '-'),
+            subtitle: 'Dept: ' + (resp.assignedDepartment || 'Office of the Dean') + (aiParams ? ' | AI Params [' + aiParams + ']' : '') + ' | Evidence: ' + (linked.length ? linked.join(', ') : 'Required: ' + ((fullCr.requiredEvidence || []).join(', ') || '-')),
             body: resp.responseText || 'No institutional narrative response recorded for this cycle yet.',
-            footer: (revRemark || panNote) ? ('Evaluation Remarks' + revRemark + panNote) : ('Evaluation Guidelines: ' + (fullCr.guidelines || '-'))
+            footer: remarksLine || ('Evaluation Guidelines: ' + (fullCr.guidelines || '-'))
           });
         });
       });
 
+      if (!focusStdId && Array.isArray(scores.supplementary) && scores.supplementary.length) {
+        scores.supplementary.forEach(function (sup) {
+          criterionScoreRows.push([
+            sup.code,
+            sup.name + ' [Supp]',
+            '0%',
+            '100',
+            sup.status || 'Pending',
+            (sup.selfScore !== null && sup.selfScore !== undefined ? String(sup.selfScore) : '-'),
+            (sup.aiScore !== null && sup.aiScore !== undefined ? String(sup.aiScore) : '-'),
+            '-',
+            '-'
+          ]);
+        });
+      }
+
+      var instInsp = (data.inspections || []).find(function (x) {
+        return x.institutionId === targetInst.id && (!app || x.applicationId === app.id || x.academicYear === cycle);
+      });
+
       var qaBullets = [];
+      if (targetInst.programsOffered && targetInst.programsOffered.length) {
+        qaBullets.push('Programs & Enrollment: ' + targetInst.programsOffered.join(', ') + ' | Students: ' + (targetInst.studentStrength || '-') + ' | Faculty: ' + (targetInst.facultyStrength || '-'));
+      }
       if (resultObj && (resultObj.strengths || []).length) {
         resultObj.strengths.forEach(function (st) { qaBullets.push('Strength / Commendation: ' + st); });
       } else {
@@ -764,8 +805,14 @@
       if (pan && pan.recommendations) {
         qaBullets.push('Peer Review Panel Recommendation: ' + pan.recommendations);
       }
+      if (pan && pan.discussionNotes) {
+        qaBullets.push('Panel Discussion Summary: ' + pan.discussionNotes);
+      }
+      if (instInsp) {
+        qaBullets.push('Site Inspection (' + instInsp.status + '): ' + instInsp.scheduledDates + ' (' + instInsp.mode + ') - ' + (instInsp.observations || 'Agenda scheduled.'));
+      }
       if (missingDocs.length) {
-        qaBullets.push('Pending / Missing Required Evidence (' + missingDocs.length + '): ' + missingDocs.slice(0, 4).map(function (m) { return m.criterionCode + ' (' + m.requiredDocument + ')'; }).join('; '));
+        qaBullets.push('Pending / Missing Required Evidence (' + missingDocs.length + '): ' + missingDocs.slice(0, 6).map(function (m) { return m.criterionCode + ' (' + m.requiredDocument + ')'; }).join('; '));
       }
 
       var historyRows = (app && app.history && app.history.length ? app.history : []).map(function (h) {
@@ -801,12 +848,30 @@
           ]
         },
         {
-          title: 'SECTION 2: CRITERION NARRATIVES, EVIDENCE ARTIFACTS & EVALUATOR REMARKS',
-          type: 'cards',
-          items: criterionCards.slice(0, 24)
+          title: 'SECTION 2: ALL CRITERIA SCORES, WEIGHTAGES & MAXIMUM VALUES',
+          type: 'table',
+          colWidths: [0.08, 0.30, 0.07, 0.07, 0.12, 0.09, 0.09, 0.09, 0.09],
+          headers: ['Code', 'Criterion & Standard', 'Wt%', 'Max', 'Status', 'Self', 'AI', 'Rev', 'Panel'],
+          rows: criterionScoreRows,
+          summaryRow: [
+            'AVG',
+            'Official Criteria Weighted Composite (' + doneTotal + '/' + offTotal + ' Done)',
+            '100%',
+            '100',
+            'Weighted',
+            scores.overallSelfScore + '%',
+            scores.overallAiScore + '%',
+            scores.overallReviewerScore + '%',
+            finalPanelDisplay
+          ]
         },
         {
-          title: 'SECTION 3: QUALITY ASSURANCE FINDINGS (STRENGTHS, OFIs & RECOMMENDATIONS)',
+          title: 'SECTION 3: DETAILED CRITERION NARRATIVES, AI PARAMETERS, EVIDENCE & REMARKS',
+          type: 'cards',
+          items: criterionCards
+        },
+        {
+          title: 'SECTION 4: QUALITY ASSURANCE FINDINGS, SITE VISIT & RECOMMENDATIONS',
           type: 'bullets',
           items: qaBullets
         }
@@ -814,7 +879,7 @@
 
       if (historyRows.length) {
         sections.push({
-          title: 'SECTION 4: ACCREDITATION WORKFLOW & REVIEW AUDIT TRAIL',
+          title: 'SECTION 5: ACCREDITATION WORKFLOW & REVIEW AUDIT TRAIL',
           type: 'table',
           colWidths: [0.15, 0.22, 0.23, 0.40],
           headers: ['Date', 'Workflow Stage', 'Actor / Authority', 'Action / Review Note'],
@@ -824,7 +889,7 @@
 
       if (payRows.length) {
         sections.push({
-          title: (historyRows.length ? 'SECTION 5' : 'SECTION 4') + ': ACCREDITATION FEE & PAYMENT COMPLIANCE RECORD',
+          title: (historyRows.length ? 'SECTION 6' : 'SECTION 5') + ': ACCREDITATION FEE & PAYMENT COMPLIANCE RECORD',
           type: 'table',
           colWidths: [0.18, 0.26, 0.14, 0.14, 0.14, 0.14],
           headers: ['Invoice No', 'Fee Category', 'Cycle', 'Amount', 'Status', 'Paid / Due'],
