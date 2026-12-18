@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-3">
+            <div class="row g-2">
+              <div class="col-md-5"><input type="text" id="appSearchInput" class="form-control form-control-sm" placeholder="Search by application ID or institution..."></div>
+              <div class="col-md-4"><select id="appStatusFilter" class="form-select form-select-sm"></select></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enterprise-card">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr><th>Application</th><th>Institution &amp; Programs</th><th>Framework &amp; Year</th><th>Assigned Reviewers / Panel</th><th>Workflow Stage</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody id="applicationsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Application Workflow & History Modal -->
+  <div class="modal fade" id="appDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="appDetailTitle">Application Progress</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div id="appDetailStepper" class="mb-3"></div>
+          <div class="row g-2 small p-3 bg-light rounded border mb-3" id="appDetailMeta"></div>
+          <h6 class="fw-bold text-navy small text-uppercase">Application Audit History</h6>
+          <ul class="list-group" id="appDetailHistory"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Application Modal -->
+  <div class="modal fade" id="appManageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Manage Application: <span id="mgrAppLabel"></span></h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="appManageForm">
+          <div class="modal-body">
+            <input type="hidden" id="mgrAppId">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Workflow Stage</label><select class="form-select form-select-sm" id="mgrStatus"></select></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Assigned Framework Version</label><select class="form-select form-select-sm" id="mgrFramework"></select></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold">Assigned Review Panel</label><select class="form-select form-select-sm" id="mgrPanel"></select></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold d-block">Assigned Reviewers</label><div id="mgrReviewers" class="p-2 border rounded bg-light"></div></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold">Admin Comments</label><textarea class="form-control form-control-sm" id="mgrAdminComment" rows="2"></textarea></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold">Request Additional Information / Clarification</label><textarea class="form-control form-control-sm" id="mgrClarification" rows="2" placeholder="Optional clarification message sent to institution"></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Update Application</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Deadlines Modal -->
+  <div class="modal fade" id="workflowDeadlinesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Configure Stage Deadlines</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="workflowDeadlinesForm">
+          <div class="modal-body" id="workflowDeadlinesBody"></div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Save Deadlines</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>AccredPortal.Admin.initApplications();</script>
+</body>
+</html>

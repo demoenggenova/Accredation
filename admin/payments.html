@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="enterprise-card h-100">
+              <div class="card-header">Fee Schedule Configuration (Simulated USD)</div>
+              <div class="card-body">
+                <form id="feeConfigForm" class="row g-2 align-items-end">
+                  <div class="col-md-3"><label class="form-label small fw-semibold">Application Fee ($)</label><input type="number" class="form-control form-control-sm" id="cfgAppFee" required></div>
+                  <div class="col-md-3"><label class="form-label small fw-semibold">Inspection Fee ($)</label><input type="number" class="form-control form-control-sm" id="cfgInspFee" required></div>
+                  <div class="col-md-3"><label class="form-label small fw-semibold">Renewal Fee ($)</label><input type="number" class="form-control form-control-sm" id="cfgRenFee" required></div>
+                  <div class="col-md-3"><button type="submit" class="btn btn-primary btn-sm w-100">Save Fees</button></div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="row g-3 h-100">
+              <div class="col-6"><div class="kpi-card d-flex flex-column justify-content-center"><div class="kpi-label">Total Collected</div><div class="kpi-value text-teal" id="payTotalCollected">$0</div></div></div>
+              <div class="col-6"><div class="kpi-card d-flex flex-column justify-content-center"><div class="kpi-label">Outstanding Pending</div><div class="kpi-value text-warning-emphasis" id="payTotalPending">$0</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enterprise-card">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Institution Payment Tracking</span>
+            <div class="d-flex gap-2">
+              <select id="payInstFilter" class="form-select form-select-sm" style="width:auto;"><option value="">All Institutions</option></select>
+              <select id="payStatusFilter" class="form-select form-select-sm" style="width:auto;"><option value="">All Statuses</option><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead><tr><th>Invoice</th><th>Institution</th><th>Fee Type</th><th>Amount</th><th>Date / Due</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Generate Invoice Modal -->
+  <div class="modal fade" id="createInvoiceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Generate Fee Invoice</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="createInvoiceForm">
+          <div class="modal-body">
+            <div class="mb-2"><label class="form-label small fw-semibold">Institution</label><select class="form-select form-select-sm" id="invInstSelect"></select></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Fee Type</label><select class="form-select form-select-sm" id="invFeeTypeSelect"><option>Application Fee</option><option>Inspection Fee</option><option>Renewal Fee</option></select></div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Amount ($)</label><input type="number" class="form-control form-control-sm" id="invAmountInput" required></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Due Date</label><input type="date" class="form-control form-control-sm" id="invDueDate" value="2027-01-15" required></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Issue Invoice</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice / Receipt Modal -->
+  <div class="modal fade" id="paymentDocModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="payDocModalTitle">Billing Document</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="payDocModalBody"></div>
+        <div class="modal-footer no-print"><button type="button" class="btn btn-outline-navy btn-sm" onclick="window.print()"><i class="bi bi-printer-fill me-1"></i>Print / Save PDF</button><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>AccredPortal.Admin.initPayments();</script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | ACBSP Accreditation Management Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body class="login-page">
+
+  <!-- Decorative Fine Contour Waves Backdrop (Left Panel) -->
+  <svg class="login-bg-waves d-none d-lg-block" viewBox="0 0 720 900" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="rgba(92,225,213,0.16)" stroke-width="1">
+      <path d="M360,-20 C480,95 570,120 730,30"/>
+      <path d="M385,-20 C500,105 590,130 750,35"/>
+      <path d="M410,-20 C520,115 610,140 770,40"/>
+      <path d="M435,-20 C540,125 630,150 790,45"/>
+      <path d="M460,-20 C560,135 650,160 810,50"/>
+      <path d="M485,-20 C580,145 670,170 830,55"/>
+    </g>
+  </svg>
+
+  <div class="login-split">
+    <!-- Left Dark Navy & Teal Hero Panel (50%) -->
+    <div class="login-brand-panel">
+      <div class="login-brand-inner">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <svg width="52" height="46" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 44C9 39 7 29 10 19M13 38C9 35 8 28 11 22M18 46C12 43 10 38 11 33" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M48 44C55 39 57 29 54 19M51 38C55 35 56 28 53 22M46 46C52 43 54 38 53 33" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 7L46 12.5V25.5C46 35 39.8 42.2 32 45.5C24.2 42.2 18 35 18 25.5V12.5L32 7Z" fill="rgba(16,185,174,0.18)" stroke="#5CE1D5" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M26 26.5L30.2 30.8L38.5 21.5" stroke="#5CE1D5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="fw-bold fs-4 lh-sm text-white">ACBSP Portal</div>
+            <div class="small fw-medium" style="color:#5CE1D5;">Accreditation Lifecycle Suite</div>
+          </div>
+        </div>
+
+        <div class="login-cyan-bar mb-3"></div>
+
+        <h1 class="login-hero-title mb-3">
+          Excellence in Education.<br>
+          Confidence in <span class="accent-cyan">Accreditation.</span>
+        </h1>
+        <p class="login-hero-sub mb-4">
+          A unified digital platform to manage accreditation, institutional quality assurance and continuous improvement.
+        </p>
+
+        <div class="d-flex flex-column gap-2">
+          <div class="login-feature-card">
+            <div class="login-feature-icon"><i class="bi bi-layers-fill"></i></div>
+            <div>
+              <div class="fw-semibold text-white">Intelligent Accreditation Management</div>
+              <div class="small" style="color:rgba(203,213,225,0.8);">End-to-end workflow from application to certification</div>
+            </div>
+          </div>
+          <div class="login-feature-card">
+            <div class="login-feature-icon"><i class="bi bi-cpu-fill"></i></div>
+            <div>
+              <div class="fw-semibold text-white">AI-Powered Self Assessment</div>
+              <div class="small" style="color:rgba(203,213,225,0.8);">Evaluate, score and improve with AI-driven insights</div>
+            </div>
+          </div>
+          <div class="login-feature-card">
+            <div class="login-feature-icon"><i class="bi bi-people-fill"></i></div>
+            <div>
+              <div class="fw-semibold text-white">Peer Review &amp; Certification</div>
+              <div class="small" style="color:rgba(203,213,225,0.8);">Panel reviews, scoring and accredited results</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campus Image + Seamless Curved Teal Wave -->
+      <div class="login-campus-stage">
+        <img src="assets/images/accredited-campus.jpg" alt="Accredited Institution Campus" class="login-campus-img">
+        <svg class="login-campus-wave" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <clipPath id="campusCurveClip" clipPathUnits="objectBoundingBox">
+              <path d="M0,0.72 C0.36,0.40 0.74,0.04 1,0.05 L1,0.92 L0,0.92 Z"/>
+            </clipPath>
+            <linearGradient id="topEdgeGlow" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#10B9AE" stop-opacity="0"/>
+              <stop offset="40%" stop-color="#10B9AE" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#5CE1D5" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="bottomCyanBand" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#10B9AE"/>
+              <stop offset="65%" stop-color="#5CE1D5"/>
+              <stop offset="100%" stop-color="#0B3552" stop-opacity="0.35"/>
+            </linearGradient>
+            <linearGradient id="bottomNavyWave" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#071B32"/>
+              <stop offset="100%" stop-color="#0B3552"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,216 C288,120 592,12 800,15" fill="none" stroke="url(#topEdgeGlow)" stroke-width="4"/>
+          <path d="M0,224 C165,195 340,235 560,285 L0,285 Z" fill="url(#bottomCyanBand)"/>
+          <path d="M0,256 C210,216 490,288 800,206 L800,300 L0,300 Z" fill="url(#bottomNavyWave)"/>
+        </svg>
+        <div class="login-campus-caption">
+          <i class="bi bi-mortarboard-fill fs-5" style="color:#5CE1D5;"></i>
+          <span>Empowering Institutional Excellence</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right White Login Card Panel (40%) -->
+    <div class="login-form-panel">
+      <div class="login-float-card">
+        <div class="mb-3">
+          <h2 class="fw-bold mb-1" style="color:#071B32;font-size:1.75rem;">Welcome Back</h2>
+          <p class="text-muted small mb-2">Access your accreditation workspace securely.</p>
+          <div class="login-cyan-bar"></div>
+        </div>
+
+        <!-- Role Selector Cards -->
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <button type="button" class="login-type-btn active" id="selectAdminType" data-type="admin" aria-pressed="true">
+              <i class="bi bi-check-circle-fill login-type-check"></i>
+              <div class="d-flex align-items-center gap-2 pe-3">
+                <div class="login-type-badge-icon"><i class="bi bi-shield-fill-check"></i></div>
+                <div class="min-w-0">
+                  <div class="fw-bold small lh-sm" style="color:#071B32;">Super Admin</div>
+                  <div class="text-muted lh-sm mt-1" style="font-size:0.67rem;">Platform &amp; Panel Control</div>
+                </div>
+              </div>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="login-type-btn" id="selectCollegeType" data-type="college" aria-pressed="false">
+              <i class="bi bi-check-circle-fill login-type-check"></i>
+              <div class="d-flex align-items-center gap-2 pe-3">
+                <div class="login-type-badge-icon"><i class="bi bi-bank2"></i></div>
+                <div class="min-w-0">
+                  <div class="fw-bold small lh-sm" style="color:#071B32;">Institution / College</div>
+                  <div class="text-muted lh-sm mt-1" style="font-size:0.67rem;">Self-Study &amp; Evidence</div>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+          <input type="hidden" id="loginTypeInput" value="admin">
+
+          <div class="mb-3">
+            <label for="usernameInput" class="form-label fw-semibold small mb-1" style="color:#071B32;">
+              <i class="bi bi-person-fill me-1 text-secondary"></i>Username
+            </label>
+            <div class="login-input-wrap">
+              <i class="bi bi-person-fill input-icon-left"></i>
+              <input type="text" class="form-control" id="usernameInput" placeholder="Enter username" required autocomplete="username">
+            </div>
+            <div class="invalid-feedback d-block d-none" id="usernameError">Please enter your username.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="passwordInput" class="form-label fw-semibold small mb-1" style="color:#071B32;">
+              <i class="bi bi-lock-fill me-1 text-secondary"></i>Password
+            </label>
+            <div class="login-input-wrap">
+              <i class="bi bi-key-fill input-icon-left"></i>
+              <input type="password" class="form-control" id="passwordInput" placeholder="Enter password" required autocomplete="current-password">
+              <button class="login-eye-btn" type="button" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+            </div>
+            <div class="invalid-feedback d-block d-none" id="passwordError">Please enter your password.</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMeCheck" checked>
+              <label class="form-check-label small text-dark" for="rememberMeCheck">Remember Me</label>
+            </div>
+            <a href="#" class="small text-decoration-none fw-semibold" style="color:#087EAA;" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+              Forgot Password?
+            </a>
+          </div>
+
+          <button type="submit" id="signInBtn" class="btn btn-login-submit w-100 mb-3 d-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Sign In to Accreditation Portal</span>
+          </button>
+        </form>
+
+        <!-- Collapsible Demo Access Section (Collapsed by Default, Zero Plaintext Credentials) -->
+        <div class="demo-access-box">
+          <div class="d-flex justify-content-between align-items-center demo-toggle-header"
+               id="demoAccessToggle"
+               data-bs-toggle="collapse"
+               data-bs-target="#demoAccessCollapse"
+               aria-expanded="false"
+               aria-controls="demoAccessCollapse">
+            <span class="small fw-semibold" style="color:#071B32;">
+              <i class="bi bi-info-circle-fill me-1" style="color:#087EAA;"></i>Demo Access
+            </span>
+            <i class="bi bi-chevron-down small text-secondary demo-chevron"></i>
+          </div>
+          <div class="collapse" id="demoAccessCollapse">
+            <div class="row g-2 pt-2 mt-2 border-top">
+              <div class="col-sm-6">
+                <div class="demo-cred-card">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-fill-check" style="color:#071B32;"></i>
+                    <span class="fw-semibold small" style="color:#071B32;">Super Admin</span>
+                  </div>
+                  <button type="button" class="btn-autofill-outline" id="fillAdminBtn">Auto-fill</button>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="demo-cred-card">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bank2" style="color:#10B9AE;"></i>
+                    <span class="fw-semibold small" style="color:#071B32;">Institution / College</span>
+                  </div>
+                  <button type="button" class="btn-autofill-outline" id="fillCollegeBtn">Auto-fill</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="loginToastContainer" style="z-index:1090;"></div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background:#071B32;">
+          <h6 class="modal-title"><i class="bi bi-envelope-check-fill me-2"></i>Forgot Password</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="forgotPasswordForm">
+          <div class="modal-body">
+            <p class="small text-muted">Enter your registered institutional or administrator email address to receive simulated password recovery instructions.</p>
+            <div class="mb-3">
+              <label for="forgotIdentifier" class="form-label small fw-semibold">Registered Email</label>
+              <input type="email" class="form-control" id="forgotIdentifier" placeholder="name@institution.edu" required>
+            </div>
+            <div id="forgotResultBox" class="alert alert-success small d-none mb-0"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm text-white" style="background:#10B9AE;">Submit Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    (function () {
+      AccredPortal.Storage.getData();
+
+      // Demo credentials stored strictly in JS configuration (never rendered in visible HTML)
+      var DEMO_CREDENTIALS = {
+        admin: { username: 'admin', password: 'admin123' },
+        college: { username: 'college', password: 'college123' }
+      };
+
+      var typeInput = document.getElementById('loginTypeInput');
+      var adminBtn = document.getElementById('selectAdminType');
+      var collegeBtn = document.getElementById('selectCollegeType');
+      var userInput = document.getElementById('usernameInput');
+      var passInput = document.getElementById('passwordInput');
+      var userErr = document.getElementById('usernameError');
+      var passErr = document.getElementById('passwordError');
+      var errorBox = document.getElementById('loginErrorAlert');
+      var signInBtn = document.getElementById('signInBtn');
+      var defaultBtnHtml = signInBtn.innerHTML;
+
+      function showLoginToast(message) {
+        var container = document.getElementById('loginToastContainer');
+        var el = document.createElement('div');
+        el.className = 'toast align-items-center text-bg-success border-0';
+        el.setAttribute('role', 'alert');
+        el.innerHTML = '<div class="d-flex"><div class="toast-body small fw-semibold">' +
+          '<i class="bi bi-check-circle-fill me-2"></i>' + message + '</div>' +
+          '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+        container.appendChild(el);
+        var t = new bootstrap.Toast(el, { delay: 2800 });
+        t.show();
+        el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+      }
+
+      function clearErrors() {
+        errorBox.classList.add('d-none');
+        userErr.classList.add('d-none');
+        passErr.classList.add('d-none');
+        userInput.classList.remove('is-invalid');
+        passInput.classList.remove('is-invalid');
+      }
+
+      function setLoginType(type) {
+        typeInput.value = type;
+        var isAdmin = type === 'admin';
+        adminBtn.classList.toggle('active', isAdmin);
+        collegeBtn.classList.toggle('active', !isAdmin);
+        adminBtn.setAttribute('aria-pressed', isAdmin ? 'true' : 'false');
+        collegeBtn.setAttribute('aria-pressed', !isAdmin ? 'true' : 'false');
+        clearErrors();
+      }
+
+      adminBtn.addEventListener('click', function () { setLoginType('admin'); });
+      collegeBtn.addEventListener('click', function () { setLoginType('college'); });
+
+      // Auto-fill buttons (populate fields, keep password masked, never auto-submit)
+      document.getElementById('fillAdminBtn').addEventListener('click', function () {
+        setLoginType('admin');
+        userInput.value = DEMO_CREDENTIALS.admin.username;
+        passInput.value = DEMO_CREDENTIALS.admin.password;
+        passInput.type = 'password';
+        document.getElementById('togglePasswordBtn').innerHTML = '<i class="bi bi-eye-fill"></i>';
+        showLoginToast('Super Admin demo credentials filled successfully.');
+      });
+
+      document.getElementById('fillCollegeBtn').addEventListener('click', function () {
+        setLoginType('college');
+        userInput.value = DEMO_CREDENTIALS.college.username;
+        passInput.value = DEMO_CREDENTIALS.college.password;
+        passInput.type = 'password';
+        document.getElementById('togglePasswordBtn').innerHTML = '<i class="bi bi-eye-fill"></i>';
+        showLoginToast('Institution demo credentials filled successfully.');
+      });
+
+      document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+        var isPwd = passInput.type === 'password';
+        passInput.type = isPwd ? 'text' : 'password';
+        this.innerHTML = isPwd ? '<i class="bi bi-eye-fill-slash-fill"></i>' : '<i class="bi bi-eye-fill"></i>';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+
+        var uname = userInput.value.trim();
+        var pwd = passInput.value.trim();
+        var valid = true;
+
+        if (!uname) {
+          userInput.classList.add('is-invalid');
+          userErr.classList.remove('d-none');
+          valid = false;
+        }
+        if (!pwd) {
+          passInput.classList.add('is-invalid');
+          passErr.classList.remove('d-none');
+          valid = false;
+        }
+        if (!valid) return;
+
+        signInBtn.disabled = true;
+        signInBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><span>Signing in...</span>';
+
+        setTimeout(function () {
+          var res = AccredPortal.Auth.login(
+            typeInput.value,
+            uname,
+            pwd,
+            document.getElementById('rememberMeCheck').checked
+          );
+
+          if (res.ok) {
+            window.location.href = res.redirect;
+          } else {
+            signInBtn.disabled = false;
+            signInBtn.innerHTML = defaultBtnHtml;
+            errorBox.textContent = res.error;
+            errorBox.classList.remove('d-none');
+          }
+        }, 350);
+      });
+
+      document.getElementById('forgotPasswordForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var emailVal = document.getElementById('forgotIdentifier').value.trim();
+        var box = document.getElementById('forgotResultBox');
+        box.textContent = 'Simulated recovery instructions have been sent to ' + emailVal + '.';
+        box.classList.remove('d-none');
+      });
+    })();
+  </script>
+</body>
+</html>

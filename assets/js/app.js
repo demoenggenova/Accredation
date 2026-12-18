@@ -1,0 +1,547 @@
+/* ==========================================================================
+   Accreditation Management Portal - Shared App Shell & UI Utilities
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  var ADMIN_NAV = [
+    { section: 'Overview' },
+    { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: 'bi-grid-1x2-fill' },
+    { section: 'Accreditation Core' },
+    { id: 'institutions', label: 'Institution Management', href: 'institutions.html', icon: 'bi-building-fill' },
+    { id: 'frameworks', label: 'Framework Management', href: 'frameworks.html', icon: 'bi-layers-fill' },
+    { id: 'criteria', label: 'Criteria Management', href: 'criteria.html', icon: 'bi-check-square-fill' },
+    { id: 'applications', label: 'Accreditation Applications', href: 'applications.html', icon: 'bi-file-earmark-check-fill' },
+    { section: 'Evaluation & Operations' },
+    { id: 'reviewers', label: 'Reviewer & Workspace', href: 'reviewers.html', icon: 'bi-person-badge-fill' },
+    { id: 'panels', label: 'Review Panels', href: 'panels.html', icon: 'bi-people-fill' },
+    { id: 'payments', label: 'Fee Management', href: 'payments.html', icon: 'bi-credit-card-fill' },
+    { id: 'ai-evaluation', label: 'AI Evaluation', href: 'ai-evaluation.html', icon: 'bi-cpu-fill' },
+    { section: 'Analytics & System' },
+    { id: 'reports', label: 'Reports & Analytics', href: 'reports.html', icon: 'bi-bar-chart-fill' },
+    { id: 'settings', label: 'System Settings', href: 'settings.html', icon: 'bi-gear-fill' }
+  ];
+
+  var COLLEGE_NAV = [
+    { section: 'Institution Overview' },
+    { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: 'bi-grid-1x2-fill', perm: 'Dashboard' },
+    { id: 'profile', label: 'Institution Profile', href: 'profile.html', icon: 'bi-bank2', perm: 'Profile' },
+    { id: 'users', label: 'User Management', href: 'users.html', icon: 'bi-person-fill-gear', perm: 'Users' },
+    { section: 'Accreditation Lifecycle' },
+    { id: 'application', label: 'Accreditation Application', href: 'application.html', icon: 'bi-send-check-fill', perm: 'Application' },
+    { id: 'framework', label: 'Framework & Criteria', href: 'framework.html', icon: 'bi-diagram-3-fill', perm: 'Framework' },
+    { id: 'documentation', label: 'Documentation', href: 'documentation.html', icon: 'bi-folder-fill', perm: 'Documentation' },
+    { id: 'self-assessment', label: 'AI Self-Assessment', href: 'self-assessment.html', icon: 'bi-stars', perm: 'Self-Assessment' },
+    { section: 'Compliance & Outcome' },
+    { id: 'payments', label: 'Payments & Invoices', href: 'payments.html', icon: 'bi-receipt-cutoff-cutoff', perm: 'Payments' },
+    { id: 'inspection', label: 'Inspection & Visit', href: 'inspection.html', icon: 'bi-calendar2-check-fill', perm: 'Inspection' },
+    { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' }
+  ];
+
+  var App = {
+    initShell: function (options) {
+      var portalType = options.portalType; // 'admin' or 'college'
+      var activePage = options.activePage;
+      var pageTitle = options.pageTitle;
+      var breadcrumbs = options.breadcrumbs || [];
+
+      var session = global.AccredPortal.Auth.requireAuth(portalType);
+      if (!session) return null;
+
+      var data = global.AccredPortal.Storage.getData();
+      var navItems = portalType === 'admin' ? ADMIN_NAV : COLLEGE_NAV;
+
+      var inst = null;
+      if (portalType === 'college' && session.institutionId) {
+        inst = (data.institutions || []).find(function (i) { return i.id === session.institutionId; });
+      }
+
+      // Restore collapsed sidebar state on desktop
+      var isCollapsed = localStorage.getItem('acbsp_sidebar_collapsed') === 'true';
+      if (isCollapsed) document.body.classList.add('sidebar-collapsed');
+
+      var usedKB = global.AccredPortal.Storage.getStorageUsageKB();
+      var storagePct = Math.min(100, Math.max(4, Math.round((usedKB / 5120) * 100)));
+
+      // Build Sidebar
+      var sidebarHtml = '<div class="sidebar-brand">' +
+        '<div class="d-flex align-items-center gap-2 overflow-hidden">' +
+        '<div class="sidebar-brand-icon" title="ACBSP Portal"><i class="bi bi-shield-fill-check"></i></div>' +
+        '<div class="sidebar-brand-text overflow-hidden">' +
+        '<div class="text-white fw-bold text-truncate" style="font-size:0.94rem;">ACBSP Portal</div>' +
+        '<div class="fw-semibold text-truncate" style="font-size:0.68rem;color:#22d3ee;">' + (portalType === 'admin' ? 'Super Admin Console' : (inst ? inst.name : 'Accreditation Suite')) + '</div>' +
+        '</div></div>' +
+        '<button type="button" class="sidebar-collapse-btn d-none d-lg-inline-flex" id="sidebarCollapseBtn" title="Pin / Collapse Sidebar">' +
+        '<i class="bi ' + (isCollapsed ? 'bi-pin-angle-fill' : 'bi-layout-sidebar-inset') + '"></i></button>' +
+        '</div>' +
+        '<div class="sidebar-nav">';
+
+      navItems.forEach(function (item) {
+        if (item.section) {
+          sidebarHtml += '<div class="sidebar-section-label">' + item.section + '</div>';
+          return;
+        }
+        var allowed = true;
+        if (portalType === 'college' && item.perm) {
+          allowed = global.AccredPortal.Auth.hasPermission(item.perm);
+        }
+        var isActive = item.id === activePage ? ' active' : '';
+        var lockHtml = allowed ? '' : ' <i class="bi bi-lock-fill ms-auto opacity-50 small lock-icon"></i>';
+        var href = allowed ? item.href : '#';
+        var extraAttr = allowed ? '' : ' onclick="AccredPortal.App.showToast(\'Access restricted for simulated role: ' + App.escapeHtml(session.role) + '\', \'warning\'); return false;" style="opacity:0.55;"';
+        sidebarHtml += '<a href="' + href + '" class="sidebar-link' + isActive + '" title="' + App.escapeHtml(item.label) + '"' + extraAttr + '>' +
+          '<i class="bi ' + item.icon + '"></i><span class="text-truncate">' + item.label + '</span>' + lockHtml + '</a>';
+      });
+
+      sidebarHtml += '</div>' +
+        '<div class="sidebar-footer">' +
+        '<div class="sidebar-footer-expanded">' +
+        '<div class="d-flex justify-content-between align-items-center mb-1">' +
+        '<span>Active Cycle</span><span class="badge bg-teal text-white">' + data.settings.activeAcademicYear + '</span></div>' +
+        '<div class="d-flex justify-content-between small opacity-75"><span>Storage Used</span><span>' + usedKB + ' KB / 5 MB</span></div>' +
+        '<div class="sidebar-storage-track"><div class="sidebar-storage-fill" style="width:' + storagePct + '%;"></div></div>' +
+        '</div>' +
+        '<div class="sidebar-footer-collapsed"><span class="badge bg-teal text-white" title="Cycle ' + data.settings.activeAcademicYear + '">' + data.settings.activeAcademicYear.slice(0, 4) + '</span></div>' +
+        '</div>';
+
+      // Notifications for this portal
+      var notifs = (data.settings.notifications || []).filter(function (n) { return n.target === portalType; });
+      var unreadCount = notifs.filter(function (n) { return !n.read; }).length;
+      var notifItemsHtml = notifs.length ? notifs.map(function (n) {
+        return '<div class="p-2 border-bottom ' + (n.read ? '' : 'bg-light') + '">' +
+          '<div class="d-flex justify-content-between"><strong class="small text-navy">' + App.escapeHtml(n.title) + '</strong><span class="text-muted" style="font-size:0.7rem;">' + n.time + '</span></div>' +
+          '<div class="small text-muted">' + App.escapeHtml(n.message) + '</div></div>';
+      }).join('') : '<div class="p-3 text-center text-muted small">No notifications</div>';
+
+      // Topbar
+      var topbarHtml = '<div class="d-flex align-items-center gap-3 flex-grow-1">' +
+        '<button class="btn btn-light border d-lg-none" id="mobileSidebarToggle" type="button" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>' +
+        '<div class="topbar-search d-none d-sm-block">' +
+        '<i class="bi bi-search"></i>' +
+        '<input type="text" id="globalSearchInput" class="form-control form-control-sm" placeholder="Search institutions, criteria, applications, docs...">' +
+        '<div id="globalSearchDropdown" class="search-results-dropdown"></div>' +
+        '</div></div>' +
+        '<div class="d-flex align-items-center gap-2">' +
+        (portalType === 'college' ? '<span class="badge bg-teal-soft border d-none d-md-inline-flex align-items-center gap-1"><i class="bi bi-person-fill-check"></i> Role: ' + App.escapeHtml(session.role) + '</span>' : '') +
+        '<div class="dropdown">' +
+        '<button class="btn btn-light border position-relative btn-sm px-2 py-1" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">' +
+        '<i class="bi bi-bell-fill fs-6 text-navy"></i>' +
+        (unreadCount ? '<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">' + unreadCount + '</span>' : '') +
+        '</button>' +
+        '<div class="dropdown-menu dropdown-menu-end p-0 shadow-lg" style="width:320px;">' +
+        '<div class="p-2 px-3 bg-navy text-white d-flex justify-content-between align-items-center rounded-top">' +
+        '<span class="fw-semibold small">Notifications</span>' +
+        '<button class="btn btn-link btn-sm text-white p-0 text-decoration-none" id="markNotifsReadBtn" style="font-size:0.75rem;">Mark all read</button></div>' +
+        '<div style="max-height:260px;overflow-y:auto;">' + notifItemsHtml + '</div></div></div>' +
+        '<button class="btn btn-light border btn-sm px-2 py-1" id="helpModalTrigger" title="Help & Guide"><i class="bi bi-question-circle-fill fs-6 text-navy"></i></button>' +
+        '<div class="dropdown">' +
+        '<button class="btn btn-light border btn-sm d-flex align-items-center gap-2 px-2 py-1" data-bs-toggle="dropdown">' +
+        '<span class="rounded-circle bg-navy text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;font-size:0.75rem;">' + App.escapeHtml((session.fullName || 'U').charAt(0).toUpperCase()) + '</span>' +
+        '<span class="d-none d-md-inline text-start lh-1"><span class="d-block fw-semibold small text-navy">' + App.escapeHtml(session.fullName) + '</span><small class="text-muted" style="font-size:0.68rem;">' + App.escapeHtml(session.role) + '</small></span>' +
+        '<i class="bi bi-chevron-down small text-muted"></i></button>' +
+        '<ul class="dropdown-menu dropdown-menu-end shadow">' +
+        '<li class="px-3 py-2 border-bottom"><div class="fw-semibold small">' + App.escapeHtml(session.fullName) + '</div><div class="text-muted" style="font-size:0.75rem;">' + App.escapeHtml(session.email) + '</div></li>' +
+        (portalType === 'admin'
+          ? '<li><a class="dropdown-item small" href="settings.html"><i class="bi bi-gear me-2"></i>Portal Settings</a></li>'
+          : '<li><a class="dropdown-item small" href="profile.html"><i class="bi bi-bank me-2"></i>Institution Profile</a></li><li><a class="dropdown-item small" href="users.html"><i class="bi bi-people-fill me-2"></i>Switch Simulated Role</a></li>') +
+        '<li><hr class="dropdown-divider"></li>' +
+        '<li><a class="dropdown-item small text-danger" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>' +
+        '</ul></div></div>';
+
+      // Inject Sidebar & Topbar into DOM containers
+      var sidebarEl = document.getElementById('appSidebar');
+      var topbarEl = document.getElementById('appTopbar');
+      var backdropEl = document.getElementById('sidebarBackdrop');
+      if (sidebarEl) sidebarEl.innerHTML = sidebarHtml;
+      if (topbarEl) topbarEl.innerHTML = topbarHtml;
+
+      // Render Breadcrumb & Header if slot exists
+      var headerSlot = document.getElementById('pageHeaderSlot');
+      if (headerSlot) {
+        var bcHtml = '<nav aria-label="breadcrumb" class="breadcrumb-bar"><ol class="breadcrumb mb-0">' +
+          '<li class="breadcrumb-item"><a href="dashboard.html" class="text-decoration-none"><i class="bi bi-house-door-fill me-1"></i>' + (portalType === 'admin' ? 'Admin' : 'Institution') + '</a></li>';
+        breadcrumbs.forEach(function (b, idx) {
+          if (idx === breadcrumbs.length - 1) {
+            bcHtml += '<li class="breadcrumb-item active" aria-current="page">' + App.escapeHtml(b) + '</li>';
+          } else {
+            bcHtml += '<li class="breadcrumb-item">' + App.escapeHtml(b) + '</li>';
+          }
+        });
+        bcHtml += '</ol></nav>';
+        if (options.heroBanner) {
+          headerSlot.className = 'dashboard-hero-banner';
+          headerSlot.innerHTML = '<div class="dashboard-hero-content">' + bcHtml +
+            '<h1 class="page-title">' + App.escapeHtml(pageTitle) + '</h1>' +
+            '<p class="text-muted small mb-0 mt-1">' + App.escapeHtml(options.heroSubtitle || '') + '</p></div>' +
+            '<div id="pageHeaderActions" class="d-flex flex-wrap gap-2 dashboard-hero-content"></div>';
+        } else {
+          headerSlot.innerHTML = '<div>' + bcHtml + '<h1 class="page-title">' + App.escapeHtml(pageTitle) + '</h1></div>' +
+            '<div id="pageHeaderActions" class="d-flex flex-wrap gap-2"></div>';
+        }
+      }
+
+      // Bind Desktop Sidebar Collapse / Expand Toggle
+      var collapseBtn = document.getElementById('sidebarCollapseBtn');
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = document.body.classList.toggle('sidebar-collapsed');
+          localStorage.setItem('acbsp_sidebar_collapsed', collapsed ? 'true' : 'false');
+          collapseBtn.innerHTML = '<i class="bi ' + (collapsed ? 'bi-pin-angle-fill' : 'bi-layout-sidebar-inset') + '"></i>';
+        });
+      }
+
+      // Bind Mobile Sidebar Toggle
+      var toggleBtn = document.getElementById('mobileSidebarToggle');
+      if (toggleBtn && sidebarEl && backdropEl) {
+        toggleBtn.addEventListener('click', function () {
+          sidebarEl.classList.toggle('open');
+          backdropEl.classList.toggle('show');
+        });
+        backdropEl.addEventListener('click', function () {
+          sidebarEl.classList.remove('open');
+          backdropEl.classList.remove('show');
+        });
+      }
+
+      // Bind Logout
+      var logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          global.AccredPortal.Auth.logout(false);
+        });
+      }
+
+      // Mark notifications read
+      var markBtn = document.getElementById('markNotifsReadBtn');
+      if (markBtn) {
+        markBtn.addEventListener('click', function () {
+          global.AccredPortal.Storage.update(function (d) {
+            (d.settings.notifications || []).forEach(function (n) {
+              if (n.target === portalType) n.read = true;
+            });
+          });
+          App.showToast('Notifications marked as read.', 'success');
+          setTimeout(function () { global.location.reload(); }, 400);
+        });
+      }
+
+      // Global Search
+      App.initGlobalSearch(portalType, session);
+
+      // Help Modal
+      App.ensureModalsExist();
+      var helpBtn = document.getElementById('helpModalTrigger');
+      if (helpBtn) {
+        helpBtn.addEventListener('click', function () {
+          var modal = new bootstrap.Modal(document.getElementById('portalHelpModal'));
+          modal.show();
+        });
+      }
+
+      // Read-Only role banner for College Read-Only user
+      if (portalType === 'college' && global.AccredPortal.Auth.isReadOnly()) {
+        var contentEl = document.querySelector('.app-content');
+        if (contentEl) {
+          var banner = document.createElement('div');
+          banner.className = 'alert alert-info py-2 px-3 small d-flex align-items-center justify-content-between mb-3';
+          banner.innerHTML = '<span><i class="bi bi-eye-fill me-2"></i><strong>Read-Only Simulated Role Active:</strong> Editing and submission actions are disabled for this role.</span>' +
+            '<a href="users.html" class="btn btn-sm btn-outline-primary">Switch Role</a>';
+          contentEl.insertBefore(banner, contentEl.firstChild);
+        }
+      }
+
+      return session;
+    },
+
+    initGlobalSearch: function (portalType, session) {
+      var input = document.getElementById('globalSearchInput');
+      var dropdown = document.getElementById('globalSearchDropdown');
+      if (!input || !dropdown) return;
+
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        if (q.length < 2) {
+          dropdown.classList.remove('show');
+          return;
+        }
+        var data = global.AccredPortal.Storage.getData();
+        var results = [];
+
+        if (portalType === 'admin') {
+          data.institutions.forEach(function (i) {
+            if (i.name.toLowerCase().indexOf(q) !== -1 || i.code.toLowerCase().indexOf(q) !== -1) {
+              results.push({ type: 'Institution', title: i.name, sub: i.location + ' • ' + i.accreditationStatus, href: 'institutions.html' });
+            }
+          });
+          data.applications.forEach(function (a) {
+            if (a.id.toLowerCase().indexOf(q) !== -1 || a.status.toLowerCase().indexOf(q) !== -1) {
+              results.push({ type: 'Application', title: a.id, sub: a.frameworkName + ' • ' + a.status, href: 'applications.html' });
+            }
+          });
+          data.frameworks.forEach(function (f) {
+            if (f.name.toLowerCase().indexOf(q) !== -1) {
+              results.push({ type: 'Framework', title: f.name, sub: 'Year ' + f.effectiveYear + ' • ' + f.status, href: 'frameworks.html' });
+            }
+          });
+        } else {
+          var instId = session.institutionId;
+          var inst = data.institutions.find(function (i) { return i.id === instId; });
+          var fwId = inst ? inst.currentFrameworkId : 'FW-V2';
+          var fw = data.frameworks.find(function (f) { return f.id === fwId; });
+          if (fw) {
+            fw.criteria.forEach(function (c) {
+              if (c.name.toLowerCase().indexOf(q) !== -1 || c.code.toLowerCase().indexOf(q) !== -1) {
+                results.push({ type: 'Criterion', title: c.code + ' ' + c.name, sub: 'Standard ' + c.standardId, href: 'framework.html' });
+              }
+            });
+          }
+          data.documents.filter(function (d) { return d.institutionId === instId; }).forEach(function (d) {
+            if (d.name.toLowerCase().indexOf(q) !== -1) {
+              results.push({ type: 'Document', title: d.name, sub: d.academicYear + ' • ' + d.status, href: 'documentation.html' });
+            }
+          });
+        }
+
+        if (results.length === 0) {
+          dropdown.innerHTML = '<div class="p-3 text-muted small">No matches found for "' + App.escapeHtml(q) + '"</div>';
+        } else {
+          dropdown.innerHTML = results.slice(0, 8).map(function (r) {
+            return '<a href="' + r.href + '" class="d-block px-3 py-2 text-decoration-none border-bottom text-dark">' +
+              '<span class="badge bg-navy-soft me-2">' + r.type + '</span>' +
+              '<strong class="small">' + App.escapeHtml(r.title) + '</strong>' +
+              '<div class="small text-muted">' + App.escapeHtml(r.sub) + '</div></a>';
+          }).join('');
+        }
+        dropdown.classList.add('show');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.remove('show');
+        }
+      });
+    },
+
+    ensureModalsExist: function () {
+      if (!document.getElementById('portalToastContainer')) {
+        var tc = document.createElement('div');
+        tc.id = 'portalToastContainer';
+        tc.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+        tc.style.zIndex = '1090';
+        document.body.appendChild(tc);
+      }
+
+      if (!document.getElementById('portalConfirmModal')) {
+        var cm = document.createElement('div');
+        cm.innerHTML = '<div class="modal fade" id="portalConfirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">' +
+          '<div class="modal-content"><div class="modal-header bg-navy text-white py-2"><h6 class="modal-title" id="confirmModalTitle">Confirm Action</h6>' +
+          '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>' +
+          '<div class="modal-body" id="confirmModalBody">Are you sure?</div>' +
+          '<div class="modal-footer py-2"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="confirmModalOkBtn">Confirm</button></div></div></div></div>';
+        document.body.appendChild(cm.firstChild);
+      }
+
+      if (!document.getElementById('portalHelpModal')) {
+        var hm = document.createElement('div');
+        hm.innerHTML = '<div class="modal fade" id="portalHelpModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered">' +
+          '<div class="modal-content"><div class="modal-header bg-navy text-white"><h5 class="modal-title"><i class="bi bi-info-circle-fill me-2"></i>ACBSP Accreditation Portal Guide</h5>' +
+          '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>' +
+          '<div class="modal-body">' +
+          '<div class="alert alert-info small"><i class="bi bi-info-circle-fill me-2"></i><strong>Frontend Prototype Notice:</strong> All data persists locally in your browser\'s LocalStorage. AI evaluations and payment transactions are simulated locally for demonstration.</div>' +
+          '<h6 class="fw-bold text-navy">Quick Accreditation Lifecycle</h6>' +
+          '<ol class="small mb-3">' +
+          '<li><strong>Super Admin</strong> configures Frameworks, Standards, Criteria, Fees, and Reviewers.</li>' +
+          '<li><strong>Institution</strong> submits Application, completes simulated Payment, uploads year-wise Documentation, and runs AI Self-Assessment.</li>' +
+          '<li><strong>Reviewer & Panel</strong> score criteria in the Admin Reviewer & Panel workspaces and issue Final Accreditation Results & Certificate.</li>' +
+          '</ol>' +
+          '<div class="small text-muted">To restore original demo data at any time, go to <strong>Super Admin → System Settings → Backup & Reset</strong>.</div>' +
+          '</div><div class="modal-footer"><button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Got it</button></div></div></div></div>';
+        document.body.appendChild(hm.firstChild);
+      }
+
+      if (!document.getElementById('portalDetailModal')) {
+        var dm = document.createElement('div');
+        dm.innerHTML = '<div class="modal fade" id="portalDetailModal" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">' +
+          '<div class="modal-content"><div class="modal-header bg-navy text-white"><h6 class="modal-title" id="portalDetailModalTitle">Details</h6>' +
+          '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>' +
+          '<div class="modal-body" id="portalDetailModalBody"></div>' +
+          '<div class="modal-footer py-2"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button></div>' +
+          '</div></div></div>';
+        document.body.appendChild(dm.firstChild);
+      }
+    },
+
+    _activePopupChart: null,
+
+    openDetailModal: function (title, bodyHtml) {
+      App.ensureModalsExist();
+      if (App._activePopupChart) {
+        App._activePopupChart.destroy();
+        App._activePopupChart = null;
+      }
+      document.getElementById('portalDetailModalTitle').innerHTML = '<i class="bi bi-card-list me-2"></i>' + App.escapeHtml(title);
+      document.getElementById('portalDetailModalBody').innerHTML = bodyHtml;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('portalDetailModal')).show();
+    },
+
+    openChartModal: function (title, chartConfig, tableHtml) {
+      App.ensureModalsExist();
+      if (App._activePopupChart) {
+        App._activePopupChart.destroy();
+        App._activePopupChart = null;
+      }
+      document.getElementById('portalDetailModalTitle').innerHTML = '<i class="bi bi-bar-chart-fill me-2"></i>' + App.escapeHtml(title);
+      document.getElementById('portalDetailModalBody').innerHTML =
+        '<div class="mb-3" style="height:340px;position:relative;"><canvas id="portalPopupChartCanvas"></canvas></div>' +
+        (tableHtml || '');
+      var modalEl = document.getElementById('portalDetailModal');
+      var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+      setTimeout(function () {
+        var canvas = document.getElementById('portalPopupChartCanvas');
+        if (canvas && typeof Chart !== 'undefined') {
+          App._activePopupChart = new Chart(canvas, chartConfig);
+        }
+      }, 180);
+    },
+
+    showToast: function (message, type) {
+      App.ensureModalsExist();
+      var container = document.getElementById('portalToastContainer');
+      var bgClass = type === 'danger' ? 'text-bg-danger' : type === 'warning' ? 'text-bg-warning' : type === 'info' ? 'text-bg-info' : 'text-bg-success';
+      var icon = type === 'danger' ? 'bi-exclamation-octagon' : type === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill';
+      var el = document.createElement('div');
+      el.className = 'toast align-items-center border-0 ' + bgClass;
+      el.setAttribute('role', 'alert');
+      el.innerHTML = '<div class="d-flex"><div class="toast-body small fw-semibold"><i class="bi ' + icon + ' me-2"></i>' + App.escapeHtml(message) + '</div>' +
+        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+      container.appendChild(el);
+      var t = new bootstrap.Toast(el, { delay: 3200 });
+      t.show();
+      el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+    },
+
+    confirmAction: function (title, message, onConfirm, btnClass) {
+      App.ensureModalsExist();
+      document.getElementById('confirmModalTitle').textContent = title || 'Confirm Action';
+      document.getElementById('confirmModalBody').innerHTML = message || 'Are you sure you want to proceed?';
+      var okBtn = document.getElementById('confirmModalOkBtn');
+      okBtn.className = 'btn btn-sm ' + (btnClass || 'btn-primary');
+      var newBtn = okBtn.cloneNode(true);
+      okBtn.parentNode.replaceChild(newBtn, okBtn);
+      var modalEl = document.getElementById('portalConfirmModal');
+      var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      newBtn.addEventListener('click', function () {
+        modal.hide();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+      modal.show();
+    },
+
+    statusBadge: function (status) {
+      var map = {
+        'Active': 'bg-success-subtle text-success border border-success-subtle',
+        'Accredited': 'bg-success-subtle text-success border border-success-subtle',
+        'Accredited (Prior Cycle)': 'bg-success-subtle text-success border border-success-subtle',
+        'Approved': 'bg-success-subtle text-success border border-success-subtle',
+        'Paid': 'bg-success-subtle text-success border border-success-subtle',
+        'Completed': 'bg-success-subtle text-success border border-success-subtle',
+        'Payment Completed': 'bg-teal-soft border border-success-subtle',
+        'Draft': 'bg-secondary-subtle text-secondary border',
+        'Archived': 'bg-secondary-subtle text-secondary border',
+        'Inactive': 'bg-secondary-subtle text-secondary border',
+        'Deactivated': 'bg-secondary-subtle text-secondary border',
+        'Pending': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Pending Review': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Payment Pending': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'In Progress': 'bg-info-subtle text-info-emphasis border border-info-subtle',
+        'Under Review': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Submitted': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Admin Verification': 'bg-info-subtle text-info-emphasis border border-info-subtle',
+        'Self-Assessment': 'bg-info-subtle text-info-emphasis border border-info-subtle',
+        'Documentation Review': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Panel Review': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Site Inspection': 'bg-teal-soft border',
+        'Scheduled': 'bg-teal-soft border',
+        'Final Evaluation': 'bg-navy-soft border',
+        'Expired': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Rejected': 'bg-danger-subtle text-danger border border-danger-subtle'
+      };
+      var cls = map[status] || 'bg-light text-dark border';
+      return '<span class="badge-status ' + cls + '">' + App.escapeHtml(status || '-') + '</span>';
+    },
+
+    exportToCSV: function (filename, headers, rows) {
+      function csvCell(val) {
+        var str = val === null || val === undefined ? '' : String(val);
+        if (str.indexOf('"') !== -1 || str.indexOf(',') !== -1 || str.indexOf('\n') !== -1) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+      var lines = [headers.map(csvCell).join(',')];
+      rows.forEach(function (r) {
+        lines.push(r.map(csvCell).join(','));
+      });
+      var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      App.showToast('Exported ' + filename, 'success');
+    },
+
+    renderWorkflowStepper: function (currentStatus) {
+      var stages = global.AccredPortal.WORKFLOW_STAGES;
+      var displayStages = stages.filter(function (s) { return s !== 'Rejected'; });
+      var isRejected = currentStatus === 'Rejected';
+      var currentIdx = displayStages.indexOf(currentStatus);
+
+      var html = '<div class="workflow-stepper">';
+      displayStages.forEach(function (stage, idx) {
+        var cls = '';
+        var icon = idx + 1;
+        if (isRejected && idx >= currentIdx) {
+          cls = idx === displayStages.length - 1 ? 'rejected' : '';
+        } else if (currentIdx > idx || currentStatus === 'Approved') {
+          cls = 'done';
+          icon = '<i class="bi bi-check"></i>';
+        } else if (idx === currentIdx) {
+          cls = 'current';
+        }
+        html += '<div class="workflow-step ' + cls + '">' +
+          '<div class="workflow-step-dot">' + icon + '</div>' +
+          '<div class="workflow-step-label">' + stage + '</div></div>';
+      });
+      if (isRejected) {
+        html += '<div class="workflow-step rejected"><div class="workflow-step-dot"><i class="bi bi-x"></i></div><div class="workflow-step-label text-danger">Rejected</div></div>';
+      }
+      html += '</div>';
+      return html;
+    },
+
+    escapeHtml: function (str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+
+    formatCurrency: function (amount) {
+      return '$' + Number(amount || 0).toLocaleString('en-US');
+    }
+  };
+
+  global.AccredPortal = global.AccredPortal || {};
+  global.AccredPortal.App = App;
+})(window);

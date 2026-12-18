@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Framework Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="alert alert-info small py-2 mb-3">
+          <i class="bi bi-info-circle-fill me-2"></i>Published <strong>Active</strong> frameworks become immediately available to eligible institutions. Historical applications always preserve their original framework version.
+        </div>
+
+        <div class="enterprise-card">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr><th>Framework Version</th><th>Effective Year</th><th>Status</th><th>Applicability</th><th>Structure</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody id="frameworksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create/Edit Framework Modal -->
+  <div class="modal fade" id="frameworkFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title" id="fwModalTitle">Framework Version</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="frameworkForm">
+          <div class="modal-body">
+            <input type="hidden" id="fwEditId">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Framework Name</label>
+              <input type="text" class="form-control form-control-sm" id="fwName" required placeholder="e.g., ACBSP Framework V4.0">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Version</label>
+                <input type="text" class="form-control form-control-sm" id="fwVersion" required placeholder="4.0">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Effective Year</label>
+                <input type="number" class="form-control form-control-sm" id="fwYear" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Applicability (comma-separated institution types or All)</label>
+              <input type="text" class="form-control form-control-sm" id="fwApplicability" value="All">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea class="form-control form-control-sm" id="fwDescription" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Framework</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clone Framework Modal -->
+  <div class="modal fade" id="cloneFrameworkModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title">Clone Framework</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="cloneFrameworkForm">
+          <div class="modal-body">
+            <input type="hidden" id="cloneSourceId">
+            <p class="small text-muted">Cloning all standards and criteria from <strong id="cloneSourceLabel"></strong> into a new Draft version.</p>
+            <div class="mb-2"><label class="form-label small fw-semibold">New Framework Name</label><input type="text" class="form-control form-control-sm" id="cloneNewName" required></div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold">New Version</label><input type="text" class="form-control form-control-sm" id="cloneNewVersion" required></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Effective Year</label><input type="number" class="form-control form-control-sm" id="cloneNewYear" required></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-teal btn-sm">Clone as Draft</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Framework Modal -->
+  <div class="modal fade" id="frameworkPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title"><i class="bi bi-eye-fill me-2"></i>Framework Pre-Publish Preview</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="fwPreviewBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version History Modal -->
+  <div class="modal fade" id="frameworkHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title">Framework Version History</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-0" id="fwHistoryBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>AccredPortal.Admin.initFrameworks();</script>
+</body>
+</html>

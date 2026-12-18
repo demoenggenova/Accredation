@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criteria Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <label class="small fw-semibold text-navy mb-0">Framework Version:</label>
+              <select id="criteriaFrameworkSelect" class="form-select form-select-sm" style="width:auto;min-width:280px;"></select>
+            </div>
+            <span id="weightSummaryBadge" class="badge bg-success"></span>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-lg-4">
+            <div class="enterprise-card">
+              <div class="card-header">Accreditation Standards</div>
+              <div class="list-group list-group-flush" id="standardsListGroup"></div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="enterprise-card">
+              <div class="card-header">Official Criteria &amp; Sub-Criteria</div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr><th>Code</th><th>Criterion &amp; Sub-Criteria</th><th>Std</th><th>Evidence</th><th>Max / Wt</th><th>Req</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody id="criteriaTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enterprise-card">
+          <div class="card-header">Institution-Defined Supplementary Criteria (Audit View — Excluded from Official Scoring)</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Origin</th><th>Code</th><th>Criterion Name</th><th>Institution</th><th>Scoring Policy</th></tr></thead>
+                <tbody id="supplementaryAuditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Standard Edit Modal -->
+  <div class="modal fade" id="standardFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Configure Standard</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="standardForm">
+          <div class="modal-body">
+            <input type="hidden" id="stdEditId">
+            <div class="row g-2 mb-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Code</label><input type="text" class="form-control form-control-sm" id="stdCode" required></div>
+              <div class="col-8"><label class="form-label small fw-semibold">Weightage (%)</label><input type="number" class="form-control form-control-sm" id="stdWeight" min="0" max="100" required></div>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Standard Name</label><input type="text" class="form-control form-control-sm" id="stdName" required></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Description</label><textarea class="form-control form-control-sm" id="stdDesc" rows="2"></textarea></div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Save Standard</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterion Add/Edit Modal -->
+  <div class="modal fade" id="criterionFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="crModalTitle">Criterion</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="criterionForm">
+          <div class="modal-body">
+            <input type="hidden" id="crEditId">
+            <div class="row g-2 mb-2">
+              <div class="col-md-5"><label class="form-label small fw-semibold">Standard</label><select class="form-select form-select-sm" id="crStandardId"></select></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Criterion Code</label><input type="text" class="form-control form-control-sm" id="crCode" required placeholder="1.4"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Mandatory / Optional</label><select class="form-select form-select-sm" id="crMandatory"><option value="true">Mandatory</option><option value="false">Optional</option></select></div>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Criterion Name</label><input type="text" class="form-control form-control-sm" id="crName" required></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Description</label><textarea class="form-control form-control-sm" id="crDescription" rows="2" required></textarea></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Evaluation Guidelines</label><textarea class="form-control form-control-sm" id="crGuidelines" rows="2"></textarea></div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Required Evidence (comma-separated)</label><input type="text" class="form-control form-control-sm" id="crEvidence" placeholder="Policy.pdf, Audit.xlsx"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Applicable Institution Types</label><input type="text" class="form-control form-control-sm" id="crApplicableTypes" value="All"></div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Sub-Criteria (one per line)</label><textarea class="form-control form-control-sm" id="crSubCriteria" rows="2"></textarea></div>
+              <div class="col-md-6">
+                <div class="row g-2">
+                  <div class="col-6"><label class="form-label small fw-semibold">Max Score</label><input type="number" class="form-control form-control-sm" id="crMaxScore" value="100"></div>
+                  <div class="col-6"><label class="form-label small fw-semibold">Weightage (%)</label><input type="number" class="form-control form-control-sm" id="crWeightage" value="30"></div>
+                </div>
+                <label class="form-label small fw-semibold mt-2">Scoring Rules</label>
+                <input type="text" class="form-control form-control-sm" id="crScoringRules">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary btn-sm">Save Criterion</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>AccredPortal.Admin.initCriteria();</script>
+</body>
+</html>

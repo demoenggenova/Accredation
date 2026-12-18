@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accreditation Results &amp; Certificate | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div id="resultsContent">
+          <div class="row g-3 mb-4 no-print">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Final Status</div><div class="mt-1" id="resStatusVal"></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Final Accreditation Score</div><div class="kpi-value text-teal" id="resFinalScore"></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Framework &amp; Cycle</div><div class="fw-bold text-navy mt-1" id="resFrameworkName"></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Validity Period</div><div class="fw-bold text-navy mt-1" id="resValidity"></div></div></div>
+          </div>
+
+          <div class="row g-3 mb-4 no-print">
+            <div class="col-lg-7">
+              <div class="enterprise-card h-100">
+                <div class="card-header">Standard-wise Weighted Score Breakdown</div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                      <thead><tr><th>Standard</th><th>Weight</th><th>Score</th><th style="width:28%;">Achievement</th></tr></thead>
+                      <tbody id="resStandardsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="enterprise-card h-100">
+                <div class="card-header">Standard Performance Visual</div>
+                <div class="card-body"><div class="chart-container-sm"><canvas id="chartResultStandards"></canvas></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4 no-print">
+            <div class="col-lg-6">
+              <div class="enterprise-card h-100">
+                <div class="card-header">Reviewer Remarks &amp; Panel Recommendations</div>
+                <div class="card-body small">
+                  <p><strong>Reviewer Remarks:</strong> <span id="resReviewerRemarks"></span></p>
+                  <p class="mb-0"><strong>Panel Recommendations:</strong> <span id="resPanelRecs"></span></p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="enterprise-card h-100">
+                <div class="card-header">Areas of Strength &amp; Improvement</div>
+                <div class="card-body small">
+                  <strong class="text-success">Strengths:</strong><ul id="resStrengthsList" class="mb-2"></ul>
+                  <strong class="text-warning-emphasis">Areas Requiring Improvement:</strong><ul id="resImprovementsList" class="mb-0"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="enterprise-card mb-4 no-print">
+            <div class="card-header">Current Cycle Criterion-wise Score Comparison (2026–2027)</div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                  <thead><tr><th>Code</th><th>Criterion</th><th>Self</th><th>AI (Sim)</th><th>Reviewer</th><th>Panel</th></tr></thead>
+                  <tbody id="resCriteriaBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Certificate Preview -->
+          <div class="certificate-sheet text-center">
+            <div class="text-uppercase text-teal fw-bold small mb-2" style="letter-spacing:0.18em;">Accreditation Council for Business Schools and Programs (Prototype)</div>
+            <h2 class="fw-bold text-navy mb-2" style="font-family:Georgia,serif;">CERTIFICATE OF ACCREDITATION</h2>
+            <p class="text-muted small mb-4">This certifies that</p>
+            <h1 class="fw-bold text-navy mb-1" style="font-family:Georgia,serif;" id="certInstitutionName">ABC Business School</h1>
+            <p class="text-muted mb-4" id="certLocation">New York, NY</p>
+            <p class="mx-auto mb-4" style="max-width:640px;">
+              has successfully met the rigorous academic quality, governance, assurance of learning, and faculty qualification standards established under <strong id="certFramework"></strong> with a composite accreditation score of <strong id="certScore"></strong>.
+            </p>
+            <div class="row align-items-center justify-content-center mt-4 pt-3">
+              <div class="col-4 text-start small">
+                <div class="border-top pt-2"><strong>Dr. Alexander Sterling</strong><br><span class="text-muted">Chief Accreditation Administrator</span></div>
+              </div>
+              <div class="col-4">
+                <div class="certificate-seal"><span>ACBSP</span><span>VERIFIED</span><i class="bi bi-award-fill fs-5"></i></div>
+              </div>
+              <div class="col-4 text-end small">
+                <div class="border-top pt-2"><strong>Validity Period</strong><br><span class="text-muted" id="certValidity"></span><br><code id="certNumber"></code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/college.js"></script>
+  <script>AccredPortal.College.initResults();</script>
+</body>
+</html>
