@@ -253,6 +253,9 @@
         }
       }
 
+      // Local Process Support Chatbot (Admin & College)
+      App.initLocalChatbot(portalType, session, activePage);
+
       return session;
     },
 
@@ -925,6 +928,303 @@
         decisionStatus: (resultObj ? resultObj.status : (app ? app.status : targetInst.accreditationStatus)) + (resultObj && resultObj.certificateNo ? ' (' + resultObj.certificateNo + ')' : ''),
         issuedDate: new Date().toISOString().slice(0, 10)
       };
+    },
+
+    initLocalChatbot: function (portalType, session, activePage) {
+      if (document.getElementById('portalChatbotToggle')) return;
+
+      var isAdmin = portalType === 'admin';
+      var storeKey = 'acbsp_local_chat_' + portalType + '_' + (session && session.userId ? session.userId : 'user');
+
+      var quickPrompts = isAdmin
+        ? [
+            'Platform Overview',
+            '11-Stage App Workflow',
+            'Framework & Override Guide',
+            'Reviewer & Panel Scoring',
+            'Reports & PDF Download'
+          ]
+        : [
+            'My Accreditation Status',
+            'Missing Documents Check',
+            'Custom Framework & Score Setup',
+            'Fee & Payment Status',
+            'Inspection & Certificate'
+          ];
+
+      function linkBtn(href, label) {
+        return '<a href="' + href + '" class="btn btn-outline-teal btn-sm py-0 px-2 mt-2 me-1" style="font-size:0.72rem;"><i class="bi bi-arrow-right-circle me-1"></i>' + App.escapeHtml(label) + '</a>';
+      }
+
+      function getCollegeLiveCtx(data) {
+        var inst = (data.institutions || []).find(function (i) { return i.id === (session && session.institutionId); }) || (data.institutions || [])[0];
+        var yr = (data.settings && data.settings.activeAcademicYear) || '2026-2027';
+        var apps = (data.applications || []).filter(function (a) { return a.institutionId === inst.id; });
+        var app = apps[0] || null;
+        var fwId = (app && app.frameworkId) || inst.currentFrameworkId || 'FW-V2';
+        var fw = (data.frameworks || []).find(function (f) { return f.id === fwId; }) || (data.frameworks || [])[0];
+        var scRef = global.AccredPortal.ScoringEngine || global.AccredPortal.Scoring;
+        var scores = scRef ? scRef.computeInstitutionScores(data, inst.id, yr, fw.id) : null;
+        var docRef = global.AccredPortal.DocumentManager || global.AccredPortal.Documents;
+        var missing = docRef ? docRef.identifyMissingDocuments(data, inst.id, yr, fw.id) : [];
+        var docs = (data.documents || []).filter(function (d) { return d.institutionId === inst.id && d.academicYear === yr; });
+        var pays = (data.payments || []).filter(function (p) { return p.institutionId === inst.id; });
+        var insp = (data.inspections || []).find(function (x) { return x.institutionId === inst.id; });
+        var res = (data.accreditationResults || []).find(function (r) { return r.institutionId === inst.id; });
+        return { inst: inst, yr: yr, app: app, fw: fw, scores: scores, missing: missing, docs: docs, pays: pays, insp: insp, res: res };
+      }
+
+      function buildBotReply(rawQuery) {
+        var q = String(rawQuery || '').trim().toLowerCase();
+        var data = global.AccredPortal.Storage.getData();
+
+        if (isAdmin) {
+          var insts = data.institutions || [];
+          var apps = data.applications || [];
+          var revList = data.reviewers || [];
+          var panList = data.panels || [];
+          var customFws = (data.frameworks || []).filter(function (f) { return !!f.isCollegeCustom; });
+          var pendApps = apps.filter(function (a) { return a.status !== 'Approved' && a.status !== 'Rejected'; });
+          var pendPays = (data.payments || []).filter(function (p) { return p.status !== 'Paid'; });
+
+          if (/overview|status|kpi|dashboard|summary|hello|hi|help/.test(q)) {
+            return '<strong>Super Admin Live Platform Snapshot:</strong><br>' +
+              '&bull; Institutions: <strong>' + insts.length + '</strong> (' + insts.filter(function (i) { return i.accreditationStatus === 'Accredited'; }).length + ' Accredited, ' + insts.filter(function (i) { return i.accreditationStatus === 'Expired'; }).length + ' Expired)<br>' +
+              '&bull; Active Applications: <strong>' + pendApps.length + '</strong> of ' + apps.length + ' total<br>' +
+              '&bull; Reviewers &amp; Panels: <strong>' + revList.length + '</strong> Reviewers, <strong>' + panList.length + '</strong> Panels<br>' +
+              '&bull; Pending Fee Invoices: <strong>' + pendPays.length + '</strong><br>' +
+              'Ask me about <em>workflow, frameworks/override, reviewer &amp; panel scoring, AI setup, fees, or reports</em>.' +
+              '<div>' + linkBtn('dashboard.html', 'Dashboard') + linkBtn('applications.html', 'Applications') + linkBtn('reports.html', 'Reports') + '</div>';
+          }
+          if (/workflow|stage|application|approve|reject|clarif/.test(q)) {
+            return '<strong>11-Stage Accreditation Application Process:</strong><br>' +
+              '<code>Draft &rarr; Submitted &rarr; Admin Verification &rarr; Payment Pending &rarr; Payment Completed &rarr; Self-Assessment &rarr; Documentation Review &rarr; Panel Review &rarr; Site Inspection &rarr; Final Evaluation &rarr; Approved / Rejected</code><br><br>' +
+              '<strong>Current Queue:</strong> ' + pendApps.slice(0, 3).map(function (a) {
+                return App.escapeHtml(a.id + ' (' + a.status + ')');
+              }).join(', ') + '<br>' +
+              'In <strong>Accreditation Applications</strong>, you can approve/reject stages, request clarifications, or assign framework &amp; review panels.' +
+              '<div>' + linkBtn('applications.html', 'Manage Applications') + '</div>';
+          }
+          if (/framework|override|custom|criteria|weight|standard/.test(q)) {
+            return '<strong>Framework &amp; College Custom Override Process:</strong><br>' +
+              '1. Create, clone, preview, or activate Official versions in <strong>Framework Management</strong> (historical applications keep their original version).<br>' +
+              '2. Configure 7 Standards &amp; Criterion weights/evidence in <strong>Criteria Management</strong>.<br>' +
+              '3. Institution Custom Frameworks detected: <strong>' + customFws.length + '</strong>. Use <strong>Admin Override</strong> to approve weights, enforce official 100% weights, or lock college edits.' +
+              '<div>' + linkBtn('frameworks.html', 'Frameworks & Override') + linkBtn('criteria.html', 'Criteria Management') + '</div>';
+          }
+          if (/panel|review|mark|score|evidence|response/.test(q)) {
+            return '<strong>Reviewer &amp; Panel Evaluation Process:</strong><br>' +
+              '1. Assign reviewers &amp; expertise deadlines in <strong>Reviewer &amp; Workspace</strong> and submit criterion-level scores + evidence requests.<br>' +
+              '2. Open <strong>Review Panels</strong> to see each institution&apos;s criterion narrative and click <strong>View Response &amp; Docs</strong> to inspect PDFs/attachments before entering Final Panel marks.<br>' +
+              '3. Click <strong>Approve &amp; Issue Certificate</strong> to finalize accreditation results.' +
+              '<div>' + linkBtn('reviewers.html', 'Reviewer Workspace') + linkBtn('panels.html', 'Review Panels') + '</div>';
+          }
+          if (/ai|evaluat|simulat/.test(q)) {
+            return '<strong>Simulated AI Evaluation Configuration:</strong><br>' +
+              'Configure scoring weightages (<em>Response Relevance, Evidence Availability, Documentation Quality, Compliance</em> = 100%), minimum response words, and compliance pass threshold (currently <strong>' + (data.aiConfig ? data.aiConfig.passThreshold : 75) + '%</strong>). Outputs use deterministic JS rules, clearly labeled as simulated.' +
+              '<div>' + linkBtn('ai-evaluation.html', 'AI Configuration') + '</div>';
+          }
+          if (/fee|pay|invoice|receipt/.test(q)) {
+            return '<strong>Fee &amp; Payment Tracking:</strong><br>' +
+              'Currently <strong>' + pendPays.length + '</strong> pending invoice(s). Configure Application, Inspection, and Renewal fees or generate invoices/receipts in <strong>Fee Management</strong>.' +
+              '<div>' + linkBtn('payments.html', 'Fee Management') + '</div>';
+          }
+          if (/report|pdf|csv|scorecard|download|college/.test(q)) {
+            return '<strong>Reports, Criteria Scorecards &amp; ACBSP PDF Export:</strong><br>' +
+              '1. On <strong>Dashboard</strong> or <strong>Reports</strong>, click any institution name/row to open its full <strong>Criteria Scorecard &amp; Recommendations</strong>.<br>' +
+              '2. Click <strong>PDF Report</strong> to download the multi-page ACBSP-formatted evaluation report containing all standards, criteria scores, weightages, AI parameters, narratives, evidence, inspection notes, and fees.' +
+              '<div>' + linkBtn('reports.html', 'Reports & Analytics') + linkBtn('institutions.html', 'Institutions') + '</div>';
+          }
+          if (/setting|backup|audit|reset|role|user/.test(q)) {
+            return '<strong>System Settings &amp; Governance:</strong><br>' +
+              'Configure active academic year, role permissions matrix, notification toggles, view/export <strong>Audit Logs</strong>, download/restore JSON backups, or reset demo defaults.' +
+              '<div>' + linkBtn('settings.html', 'System Settings') + '</div>';
+          }
+          return 'I can guide you through any <strong>Super Admin</strong> process:<br>' +
+            '&bull; <strong>Platform Overview</strong> (live institution &amp; app KPIs)<br>' +
+            '&bull; <strong>11-Stage App Workflow</strong> &amp; clarifications<br>' +
+            '&bull; <strong>Frameworks &amp; Admin Score Override</strong><br>' +
+            '&bull; <strong>Reviewer &amp; Panel Evidence Review + Marks</strong><br>' +
+            '&bull; <strong>AI Config, Fee Management, ACBSP PDF Reports &amp; Backups</strong>' +
+            '<div>' + linkBtn('dashboard.html', 'Dashboard') + linkBtn('panels.html', 'Panels') + linkBtn('reports.html', 'Reports') + '</div>';
+        }
+
+        // College / Institution Assistant
+        var ctx = getCollegeLiveCtx(data);
+        var doneC = ctx.scores ? ctx.scores.completedOfficialCriteria : 0;
+        var totC = ctx.scores ? ctx.scores.totalOfficialCriteria : 0;
+
+        if (/status|overview|dashboard|progress|score|hello|hi|help/.test(q)) {
+          return '<strong>' + App.escapeHtml(ctx.inst.name) + ' (' + App.escapeHtml(ctx.yr) + ') Live Status:</strong><br>' +
+            '&bull; Application: <strong>' + App.escapeHtml(ctx.app ? ctx.app.id + ' (' + ctx.app.status + ')' : 'Not Started') + '</strong><br>' +
+            '&bull; Active Framework: <strong>' + App.escapeHtml(ctx.fw.name) + ' v' + App.escapeHtml(ctx.fw.version) + '</strong><br>' +
+            '&bull; Criteria Completed: <strong>' + doneC + ' / ' + totC + '</strong><br>' +
+            '&bull; Composite Scores: Self <strong>' + (ctx.scores ? ctx.scores.overallSelfScore : 0) + '%</strong> | AI (Sim) <strong>' + (ctx.scores ? ctx.scores.overallAiScore : 0) + '%</strong> | Reviewer <strong>' + (ctx.scores ? ctx.scores.overallReviewerScore : 0) + '%</strong><br>' +
+            '&bull; Tip: Click any score number in <em>Standard Performance</em> on Dashboard to inspect criterion details!' +
+            '<div>' + linkBtn('dashboard.html', 'Dashboard') + linkBtn('framework.html', 'Workspace') + '</div>';
+        }
+        if (/missing|doc|upload|evidence|file|year/.test(q)) {
+          var missSample = ctx.missing.slice(0, 4).map(function (m) {
+            return '&bull; <code>' + App.escapeHtml(m.criterionCode) + '</code>: ' + App.escapeHtml(m.requiredDocument);
+          }).join('<br>');
+          return '<strong>Year-Wise Documentation (' + App.escapeHtml(ctx.yr) + '):</strong><br>' +
+            '&bull; Uploaded Files: <strong>' + ctx.docs.length + '</strong><br>' +
+            '&bull; Missing Required Evidence: <strong>' + ctx.missing.length + '</strong><br>' +
+            (missSample ? '<div class="mt-1">' + missSample + '</div>' : 'All mandatory evidence mapped!') +
+            '<div class="mt-1">In <strong>Framework &amp; Criteria</strong>, click any document chip to download it, or click <strong>+ Add Required Doc</strong> on any criterion.</div>' +
+            '<div>' + linkBtn('documentation.html', 'Documentation') + linkBtn('framework.html', 'Criteria Workspace') + '</div>';
+        }
+        if (/custom|setup|weight|criteria|supplement|score/.test(q)) {
+          return '<strong>Framework Creation, Score Setup &amp; Criteria Process:</strong><br>' +
+            '1. Click <strong>Create Custom Framework</strong> in <em>Framework &amp; Criteria</em> to clone ACBSP or start with 3 internal standards.<br>' +
+            '2. Click <strong>Score Setup</strong> to edit Max Score, Pass Threshold %, and dynamic 100% Standard Weights (with Auto-Balance).<br>' +
+            '3. Use <strong>Add Supplementary Criterion</strong> for internal benchmarks (excluded from official ACBSP scoring).' +
+            '<div>' + linkBtn('framework.html', 'Open Framework Workspace') + '</div>';
+        }
+        if (/ai|self|assess|evaluat|simulat/.test(q)) {
+          return '<strong>AI-Assisted Self-Assessment (Simulated):</strong><br>' +
+            '1. Open <strong>AI Self-Assessment</strong>, select a criterion, enter your institutional narrative, and map supporting files.<br>' +
+            '2. Click <strong>Run / Re-Evaluate</strong> to compute simulated Relevance, Evidence, Quality, and Compliance scores plus Strengths &amp; Missing Evidence.<br>' +
+            '<em>Note: AI scores are indicative guidance only, not official ACBSP decisions.</em>' +
+            '<div>' + linkBtn('self-assessment.html', 'Open AI Self-Assessment') + '</div>';
+        }
+        if (/fee|pay|invoice|receipt/.test(q)) {
+          var pendPay = ctx.pays.filter(function (p) { return p.status !== 'Paid'; });
+          var paidPay = ctx.pays.filter(function (p) { return p.status === 'Paid'; });
+          return '<strong>Payments &amp; Invoices Summary:</strong><br>' +
+            '&bull; Paid Invoices: <strong>' + paidPay.length + '</strong> | Pending: <strong>' + pendPay.length + '</strong><br>' +
+            (pendPay.length ? '&bull; Next Due: <strong>' + App.escapeHtml(pendPay[0].invoiceNo + ' - ' + pendPay[0].feeType + ' ($' + pendPay[0].amount + ')') + '</strong><br>' : '') +
+            'Open <strong>Payments &amp; Invoices</strong> to settle pending fees (simulated) or print/download receipts.' +
+            '<div>' + linkBtn('payments.html', 'Payments & Invoices') + '</div>';
+        }
+        if (/inspect|visit|agenda|panel|cert|result|report|pdf/.test(q)) {
+          var inspInfo = ctx.insp
+            ? ('Scheduled <strong>' + App.escapeHtml(ctx.insp.scheduledDates) + '</strong> (' + App.escapeHtml(ctx.insp.mode) + ' — ' + App.escapeHtml(ctx.insp.status) + ')')
+            : 'No inspection visit scheduled yet';
+          var resInfo = ctx.res
+            ? ('<strong>' + App.escapeHtml(ctx.res.status) + '</strong> (' + ctx.res.finalScore + '%, Cert: ' + App.escapeHtml(ctx.res.certificateNo) + ')')
+            : 'Pending final panel evaluation';
+          return '<strong>Site Inspection, Results &amp; Reports:</strong><br>' +
+            '&bull; Site Visit: ' + inspInfo + ' (Add/Edit/Delete visits, agenda sessions, requirements &amp; notes).<br>' +
+            '&bull; Result Status: ' + resInfo + '.<br>' +
+            '&bull; Download your PNG Certificate in <strong>Results</strong> or full ACBSP PDF/CSV reports in <strong>Reports &amp; Downloads</strong>.' +
+            '<div>' + linkBtn('inspection.html', 'Inspection') + linkBtn('results.html', 'Results & Certificate') + linkBtn('reports.html', 'Reports') + '</div>';
+        }
+        if (/apply|application|profile|user|role|permission|workflow/.test(q)) {
+          return '<strong>Application &amp; Institution Administration:</strong><br>' +
+            '1. Complete <strong>Institution Profile</strong> and manage department roles in <strong>User Management</strong> (including simulated role switcher).<br>' +
+            '2. Submit an Initial or Reaccreditation request and respond to clarifications in <strong>Accreditation Application</strong>.' +
+            '<div>' + linkBtn('profile.html', 'Profile') + linkBtn('users.html', 'Users & Roles') + linkBtn('application.html', 'Application') + '</div>';
+        }
+
+        return 'I am your <strong>Local Institution Workflow Assistant</strong>. Ask me about:<br>' +
+          '&bull; <strong>My Accreditation Status</strong> &amp; live standard scores<br>' +
+          '&bull; <strong>Missing Documents</strong> &amp; year-wise evidence uploads<br>' +
+          '&bull; <strong>Custom Framework, Score Setup &amp; Required Docs</strong><br>' +
+          '&bull; <strong>AI Self-Assessment</strong>, <strong>Payments</strong>, <strong>Site Inspection</strong>, or <strong>Certificate &amp; Reports</strong>' +
+          '<div>' + linkBtn('dashboard.html', 'Dashboard') + linkBtn('documentation.html', 'Documentation') + linkBtn('reports.html', 'Reports') + '</div>';
+      }
+
+      var fab = document.createElement('button');
+      fab.type = 'button';
+      fab.id = 'portalChatbotToggle';
+      fab.className = 'portal-chatbot-fab no-print';
+      fab.innerHTML = '<i class="bi bi-chat-dots-fill fs-5"></i><span>Process Assistant</span>';
+
+      var widget = document.createElement('div');
+      widget.id = 'portalChatbotWidget';
+      widget.className = 'portal-chatbot-widget no-print';
+      widget.innerHTML =
+        '<div class="portal-chatbot-header">' +
+          '<div class="d-flex align-items-center gap-2">' +
+            '<i class="bi bi-robot fs-5" style="color:#5CE1D5;"></i>' +
+            '<div><div class="fw-bold small lh-sm">ACBSP Local Assistant</div>' +
+            '<div style="font-size:0.68rem;color:#99f6e4;">' + (isAdmin ? 'Super Admin Process Guide' : 'Institution Lifecycle Helper') + '</div></div>' +
+          '</div>' +
+          '<div class="d-flex align-items-center gap-1">' +
+            '<button type="button" class="btn btn-sm text-white-50 p-1" id="chatbotClearBtn" title="Reset Chat"><i class="bi bi-arrow-counterclockwise"></i></button>' +
+            '<button type="button" class="btn-close btn-close-white btn-sm" id="chatbotCloseBtn" aria-label="Close"></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="portal-chatbot-messages" id="chatbotMessages"></div>' +
+        '<div class="chatbot-chips" id="chatbotChips">' +
+          quickPrompts.map(function (qp) {
+            return '<button type="button" class="chatbot-chip-btn">' + App.escapeHtml(qp) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<form class="portal-chatbot-inputbar" id="chatbotForm">' +
+          '<input type="text" class="form-control form-control-sm" id="chatbotInput" placeholder="Ask about status, workflow, docs, fees..." autocomplete="off">' +
+          '<button type="submit" class="btn btn-teal btn-sm px-3"><i class="bi bi-send-fill"></i></button>' +
+        '</form>';
+
+      document.body.appendChild(fab);
+      document.body.appendChild(widget);
+
+      var msgBox = document.getElementById('chatbotMessages');
+      var history = [];
+      try {
+        var saved = sessionStorage.getItem(storeKey);
+        if (saved) history = JSON.parse(saved);
+      } catch (e) { history = []; }
+
+      if (!history.length) {
+        history.push({
+          role: 'bot',
+          html: 'Hello <strong>' + App.escapeHtml(session ? session.fullName : 'User') + '</strong>! I am your local rule-based accreditation assistant powered by your live portal data. Pick a quick topic below or type a question.'
+        });
+      }
+
+      function renderMessages() {
+        msgBox.innerHTML = history.map(function (m) {
+          return '<div class="chatbot-msg ' + (m.role === 'user' ? 'chatbot-msg-user' : 'chatbot-msg-bot') + '">' +
+            (m.role === 'user' ? App.escapeHtml(m.text) : m.html) + '</div>';
+        }).join('');
+        msgBox.scrollTop = msgBox.scrollHeight;
+        try { sessionStorage.setItem(storeKey, JSON.stringify(history.slice(-20))); } catch (e) {}
+      }
+
+      function handleQuery(txt) {
+        var clean = String(txt || '').trim();
+        if (!clean) return;
+        history.push({ role: 'user', text: clean });
+        history.push({ role: 'bot', html: buildBotReply(clean) });
+        renderMessages();
+      }
+
+      fab.addEventListener('click', function () {
+        widget.classList.toggle('open');
+        if (widget.classList.contains('open')) {
+          renderMessages();
+          document.getElementById('chatbotInput').focus();
+        }
+      });
+
+      document.getElementById('chatbotCloseBtn').addEventListener('click', function () {
+        widget.classList.remove('open');
+      });
+
+      document.getElementById('chatbotClearBtn').addEventListener('click', function () {
+        history = [{
+          role: 'bot',
+          html: 'Chat cleared. Ask anything about <strong>' + (isAdmin ? 'Super Admin workflows, overrides, panels, or reports' : 'your application, missing docs, score setup, fees, or inspection') + '</strong>.'
+        }];
+        renderMessages();
+      });
+
+      document.getElementById('chatbotChips').addEventListener('click', function (e) {
+        var btn = e.target.closest('.chatbot-chip-btn');
+        if (btn) handleQuery(btn.textContent);
+      });
+
+      document.getElementById('chatbotForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var inp = document.getElementById('chatbotInput');
+        var val = inp.value;
+        inp.value = '';
+        handleQuery(val);
+      });
+
+      renderMessages();
     }
   };
 
