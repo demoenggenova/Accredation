@@ -73,7 +73,7 @@
       portalType: 'admin',
       activePage: 'virtual-inspection',
       pageTitle: 'Virtual Inspection & Panel Management',
-      breadcrumbs: ['Admin', 'Virtual Inspection']
+      breadcrumbs: ['Virtual Inspection']
     });
     if (!session) return;
 
@@ -851,7 +851,7 @@
       portalType: 'admin',
       activePage: 'national-dashboard',
       pageTitle: 'Country-Wide Accredited Institutions Dashboard',
-      breadcrumbs: ['Admin', 'National Accreditation Dashboard']
+      breadcrumbs: ['National Accreditation Dashboard']
     });
     if (!session) return;
 
@@ -1097,7 +1097,7 @@
       portalType: 'admin',
       activePage: 'communication',
       pageTitle: 'Communication & Broadcast Management',
-      breadcrumbs: ['Admin', 'Communication Management']
+      breadcrumbs: ['Communication Management']
     });
     if (!session) return;
 
@@ -1492,7 +1492,7 @@
       portalType: 'admin',
       activePage: 'social-media',
       pageTitle: 'Social Media & Accreditation Publicity',
-      breadcrumbs: ['Admin', 'Social Media Management']
+      breadcrumbs: ['Social Media Management']
     });
     if (!session) return;
 
@@ -1820,7 +1820,7 @@
       portalType: 'college',
       activePage: 'communications',
       pageTitle: 'Communications & Accreditation Publicity',
-      breadcrumbs: ['Institution', 'Communications & Announcements']
+      breadcrumbs: ['Communications & Publicity']
     });
     if (!session) return;
 

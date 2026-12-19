@@ -88,7 +88,7 @@
       portalType: portalType,
       activePage: 'ticketing',
       pageTitle: isAdmin ? 'Institution Grievance & Ticketing Management' : 'Grievance, Queries & Support Tickets',
-      breadcrumbs: [isAdmin ? 'Admin' : 'Institution', 'Grievance & Ticketing']
+      breadcrumbs: ['Grievance & Ticketing']
     });
     if (!session) return;
 
@@ -528,7 +528,7 @@
       portalType: portalType,
       activePage: isAdmin ? 'subscriptions' : 'subscription',
       pageTitle: isAdmin ? 'Subscription & Membership Management' : 'Institution Subscription & Membership',
-      breadcrumbs: [isAdmin ? 'Admin' : 'Institution', 'Subscriptions']
+      breadcrumbs: ['Subscriptions']
     });
     if (!session) return;
 
@@ -803,23 +803,25 @@
 
       var plansBody = document.getElementById('subPlansGrid');
       if (plansBody) {
+        var activeSubPlanId = (!isAdmin && subs.length) ? ((subs.find(function (s) { return s.status === 'Active'; }) || subs[0]).planId) : '';
         plansBody.innerHTML = plans.map(function (p) {
+          var isCurrent = !isAdmin && p.id === activeSubPlanId;
           var footerHtml = isAdmin
             ? '<div class="card-footer d-flex gap-2">' +
                 '<button type="button" class="btn btn-sm btn-outline-primary flex-grow-1 plan-edit-btn" data-id="' + App.escapeHtml(p.id) + '"><i class="bi bi-pencil-fill me-1"></i>Edit</button>' +
                 '<button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1 plan-toggle-btn" data-id="' + App.escapeHtml(p.id) + '">' + (p.status === 'Active' ? 'Deactivate' : 'Activate') + '</button>' +
               '</div>'
             : (!readOnlyCollege
-                ? '<div class="card-footer"><button type="button" class="btn btn-sm btn-outline-teal w-100 col-req-plan" data-id="' + App.escapeHtml(p.id) + '"><i class="bi bi-plus-circle-fill me-1"></i>Subscribe / Upgrade (Sim)</button></div>'
+                ? '<div class="card-footer"><button type="button" class="btn btn-sm ' + (isCurrent ? 'btn-teal' : 'btn-outline-teal') + ' w-100 col-req-plan" data-id="' + App.escapeHtml(p.id) + '"><i class="bi ' + (isCurrent ? 'bi-arrow-repeat' : 'bi-plus-circle-fill') + ' me-1"></i>' + (isCurrent ? 'Renew Current Plan (Sim)' : 'Subscribe / Upgrade (Sim)') + '</button></div>'
                 : '');
-          return '<div class="col-12 col-md-6 col-xl-3"><div class="enterprise-card h-100">' +
+          return '<div class="col-12 col-md-6 col-xl-3"><div class="enterprise-card h-100 ' + (isCurrent ? 'border-teal' : '') + '">' +
             '<div class="card-header d-flex justify-content-between align-items-start gap-2" style="min-height:64px;">' +
               '<span class="fw-bold text-navy lh-sm">' + App.escapeHtml(p.name) + '</span>' +
               '<span class="flex-shrink-0">' + App.statusBadge(p.status) + '</span>' +
             '</div>' +
             '<div class="card-body d-flex flex-column">' +
               '<div class="fs-4 fw-bold text-navy mb-1">' + formatMoney(p.annualFee) + ' <small class="fs-6 text-muted fw-normal">/ ' + p.durationMonths + 'm</small></div>' +
-              '<div class="small text-teal fw-semibold mb-2">' + App.escapeHtml(p.membershipType) + '</div>' +
+              '<div class="small text-teal fw-semibold mb-2 d-flex align-items-center justify-content-between gap-1"><span>' + App.escapeHtml(p.membershipType) + '</span>' + (isCurrent ? '<span class="badge bg-teal text-white">Current Plan</span>' : '') + '</div>' +
               '<p class="small text-muted mb-0">' + App.escapeHtml(p.features) + '</p>' +
             '</div>' +
             footerHtml +
@@ -989,7 +991,7 @@
       portalType: 'admin',
       activePage: 'finance',
       pageTitle: 'Finance, Budget & Reimbursement Management',
-      breadcrumbs: ['Admin', 'Finance Management']
+      breadcrumbs: ['Finance Management']
     });
     if (!session) return;
 
