@@ -6,7 +6,7 @@
   'use strict';
 
   function lucideSvg(pathMarkup) {
-    return '<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pathMarkup + '</svg>';
+    return '<svg class="lucide" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">' + pathMarkup + '</svg>';
   }
 
   var ADMIN_NAV = [
@@ -23,13 +23,13 @@
     { id: 'payments', label: 'Fee Management', href: 'payments.html', icon: 'bi-credit-card-fill' },
     { id: 'ai-evaluation', label: 'AI Evaluation', href: 'ai-evaluation.html', icon: 'bi-cpu-fill' },
     { section: 'Enterprise Operations' },
-    { id: 'virtual-inspection', label: 'Virtual Inspection', href: 'virtual-inspection.html', svgIcon: lucideSvg('<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>') },
-    { id: 'national-dashboard', label: 'National Accreditation Dashboard', href: 'national-dashboard.html', svgIcon: lucideSvg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>') },
-    { id: 'communication', label: 'Communication Management', href: 'communication.html', svgIcon: lucideSvg('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>') },
-    { id: 'social-media', label: 'Social Media Management', href: 'social-media.html', svgIcon: lucideSvg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>') },
-    { id: 'ticketing', label: 'Grievance & Ticketing', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>') },
-    { id: 'subscriptions', label: 'Subscription Management', href: 'subscriptions.html', svgIcon: lucideSvg('<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>') },
-    { id: 'finance', label: 'Finance Management', href: 'finance.html', svgIcon: lucideSvg('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>') },
+    { id: 'virtual-inspection', label: 'Virtual Inspection', href: 'virtual-inspection.html', svgIcon: lucideSvg('<path d="M16 10.5V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.5l4.45 2.97A1 1 0 0 0 22 17.64V6.36a1 1 0 0 0-1.55-.83Z"/>') },
+    { id: 'national-dashboard', label: 'National Accreditation Dashboard', href: 'national-dashboard.html', svgIcon: lucideSvg('<path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2Zm6.93 6h-3.17a15.65 15.65 0 0 0-1.45-3.65A8.03 8.03 0 0 1 18.93 8ZM12 4.04c.96 1.24 1.66 2.58 2.02 3.96H9.98C10.34 6.62 11.04 5.28 12 4.04ZM4.26 14a8.18 8.18 0 0 1 0-4h3.38a16.52 16.52 0 0 0 0 4Zm.81 2h3.17a15.65 15.65 0 0 0 1.45 3.65A8.03 8.03 0 0 1 5.07 16Zm3.17-8H5.07a8.03 8.03 0 0 1 4.62-3.65A15.65 15.65 0 0 0 8.24 8ZM12 19.96c-.96-1.24-1.66-2.58-2.02-3.96h4.04c-.36 1.38-1.06 2.72-2.02 3.96ZM14.34 14H9.66a14.48 14.48 0 0 1 0-4h4.68a14.48 14.48 0 0 1 0 4Zm-.03 5.65A15.65 15.65 0 0 0 15.76 16h3.17a8.03 8.03 0 0 1-4.62 3.65ZM16.36 14a16.52 16.52 0 0 0 0-4h3.38a8.18 8.18 0 0 1 0 4Z"/>') },
+    { id: 'communication', label: 'Communication Management', href: 'communication.html', svgIcon: lucideSvg('<path d="M21.88 2.15a1.1 1.1 0 0 0-1.15-.2L2.7 9.65a1.1 1.1 0 0 0-.08 1.98l6.9 3.45 3.45 6.9a1.1 1.1 0 0 0 .98.61h.06a1.1 1.1 0 0 0 .94-.67l7.14-18.6a1.1 1.1 0 0 0-.21-1.17ZM10.4 13.6l7.52-7.52-5.4 9.57Z"/>') },
+    { id: 'social-media', label: 'Social Media Management', href: 'social-media.html', svgIcon: lucideSvg('<path d="M18 15.5a3.48 3.48 0 0 0-2.66 1.24L9.28 13.3a3.6 3.6 0 0 0 0-2.6l6.06-3.44A3.5 3.5 0 1 0 14.5 5a3.4 3.4 0 0 0 .09.76L8.53 9.2a3.5 3.5 0 1 0 0 5.6l6.06 3.44a3.4 3.4 0 0 0-.09.76 3.5 3.5 0 1 0 3.5-3.5Z"/>') },
+    { id: 'ticketing', label: 'Grievance & Ticketing', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M20 5H4a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2Zm-6 11h-2v-2h2Zm0-3h-2v-2h2Zm0-3h-2V8h2Z"/>') },
+    { id: 'subscriptions', label: 'Subscription Management', href: 'subscriptions.html', svgIcon: lucideSvg('<path d="M21.48 10.19a3.52 3.52 0 0 0-2.19-2.19 3.52 3.52 0 0 0-1.94-3.35 3.52 3.52 0 0 0-3.35-1.94 3.52 3.52 0 0 0-4 0 3.52 3.52 0 0 0-3.35 1.94 3.52 3.52 0 0 0-1.94 3.35 3.52 3.52 0 0 0 0 4 3.52 3.52 0 0 0 1.94 3.35 3.52 3.52 0 0 0 3.35 1.94 3.52 3.52 0 0 0 4 0 3.52 3.52 0 0 0 3.35-1.94 3.52 3.52 0 0 0 1.94-3.35 3.52 3.52 0 0 0 2.19-1.81Zm-9.9 4.52-3.29-3.3 1.42-1.41 1.87 1.88 4.29-4.3 1.42 1.42Z"/>') },
+    { id: 'finance', label: 'Finance Management', href: 'finance.html', svgIcon: lucideSvg('<path d="M20 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h15a2 2 0 0 0 2-2v-2h-4a3 3 0 0 1 0-6h4V9a2 2 0 0 0-2-2ZM5 7a1 1 0 0 1 0-2h13v2Z"/><path d="M18 13a1 1 0 1 0 0 2h4v-2Z"/>') },
     { section: 'Analytics & System' },
     { id: 'reports', label: 'Reports & Analytics', href: 'reports.html', icon: 'bi-bar-chart-fill' },
     { id: 'settings', label: 'System Settings', href: 'settings.html', icon: 'bi-gear-fill' }
@@ -51,9 +51,9 @@
     { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' },
     { id: 'reports', label: 'Reports & Downloads', href: 'reports.html', icon: 'bi-file-earmark-bar-graph-fill' },
     { section: 'Support & Membership' },
-    { id: 'ticketing', label: 'Grievance & Support', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>') },
-    { id: 'subscription', label: 'Subscription & Membership', href: 'subscription.html', svgIcon: lucideSvg('<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>') },
-    { id: 'communications', label: 'Communications & News', href: 'communications.html', svgIcon: lucideSvg('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>') }
+    { id: 'ticketing', label: 'Grievance & Support', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M20 5H4a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2Zm-6 11h-2v-2h2Zm0-3h-2v-2h2Zm0-3h-2V8h2Z"/>') },
+    { id: 'subscription', label: 'Subscription & Membership', href: 'subscription.html', svgIcon: lucideSvg('<path d="M21.48 10.19a3.52 3.52 0 0 0-2.19-2.19 3.52 3.52 0 0 0-1.94-3.35 3.52 3.52 0 0 0-3.35-1.94 3.52 3.52 0 0 0-4 0 3.52 3.52 0 0 0-3.35 1.94 3.52 3.52 0 0 0-1.94 3.35 3.52 3.52 0 0 0 0 4 3.52 3.52 0 0 0 1.94 3.35 3.52 3.52 0 0 0 3.35 1.94 3.52 3.52 0 0 0 4 0 3.52 3.52 0 0 0 3.35-1.94 3.52 3.52 0 0 0 1.94-3.35 3.52 3.52 0 0 0 2.19-1.81Zm-9.9 4.52-3.29-3.3 1.42-1.41 1.87 1.88 4.29-4.3 1.42 1.42Z"/>') },
+    { id: 'communications', label: 'Communications & News', href: 'communications.html', svgIcon: lucideSvg('<path d="M21.88 2.15a1.1 1.1 0 0 0-1.15-.2L2.7 9.65a1.1 1.1 0 0 0-.08 1.98l6.9 3.45 3.45 6.9a1.1 1.1 0 0 0 .98.61h.06a1.1 1.1 0 0 0 .94-.67l7.14-18.6a1.1 1.1 0 0 0-.21-1.17ZM10.4 13.6l7.52-7.52-5.4 9.57Z"/>') }
   ];
 
   var App = {
@@ -634,6 +634,7 @@
         'Panel Review': 'bg-primary-subtle text-primary border border-primary-subtle',
         'Site Inspection': 'bg-teal-soft border',
         'Scheduled': 'bg-teal-soft border',
+        'Report Submitted': 'bg-success-subtle text-success border border-success-subtle',
         'Final Evaluation': 'bg-navy-soft border',
         'Expired': 'bg-danger-subtle text-danger border border-danger-subtle',
         'Rejected': 'bg-danger-subtle text-danger border border-danger-subtle',
@@ -647,6 +648,7 @@
         'Awaiting Internal Response': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
         'Escalated': 'bg-danger-subtle text-danger border border-danger-subtle',
         'New': 'bg-teal-soft border',
+        'Pending Payment': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
         'Renewal Due': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
         'Suspended': 'bg-danger-subtle text-danger border border-danger-subtle',
         'Cancelled': 'bg-secondary-subtle text-secondary border',

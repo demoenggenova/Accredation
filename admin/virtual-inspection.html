@@ -19,9 +19,9 @@
 
         <div class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
           <div class="small"><i class="bi bi-info-circle-fill me-2"></i><strong>Simulated Virtual Inspection Environment:</strong> Meeting rooms, live session indicators, and video recording playback/downloads are simulated locally in browser storage without external video conferencing or cloud storage integration.</div>
-          <div class="d-flex gap-2">
-            <button type="button" id="btnOpenViScheduleModal" class="btn btn-sm btn-navy"><i class="bi bi-calendar-plus me-1"></i>Schedule Virtual Inspection</button>
-            <button type="button" id="btnOpenViRecModal" class="btn btn-sm btn-outline-teal"><i class="bi bi-film me-1"></i>Add Recording Ref</button>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="btnOpenViScheduleModal" class="btn btn-sm btn-navy"><i class="bi bi-calendar-plus-fill me-1"></i>Schedule Virtual Inspection</button>
+            <button type="button" id="btnOpenViRecModal" class="btn btn-sm btn-outline-teal"><i class="bi bi-camera-reels-fill me-1"></i>Add Recording Ref</button>
           </div>
         </div>
 
@@ -29,13 +29,13 @@
 
         <ul class="nav nav-tabs mb-3" role="tablist">
           <li class="nav-item" role="presentation">
-            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#viTabSchedules" type="button" role="tab"><i class="bi bi-calendar3 me-1"></i>Inspection Schedules</button>
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#viTabSchedules" type="button" role="tab"><i class="bi bi-calendar-fill me-1"></i>Inspection Schedules</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabWorkspace" type="button" role="tab"><i class="bi bi-laptop me-1"></i>Panel Inspection Workspace</button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabWorkspace" type="button" role="tab"><i class="bi bi-laptop-fill me-1"></i>Panel Inspection Workspace</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabRecordings" type="button" role="tab"><i class="bi bi-camera-reels me-1"></i>Recording Management</button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabRecordings" type="button" role="tab"><i class="bi bi-camera-reels-fill me-1"></i>Recording Management</button>
           </li>
         </ul>
 
@@ -44,21 +44,22 @@
           <div class="tab-pane fade show active" id="viTabSchedules" role="tabpanel">
             <div class="enterprise-card">
               <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span>Scheduled Virtual Site Visits</span>
-                <div class="d-flex gap-2">
+                <span><i class="bi bi-calendar-check-fill text-teal me-2"></i>Scheduled Virtual Site Visits</span>
+                <div class="d-flex flex-wrap gap-2">
                   <input type="text" id="viSearchInput" class="form-control form-control-sm" style="width:220px" placeholder="Search title, institution...">
-                  <select id="viStatusFilter" class="form-select form-select-sm" style="width:160px">
+                  <select id="viStatusFilter" class="form-select form-select-sm" style="width:165px">
                     <option value="">All Statuses</option>
                     <option value="Scheduled">Scheduled</option>
                     <option value="In Progress">In Progress</option>
                     <option value="Completed">Completed</option>
                     <option value="Report Submitted">Report Submitted</option>
                   </select>
+                  <button type="button" id="viExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
                 </div>
               </div>
               <div class="card-body p-0">
                 <div class="table-responsive">
-                  <table class="table table-hover mb-0">
+                  <table class="table table-hover align-middle mb-0">
                     <thead>
                       <tr>
                         <th>ID</th>
@@ -95,10 +96,10 @@
           <!-- Tab 3: Recordings -->
           <div class="tab-pane fade" id="viTabRecordings" role="tabpanel">
             <div class="enterprise-card">
-              <div class="card-header">Session Recordings &amp; Access Controls (Simulated Archive)</div>
+              <div class="card-header"><i class="bi bi-film text-navy me-2"></i>Session Recordings &amp; Access Controls (Simulated Archive)</div>
               <div class="card-body p-0">
                 <div class="table-responsive">
-                  <table class="table table-hover mb-0">
+                  <table class="table table-hover align-middle mb-0">
                     <thead>
                       <tr>
                         <th>Recording Title</th>
@@ -123,11 +124,11 @@
 
   <!-- Schedule Modal -->
   <div class="modal fade" id="viScheduleModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="viScheduleModalTitle">Schedule Virtual Inspection</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title" id="viScheduleModalTitle">Schedule Virtual Inspection</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="viScheduleForm">
           <div class="modal-body">
@@ -201,11 +202,11 @@
 
   <!-- Recording Modal -->
   <div class="modal fade" id="viRecordingModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="viRecordingModalTitle">Add Recording Reference</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title" id="viRecordingModalTitle">Add Recording Reference</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="viRecordingForm">
           <div class="modal-body">

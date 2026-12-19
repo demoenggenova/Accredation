@@ -22,59 +22,63 @@
           <div class="card-body py-3">
             <div class="row g-2 align-items-end">
               <div class="col-md-3">
-                <label class="form-label small fw-semibold">Financial Year</label>
+                <label class="form-label small fw-semibold mb-1">Financial Year</label>
                 <select id="finFilterFY" class="form-select form-select-sm"></select>
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">From Date</label>
+                <label class="form-label small fw-semibold mb-1">From Date</label>
                 <input type="date" id="finDateFrom" class="form-control form-control-sm">
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">To Date</label>
+                <label class="form-label small fw-semibold mb-1">To Date</label>
                 <input type="date" id="finDateTo" class="form-control form-control-sm">
               </div>
               <div class="col-md-5 text-md-end">
-                <button type="button" id="btnFinManageFY" class="btn btn-sm btn-outline-navy"><i class="bi bi-calendar-range me-1"></i>Configure Financial Years</button>
+                <button type="button" id="btnFinManageFY" class="btn btn-sm btn-outline-navy"><i class="bi bi-calendar-range-fill me-1"></i>Configure Financial Years</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 10 Dynamic KPIs -->
-        <div class="row g-3 mb-3" id="finKpiRow"></div>
+        <!-- 10 Dynamic KPIs (Balanced 2 rows of 5) -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3" id="finKpiRow"></div>
 
         <!-- Navigation Tabs -->
         <ul class="nav nav-tabs mb-3" role="tablist">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#finTabAnalytics" type="button">Overview &amp; Charts</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabRevenue" type="button">Revenue Management</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabBudget" type="button">Budget Management</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabExpense" type="button">Expense Approval</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabReimb" type="button">Reimbursements</button></li>
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#finTabAnalytics" type="button"><i class="bi bi-bar-chart-fill me-1"></i>Overview &amp; Charts</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabRevenue" type="button"><i class="bi bi-cash-stack me-1"></i>Revenue Management</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabBudget" type="button"><i class="bi bi-piggy-bank-fill me-1"></i>Budget Management</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabExpense" type="button"><i class="bi bi-receipt-cutoff me-1"></i>Expense Approval</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabReimb" type="button"><i class="bi bi-wallet-fill me-1"></i>Reimbursements</button></li>
         </ul>
 
         <div class="tab-content">
           <!-- Tab 1: 7 Charts -->
           <div class="tab-pane fade show active" id="finTabAnalytics">
             <div class="row g-3">
-              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Revenue vs Expense by Financial Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevExpFY"></canvas></div></div></div></div>
-              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">Monthly Revenue Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyRev"></canvas></div></div></div></div>
-              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">Monthly Expense Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyExp"></canvas></div></div></div></div>
-              <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Budget Allocation by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudHead"></canvas></div></div></div></div>
-              <div class="col-lg-8"><div class="enterprise-card h-100"><div class="card-header">Budget vs Actual Expense by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudVsActual"></canvas></div></div></div></div>
-              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Revenue Category Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevCat"></canvas></div></div></div></div>
-              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Reimbursement Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartReimStatus"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-teal me-2"></i>Revenue vs Expense by Financial Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevExpFY"></canvas></div></div></div></div>
+              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-up-arrow text-success me-2"></i>Monthly Revenue Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyRev"></canvas></div></div></div></div>
+              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-down-arrow text-danger me-2"></i>Monthly Expense Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyExp"></canvas></div></div></div></div>
+              <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-navy me-2"></i>Budget Allocation by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudHead"></canvas></div></div></div></div>
+              <div class="col-lg-8"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-navy me-2"></i>Budget vs Actual Expense by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudVsActual"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>Revenue Category Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevCat"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Reimbursement Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartReimStatus"></canvas></div></div></div></div>
             </div>
           </div>
 
           <!-- Tab 2: Revenue -->
           <div class="tab-pane fade" id="finTabRevenue">
             <div class="enterprise-card">
-              <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Institutional Revenue Ledger</span>
-                <button type="button" id="btnFinNewRev" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg me-1"></i>Record Revenue</button>
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-cash-stack text-success me-2"></i>Institutional Revenue Ledger</span>
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="finRevSearch" class="form-control form-control-sm" style="width:190px" placeholder="Search revenue...">
+                  <button type="button" id="finRevExportBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
+                  <button type="button" id="btnFinNewRev" class="btn btn-sm btn-teal"><i class="bi bi-plus-circle-fill me-1"></i>Record Revenue</button>
+                </div>
               </div>
-              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
-                <thead><tr><th>TXN ID</th><th>Institution &amp; FY</th><th>Category</th><th>Date &amp; Method</th><th>Amount</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead><tr><th>TXN ID</th><th>Institution &amp; FY</th><th>Category</th><th>Date &amp; Method</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Action</th></tr></thead>
                 <tbody id="finRevenueBody"></tbody>
               </table></div></div>
             </div>
@@ -83,12 +87,15 @@
           <!-- Tab 3: Budgets -->
           <div class="tab-pane fade" id="finTabBudget">
             <div class="enterprise-card">
-              <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Head-Wise Budget Allocation &amp; Live Utilization</span>
-                <button type="button" id="btnFinNewBudget" class="btn btn-sm btn-navy"><i class="bi bi-plus-lg me-1"></i>Allocate Budget Head</button>
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-piggy-bank-fill text-navy me-2"></i>Head-Wise Budget Allocation &amp; Live Utilization</span>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" id="finBudExportBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
+                  <button type="button" id="btnFinNewBudget" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle-fill me-1"></i>Allocate Budget Head</button>
+                </div>
               </div>
-              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
-                <thead><tr><th>Budget Head &amp; FY</th><th>Allocated</th><th>Revised</th><th>Actual Expense</th><th>Available Budget</th><th>Utilization</th><th class="text-end">Action</th></tr></thead>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Budget Head &amp; FY</th><th class="text-end">Allocated</th><th class="text-end">Revised</th><th class="text-end">Actual Expense</th><th class="text-end">Available Budget</th><th>Utilization</th><th class="text-end">Action</th></tr></thead>
                 <tbody id="finBudgetBody"></tbody>
               </table></div></div>
             </div>
@@ -97,12 +104,16 @@
           <!-- Tab 4: Expenses -->
           <div class="tab-pane fade" id="finTabExpense">
             <div class="enterprise-card">
-              <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Operational Expenses &amp; Approval Workflow</span>
-                <button type="button" id="btnFinNewExpense" class="btn btn-sm btn-navy"><i class="bi bi-plus-lg me-1"></i>Submit Expense</button>
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-receipt-cutoff text-danger me-2"></i>Operational Expenses &amp; Approval Workflow</span>
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="finExpSearch" class="form-control form-control-sm" style="width:190px" placeholder="Search expense...">
+                  <button type="button" id="finExpExportBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
+                  <button type="button" id="btnFinNewExpense" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle-fill me-1"></i>Submit Expense</button>
+                </div>
               </div>
-              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
-                <thead><tr><th>Expense ID</th><th>Head &amp; Description</th><th>Date &amp; FY</th><th>Requested / Approved</th><th>Amount</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Expense ID</th><th>Head &amp; Description</th><th>Date &amp; FY</th><th>Requested / Approved</th><th class="text-end">Amount</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
                 <tbody id="finExpenseBody"></tbody>
               </table></div></div>
             </div>
@@ -111,12 +122,16 @@
           <!-- Tab 5: Reimbursements -->
           <div class="tab-pane fade" id="finTabReimb">
             <div class="enterprise-card">
-              <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Panel Member &amp; Employee Reimbursements</span>
-                <button type="button" id="btnFinNewReimb" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg me-1"></i>New Reimbursement Claim</button>
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-wallet-fill text-teal me-2"></i>Panel Member &amp; Employee Reimbursements</span>
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="finReimSearch" class="form-control form-control-sm" style="width:190px" placeholder="Search applicant...">
+                  <button type="button" id="finReimExportBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
+                  <button type="button" id="btnFinNewReimb" class="btn btn-sm btn-teal"><i class="bi bi-plus-circle-fill me-1"></i>New Reimbursement Claim</button>
+                </div>
               </div>
-              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
-                <thead><tr><th>Claim ID</th><th>Applicant &amp; Reference</th><th>Category &amp; Bills</th><th>Claimed vs Approved</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Claim ID</th><th>Applicant &amp; Reference</th><th>Category &amp; Bills</th><th class="text-end">Claimed vs Approved</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
                 <tbody id="finReimbBody"></tbody>
               </table></div></div>
             </div>
@@ -127,8 +142,8 @@
   </div>
 
   <!-- Revenue Modal -->
-  <div class="modal fade" id="finRevenueModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Record Revenue Transaction</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal fade" id="finRevenueModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-navy text-white"><h6 class="modal-title">Record Revenue Transaction</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form id="finRevenueForm"><div class="modal-body">
       <input type="hidden" id="revEditId">
       <div class="mb-2"><label class="form-label small fw-semibold">Institution</label><select id="revInstId" class="form-select form-select-sm"></select></div>
@@ -152,8 +167,8 @@
   </div></div></div>
 
   <!-- Budget Modal -->
-  <div class="modal fade" id="finBudgetModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Configure Budget Head</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal fade" id="finBudgetModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-navy text-white"><h6 class="modal-title">Configure Budget Head</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form id="finBudgetForm"><div class="modal-body">
       <input type="hidden" id="budEditId">
       <div class="mb-2"><label class="form-label small fw-semibold">Financial Year</label><select id="budFY" class="form-select form-select-sm"></select></div>
@@ -168,8 +183,8 @@
   </div></div></div>
 
   <!-- Expense Modal -->
-  <div class="modal fade" id="finExpenseModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Expense Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal fade" id="finExpenseModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-navy text-white"><h6 class="modal-title">Expense Entry</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form id="finExpenseForm"><div class="modal-body">
       <input type="hidden" id="expEditId">
       <div class="row g-2 mb-2">
@@ -194,8 +209,8 @@
   </div></div></div>
 
   <!-- Reimbursement Modal -->
-  <div class="modal fade" id="finReimbModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Reimbursement Claim</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal fade" id="finReimbModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-navy text-white"><h6 class="modal-title">Reimbursement Claim</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form id="finReimbForm"><div class="modal-body">
       <input type="hidden" id="reimEditId">
       <div class="row g-2 mb-2">
@@ -221,8 +236,8 @@
   </div></div></div>
 
   <!-- Financial Year Modal -->
-  <div class="modal fade" id="finFyModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Financial Year Management</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal fade" id="finFyModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-navy text-white"><h6 class="modal-title">Financial Year Management</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <div class="modal-body">
       <div id="finFyList" class="mb-3"></div>
       <form id="finFyAddForm" class="d-flex gap-2">

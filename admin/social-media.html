@@ -27,75 +27,75 @@
           <!-- Create / Edit Form -->
           <div class="col-lg-7">
             <div class="enterprise-card h-100">
-              <div class="card-header">Create / Edit Accreditation Announcement</div>
+              <div class="card-header"><i class="bi bi-megaphone-fill text-teal me-2"></i>Create / Edit Accreditation Announcement</div>
               <div class="card-body">
                 <input type="hidden" id="socEditId">
                 <div class="row g-2 mb-2">
                   <div class="col-md-7">
-                    <label class="form-label small fw-semibold">Accredited Institution</label>
+                    <label class="form-label small fw-semibold mb-1">Accredited Institution</label>
                     <select id="socInstSelect" class="form-select form-select-sm"></select>
                   </div>
                   <div class="col-md-5">
-                    <label class="form-label small fw-semibold">Country</label>
+                    <label class="form-label small fw-semibold mb-1">Country</label>
                     <input type="text" id="socCountry" class="form-control form-control-sm">
                   </div>
                 </div>
                 <div class="row g-2 mb-2">
                   <div class="col-md-5">
-                    <label class="form-label small fw-semibold">Accreditation Category</label>
+                    <label class="form-label small fw-semibold mb-1">Accreditation Category</label>
                     <input type="text" id="socCategory" class="form-control form-control-sm">
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Validity Period</label>
+                    <label class="form-label small fw-semibold mb-1">Validity Period</label>
                     <input type="text" id="socValidity" class="form-control form-control-sm">
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Award Date</label>
+                    <label class="form-label small fw-semibold mb-1">Award Date</label>
                     <input type="date" id="socAwardDate" class="form-control form-control-sm">
                   </div>
                 </div>
                 <div class="row g-2 mb-2">
                   <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Official Institution Website</label>
+                    <label class="form-label small fw-semibold mb-1">Official Institution Website</label>
                     <input type="url" id="socWebsite" class="form-control form-control-sm">
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Logo Upload (opt.)</label>
+                    <label class="form-label small fw-semibold mb-1">Logo Upload (opt.)</label>
                     <input type="file" id="socLogoUpload" class="form-control form-control-sm" accept="image/*">
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Banner Image (opt.)</label>
+                    <label class="form-label small fw-semibold mb-1">Banner Image (opt.)</label>
                     <input type="file" id="socImageUpload" class="form-control form-control-sm" accept="image/*">
                   </div>
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Accreditation Achievement Description</label>
+                  <label class="form-label small fw-semibold mb-1">Accreditation Achievement Description</label>
                   <textarea id="socDescription" class="form-control form-control-sm" rows="2"></textarea>
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Announcement Post Copy</label>
+                  <label class="form-label small fw-semibold mb-1">Announcement Post Copy</label>
                   <textarea id="socContent" class="form-control form-control-sm" rows="3"></textarea>
                 </div>
                 <div class="row g-2 align-items-end mb-3">
                   <div class="col-md-8">
-                    <label class="form-label small fw-semibold d-block">Publishing Channels</label>
-                    <div class="d-flex flex-wrap gap-2">
-                      <label class="form-check small"><input type="checkbox" class="form-check-input soc-channel-chk" value="Official Website" checked> Official Website</label>
-                      <label class="form-check small"><input type="checkbox" class="form-check-input soc-channel-chk" value="LinkedIn" checked> LinkedIn</label>
-                      <label class="form-check small"><input type="checkbox" class="form-check-input soc-channel-chk" value="Facebook"> Facebook</label>
-                      <label class="form-check small"><input type="checkbox" class="form-check-input soc-channel-chk" value="Instagram"> Instagram</label>
-                      <label class="form-check small"><input type="checkbox" class="form-check-input soc-channel-chk" value="X (Twitter)" checked> X (Twitter)</label>
+                    <label class="form-label small fw-semibold d-block mb-1">Publishing Channels</label>
+                    <div class="d-flex flex-wrap gap-3">
+                      <label class="form-check small mb-0"><input type="checkbox" class="form-check-input soc-channel-chk" value="Official Website" checked> Official Website</label>
+                      <label class="form-check small mb-0"><input type="checkbox" class="form-check-input soc-channel-chk" value="LinkedIn" checked> LinkedIn</label>
+                      <label class="form-check small mb-0"><input type="checkbox" class="form-check-input soc-channel-chk" value="Facebook"> Facebook</label>
+                      <label class="form-check small mb-0"><input type="checkbox" class="form-check-input soc-channel-chk" value="Instagram"> Instagram</label>
+                      <label class="form-check small mb-0"><input type="checkbox" class="form-check-input soc-channel-chk" value="X (Twitter)" checked> X (Twitter)</label>
                     </div>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Schedule Date (if scheduling)</label>
+                    <label class="form-label small fw-semibold mb-1">Schedule Date (if scheduling)</label>
                     <input type="date" id="socScheduleDate" class="form-control form-control-sm">
                   </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                   <button type="button" id="btnSocDraft" class="btn btn-sm btn-outline-secondary">Save as Draft</button>
                   <button type="button" id="btnSocSchedule" class="btn btn-sm btn-outline-primary">Schedule Publication</button>
-                  <button type="button" id="btnSocPublish" class="btn btn-sm btn-teal"><i class="bi bi-megaphone me-1"></i>Publish Now (Simulated)</button>
+                  <button type="button" id="btnSocPublish" class="btn btn-sm btn-teal"><i class="bi bi-megaphone-fill me-1"></i>Publish Now (Simulated)</button>
                 </div>
               </div>
             </div>
@@ -105,7 +105,7 @@
           <div class="col-lg-5">
             <div class="enterprise-card h-100">
               <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Live Publication Preview</span>
+                <span><i class="bi bi-eye-fill text-navy me-2"></i>Live Publication Preview</span>
                 <div class="btn-group btn-group-sm">
                   <button type="button" class="btn btn-outline-navy active" data-soc-preview="website">Website</button>
                   <button type="button" class="btn btn-outline-navy" data-soc-preview="linkedin">LinkedIn</button>
@@ -119,7 +119,7 @@
 
         <!-- Recently Published Institutions Showcase -->
         <div class="enterprise-card mb-3">
-          <div class="card-header">Recently Published Accredited Institutions</div>
+          <div class="card-header"><i class="bi bi-patch-check-fill text-teal me-2"></i>Recently Published Accredited Institutions</div>
           <div class="card-body">
             <div class="row g-3" id="socRecentShowcase"></div>
           </div>
@@ -127,18 +127,22 @@
 
         <!-- Publication History -->
         <div class="enterprise-card">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <span>Publication History &amp; Scheduled Posts</span>
-            <select id="socHistoryStatusFilter" class="form-select form-select-sm" style="width:160px">
-              <option value="">All Statuses</option>
-              <option value="Published">Published</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Draft">Draft</option>
-            </select>
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="bi bi-clock-history text-navy me-2"></i>Publication History &amp; Scheduled Posts</span>
+            <div class="d-flex flex-wrap gap-2">
+              <input type="text" id="socSearchInput" class="form-control form-control-sm" style="width:200px" placeholder="Search institution, country...">
+              <select id="socHistoryStatusFilter" class="form-select form-select-sm" style="width:160px">
+                <option value="">All Statuses</option>
+                <option value="Published">Published</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Draft">Draft</option>
+              </select>
+              <button type="button" id="socExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>CSV</button>
+            </div>
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover mb-0">
+              <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Institution</th>

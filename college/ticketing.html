@@ -19,14 +19,14 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div class="small text-muted"><i class="bi bi-life-preserver text-teal me-1"></i>Submit accreditation grievances, queries, and technical support requests with live SLA tracking.</div>
-          <button type="button" id="btnOpenTicketModal" class="btn btn-sm btn-teal"><i class="bi bi-plus-circle me-1"></i>Submit New Ticket</button>
+          <button type="button" id="btnOpenTicketModal" class="btn btn-sm btn-teal"><i class="bi bi-plus-circle-fill me-1"></i>Submit New Ticket</button>
         </div>
 
         <div class="row g-3 mb-3" id="ticketKpiRow"></div>
 
         <div class="enterprise-card">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>Your Institution's Support &amp; Grievance Tickets</span>
+            <span><i class="bi bi-ticket-perforated-fill text-navy me-2"></i>Your Institution's Support &amp; Grievance Tickets</span>
             <div class="d-flex flex-wrap gap-2">
               <input type="text" id="tkSearchInput" class="form-control form-control-sm" style="width:180px" placeholder="Search subject...">
               <select id="tkCatFilter" class="form-select form-select-sm" style="width:170px">
@@ -49,7 +49,7 @@
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
               </select>
-              <select id="tkStatusFilter" class="form-select form-select-sm" style="width:160px">
+              <select id="tkStatusFilter" class="form-select form-select-sm" style="width:165px">
                 <option value="">All Statuses</option>
                 <option value="Open">Open</option>
                 <option value="Assigned">Assigned</option>
@@ -64,7 +64,7 @@
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover mb-0">
+              <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Ticket ID</th>
@@ -87,9 +87,9 @@
 
   <!-- Create Ticket Modal -->
   <div class="modal fade" id="ticketCreateModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Submit Grievance / Support Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Submit Grievance / Support Ticket</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="ticketCreateForm">
           <div class="modal-body">
             <div class="row g-2 mb-2">
@@ -123,9 +123,9 @@
 
   <!-- Ticket Detail Modal -->
   <div class="modal fade" id="ticketDetailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title" id="ticketDetailTitle">Ticket Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="ticketDetailTitle">Ticket Detail</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <div class="modal-body" id="ticketDetailBody"></div>
       </div>
     </div>

@@ -18,24 +18,28 @@
         <div class="page-header" id="pageHeaderSlot"></div>
 
         <div class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-          <div class="small"><i class="bi bi-globe2 text-teal me-2"></i><strong>Demonstration Analytics Notice:</strong> National and cross-country accreditation distributions below reflect interactive demonstration data stored locally in browser LocalStorage.</div>
-          <button type="button" id="natExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Filtered CSV</button>
+          <div class="small"><i class="bi bi-globe-americas text-teal me-2"></i><strong>Demonstration Analytics Notice:</strong> National and cross-country accreditation distributions below reflect interactive demonstration data stored locally in browser LocalStorage.</div>
+          <button type="button" id="natExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Export Filtered CSV</button>
         </div>
 
         <!-- Filters -->
         <div class="enterprise-card mb-3">
           <div class="card-body py-3">
             <div class="row g-2 align-items-end">
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold">Country (Searchable)</label>
-                <input type="text" id="natFilterCountry" class="form-control form-control-sm" placeholder="All Countries (type to search)">
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Search Institution</label>
+                <input type="text" id="natSearchInput" class="form-control form-control-sm" placeholder="Name, code, city...">
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">State / Province</label>
+                <label class="form-label small fw-semibold mb-1">Country (Searchable)</label>
+                <input type="text" id="natFilterCountry" class="form-control form-control-sm" placeholder="All Countries">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">State / Province</label>
                 <select id="natFilterState" class="form-select form-select-sm"></select>
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">Accreditation Status</label>
+                <label class="form-label small fw-semibold mb-1">Accreditation Status</label>
                 <select id="natFilterStatus" class="form-select form-select-sm">
                   <option value="">All Statuses</option>
                   <option value="Accredited">Accredited</option>
@@ -45,11 +49,11 @@
                 </select>
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold">Institution Type</label>
+                <label class="form-label small fw-semibold mb-1">Institution Type</label>
                 <select id="natFilterType" class="form-select form-select-sm"></select>
               </div>
-              <div class="col-md-2">
-                <label class="form-label small fw-semibold">Year</label>
+              <div class="col-md-1">
+                <label class="form-label small fw-semibold mb-1">Year</label>
                 <select id="natFilterYear" class="form-select form-select-sm"></select>
               </div>
               <div class="col-md-1">
@@ -65,31 +69,31 @@
         <!-- 6 Charts -->
         <div class="row g-3 mb-3">
           <div class="col-lg-6">
-            <div class="enterprise-card h-100"><div class="card-header">Country-Wise Accredited vs Registered Institutions</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartCountry"></canvas></div></div></div>
+            <div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-teal me-2"></i>Country-Wise Accredited vs Registered Institutions</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartCountry"></canvas></div></div></div>
           </div>
           <div class="col-lg-6">
-            <div class="enterprise-card h-100"><div class="card-header">State / Province Institution Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartState"></canvas></div></div></div>
+            <div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-geo-alt-fill text-navy me-2"></i>State / Province Institution Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartState"></canvas></div></div></div>
           </div>
           <div class="col-lg-4">
-            <div class="enterprise-card h-100"><div class="card-header">Accreditation Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartStatus"></canvas></div></div></div>
+            <div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>Accreditation Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartStatus"></canvas></div></div></div>
           </div>
           <div class="col-lg-4">
-            <div class="enterprise-card h-100"><div class="card-header">Institution Type Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartType"></canvas></div></div></div>
+            <div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-building-fill text-navy me-2"></i>Institution Type Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartType"></canvas></div></div></div>
           </div>
           <div class="col-lg-4">
-            <div class="enterprise-card h-100"><div class="card-header">Year-Wise Accreditation Growth</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartGrowth"></canvas></div></div></div>
+            <div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-up-arrow text-teal me-2"></i>Year-Wise Accreditation Growth</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartGrowth"></canvas></div></div></div>
           </div>
           <div class="col-12">
-            <div class="enterprise-card"><div class="card-header">Newly Accredited Institutions Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartNewTrend"></canvas></div></div></div>
+            <div class="enterprise-card"><div class="card-header"><i class="bi bi-award-fill text-navy me-2"></i>Newly Accredited Institutions Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartNewTrend"></canvas></div></div></div>
           </div>
         </div>
 
         <!-- Directory Table -->
         <div class="enterprise-card">
-          <div class="card-header">National &amp; International Institutional Accreditation Directory (Demo)</div>
+          <div class="card-header"><i class="bi bi-table text-teal me-2"></i>National &amp; International Institutional Accreditation Directory (Demo)</div>
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover mb-0">
+              <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Code</th>

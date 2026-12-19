@@ -19,21 +19,24 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div class="small text-muted"><i class="bi bi-clock-history text-teal me-1"></i>Time-driven SLA tracking automatically highlights overdue grievances and supports multi-department escalation.</div>
-          <button type="button" id="btnOpenTicketModal" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i>Log Ticket on Behalf of Institution</button>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="tkExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Export CSV</button>
+            <button type="button" id="btnOpenTicketModal" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle-fill me-1"></i>Log Ticket on Behalf of Institution</button>
+          </div>
         </div>
 
         <div class="row g-3 mb-3" id="ticketKpiRow"></div>
 
         <div class="row g-3 mb-3">
-          <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Tickets by Category</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartCategory"></canvas></div></div></div></div>
-          <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">By Priority</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartPriority"></canvas></div></div></div></div>
-          <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">By Status</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartStatus"></canvas></div></div></div></div>
-          <div class="col-12"><div class="enterprise-card"><div class="card-header">Monthly Grievance &amp; Support Ticket Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartTrend"></canvas></div></div></div></div>
+          <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-teal me-2"></i>Tickets by Category</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartCategory"></canvas></div></div></div></div>
+          <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-navy me-2"></i>By Priority</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartPriority"></canvas></div></div></div></div>
+          <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>By Status</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartStatus"></canvas></div></div></div></div>
+          <div class="col-12"><div class="enterprise-card"><div class="card-header"><i class="bi bi-graph-up-arrow text-navy me-2"></i>Monthly Grievance &amp; Support Ticket Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="ticketChartTrend"></canvas></div></div></div></div>
         </div>
 
         <div class="enterprise-card">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>All Institution Tickets &amp; SLA Queue</span>
+            <span><i class="bi bi-ticket-perforated-fill text-teal me-2"></i>All Institution Tickets &amp; SLA Queue</span>
             <div class="d-flex flex-wrap gap-2">
               <input type="text" id="tkSearchInput" class="form-control form-control-sm" style="width:190px" placeholder="Search ticket, subject...">
               <select id="tkCatFilter" class="form-select form-select-sm" style="width:170px">
@@ -56,7 +59,7 @@
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
               </select>
-              <select id="tkStatusFilter" class="form-select form-select-sm" style="width:160px">
+              <select id="tkStatusFilter" class="form-select form-select-sm" style="width:165px">
                 <option value="">All Statuses</option>
                 <option value="Open">Open</option>
                 <option value="Assigned">Assigned</option>
@@ -71,7 +74,7 @@
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover mb-0">
+              <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Ticket ID</th>
@@ -94,9 +97,9 @@
 
   <!-- Create Ticket Modal -->
   <div class="modal fade" id="ticketCreateModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Create Grievance / Support Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title">Create Grievance / Support Ticket</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="ticketCreateForm">
           <div class="modal-body">
             <div class="mb-2"><label class="form-label small fw-semibold">Institution</label><select id="tkNewInstId" class="form-select form-select-sm" required></select></div>
@@ -131,9 +134,9 @@
 
   <!-- Ticket Detail Modal -->
   <div class="modal fade" id="ticketDetailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title" id="ticketDetailTitle">Ticket Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="ticketDetailTitle">Ticket Detail</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <div class="modal-body" id="ticketDetailBody"></div>
       </div>
     </div>

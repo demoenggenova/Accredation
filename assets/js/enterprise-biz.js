@@ -26,6 +26,21 @@
     return chartRegistry[canvasId];
   }
 
+  function renderKpiCards(containerEl, colClass, items) {
+    if (!containerEl) return;
+    containerEl.innerHTML = items.map(function (k) {
+      return '<div class="' + colClass + '">' +
+        '<div class="kpi-card d-flex align-items-center gap-3">' +
+          '<div class="kpi-icon ' + k.bg + '"><i class="bi ' + k.icon + '"></i></div>' +
+          '<div>' +
+            '<div class="kpi-value">' + k.val + '</div>' +
+            '<div class="kpi-label">' + App.escapeHtml(k.label) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function getInstName(data, instId) {
     var inst = (data.institutions || []).find(function (i) { return i.id === instId; });
     return inst ? inst.name : instId;
@@ -95,6 +110,25 @@
       return list;
     }
 
+    function getFilteredTicketPairs(data) {
+      var slaList = getScopedTickets(data).map(function (t) { return { t: t, sla: computeTicketSla(t) }; });
+      var q = document.getElementById('tkSearchInput') ? document.getElementById('tkSearchInput').value.toLowerCase() : '';
+      var catF = document.getElementById('tkCatFilter') ? document.getElementById('tkCatFilter').value : '';
+      var stF = document.getElementById('tkStatusFilter') ? document.getElementById('tkStatusFilter').value : '';
+      var prF = document.getElementById('tkPriorityFilter') ? document.getElementById('tkPriorityFilter').value : '';
+
+      return slaList.filter(function (x) {
+        if (catF && x.t.category !== catF) return false;
+        if (stF && x.t.status !== stF) return false;
+        if (prF && x.t.priority !== prF) return false;
+        if (q) {
+          var hay = (x.t.id + ' ' + x.t.subject + ' ' + getInstName(data, x.t.institutionId) + ' ' + x.t.category).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
     function openTicketDetail(ticketId) {
       activeTicketId = ticketId;
       var data = Storage.getData();
@@ -145,7 +179,7 @@
               '<input type="text" id="tkAdminPerson" class="form-control form-control-sm" value="' + App.escapeHtml(t.assignedPerson || '') + '" placeholder="Assign coordinator..."></div>' +
             '<div class="col-md-6 d-flex align-items-end gap-2">' +
               '<button type="button" id="btnTkAdminSave" class="btn btn-sm btn-navy flex-grow-1">Update Ticket</button>' +
-              '<button type="button" id="btnTkEscalate" class="btn btn-sm btn-outline-danger"><i class="bi bi-exclamation-triangle me-1"></i>Escalate</button>' +
+              '<button type="button" id="btnTkEscalate" class="btn btn-sm btn-outline-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Escalate</button>' +
               '<button type="button" id="btnTkClose" class="btn btn-sm btn-outline-success">Close</button>' +
             '</div>' +
           '</div>' +
@@ -186,7 +220,7 @@
               (isAdmin ? '<label class="form-check small mb-0"><input type="checkbox" id="tkCommentInternal" class="form-check-input"> Internal note (hidden from institution)</label>' : '') +
               '<input type="file" id="tkFollowUpFile" class="form-control form-control-sm" style="max-width:220px">' +
             '</div>' +
-            '<button type="button" id="btnTkAddComment" class="btn btn-sm btn-teal"><i class="bi bi-reply me-1"></i>Post Comment</button>' +
+            '<button type="button" id="btnTkAddComment" class="btn btn-sm btn-teal"><i class="bi bi-reply-fill me-1"></i>Post Comment</button>' +
           '</div>' +
         '</div>' : '');
 
@@ -327,18 +361,15 @@
       var slaMetCount = slaList.filter(function (x) { return !x.sla.breached; }).length;
       var slaCompliance = slaList.length ? Math.round((slaMetCount / slaList.length) * 100) : 100;
 
-      var kpiEl = document.getElementById('ticketKpiRow');
-      if (kpiEl) {
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-ticket-perforated-fill"></i></div><div class="kpi-value">' + slaList.length + '</div><div class="kpi-label">Total Tickets</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-primary"><i class="bi bi-folder2-open"></i></div><div class="kpi-value">' + openCount + '</div><div class="kpi-label">Open / Assigned</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-gear-wide-connected"></i></div><div class="kpi-value">' + inProgCount + '</div><div class="kpi-label">In Progress / Escalated</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-check2-circle"></i></div><div class="kpi-value">' + resCount + '</div><div class="kpi-label">Resolved / Closed</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-danger"><i class="bi bi-alarm-fill"></i></div><div class="kpi-value">' + overdueCount + '</div><div class="kpi-label">Overdue / SLA Breached</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-speedometer2"></i></div><div class="kpi-value">' + slaCompliance + '% <small class="fs-6 text-muted">(' + avgResHrs + 'h avg)</small></div><div class="kpi-label">SLA Compliance</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('ticketKpiRow'), 'col-12 col-sm-6 col-lg-4', [
+        { label: 'Total Tickets', val: slaList.length, icon: 'bi-ticket-perforated-fill', bg: 'bg-navy-soft' },
+        { label: 'Open / Assigned', val: openCount, icon: 'bi-folder-fill', bg: 'bg-primary-subtle text-primary' },
+        { label: 'In Progress / Escalated', val: inProgCount, icon: 'bi-gear-wide-connected', bg: 'bg-info-subtle text-info-emphasis' },
+        { label: 'Resolved / Closed', val: resCount, icon: 'bi-check-circle-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Overdue / SLA Breached', val: overdueCount, icon: 'bi-alarm-fill', bg: 'bg-danger-subtle text-danger' },
+        { label: 'SLA Compliance (' + avgResHrs + 'h avg)', val: slaCompliance + '%', icon: 'bi-speedometer2', bg: 'bg-teal-soft' }
+      ]);
 
-      // Charts (if present on page)
       if (document.getElementById('ticketChartCategory')) {
         var catMap = {};
         var priMap = {};
@@ -374,42 +405,26 @@
         });
       }
 
-      // Filter table
-      var q = document.getElementById('tkSearchInput') ? document.getElementById('tkSearchInput').value.toLowerCase() : '';
-      var catF = document.getElementById('tkCatFilter') ? document.getElementById('tkCatFilter').value : '';
-      var stF = document.getElementById('tkStatusFilter') ? document.getElementById('tkStatusFilter').value : '';
-      var prF = document.getElementById('tkPriorityFilter') ? document.getElementById('tkPriorityFilter').value : '';
-
-      var filtered = slaList.filter(function (x) {
-        if (catF && x.t.category !== catF) return false;
-        if (stF && x.t.status !== stF) return false;
-        if (prF && x.t.priority !== prF) return false;
-        if (q) {
-          var hay = (x.t.id + ' ' + x.t.subject + ' ' + getInstName(data, x.t.institutionId) + ' ' + x.t.category).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
-        }
-        return true;
-      });
-
+      var filtered = getFilteredTicketPairs(data);
       var tbody = document.getElementById('ticketTableBody');
       if (tbody) {
         tbody.innerHTML = filtered.length ? filtered.map(function (x) {
           var t = x.t;
           var sla = x.sla;
           var slaBadge = sla.breached
-            ? '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon me-1"></i>SLA Breached</span>'
+            ? '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i>SLA Breached</span>'
             : (sla.isClosed ? '<span class="badge bg-success-subtle text-success">Met (' + formatHours(sla.elapsedHrs) + ')</span>' : '<span class="badge bg-info-subtle text-info-emphasis">' + formatHours(sla.remainingHrs) + ' left</span>');
           return '<tr class="' + (sla.breached ? 'table-danger' : '') + '">' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(t.id) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(t.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(t.subject) + '</div><small class="text-muted">' + (isAdmin ? App.escapeHtml(getInstName(data, t.institutionId)) + ' &bull; ' : '') + App.escapeHtml(t.category) + '</small></td>' +
-            '<td>' + App.statusBadge(t.priority) + '</td>' +
-            '<td>' + App.statusBadge(t.status) + '</td>' +
-            '<td class="small text-nowrap">' + App.escapeHtml(t.assignedPerson || 'Unassigned') + '<div class="text-muted">' + App.escapeHtml(t.assignedDepartment || '-') + '</div></td>' +
+            '<td class="text-nowrap">' + App.statusBadge(t.priority) + '</td>' +
+            '<td class="text-nowrap">' + App.statusBadge(t.status) + '</td>' +
+            '<td class="small text-nowrap"><div class="fw-semibold">' + App.escapeHtml(t.assignedPerson || 'Unassigned') + '</div><div class="text-muted">' + App.escapeHtml(t.assignedDepartment || '-') + '</div></td>' +
             '<td class="small text-nowrap">' + slaBadge + '<div class="text-muted">Target: ' + sla.targetHrs + 'h</div></td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-teal me-1 tk-open-btn" data-id="' + App.escapeHtml(t.id) + '"><i class="bi bi-chat-square-text me-1"></i>Manage / View</button>' +
-              (isAdmin ? '<button type="button" class="btn btn-xs btn-outline-danger tk-del-btn" data-id="' + App.escapeHtml(t.id) + '"><i class="bi bi-trash"></i></button>' : '') +
-            '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-teal tk-open-btn" data-id="' + App.escapeHtml(t.id) + '"><i class="bi bi-chat-square-text-fill"></i>Manage</button>' +
+              (isAdmin ? '<button type="button" class="btn btn-xs btn-outline-danger tk-del-btn" data-id="' + App.escapeHtml(t.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' : '') +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No tickets match the filter.</td></tr>';
 
@@ -489,6 +504,17 @@
       var el = document.getElementById(id);
       if (el) el.addEventListener(id === 'tkSearchInput' ? 'input' : 'change', renderAll);
     });
+
+    var tkCsvBtn = document.getElementById('tkExportCsvBtn');
+    if (tkCsvBtn) {
+      tkCsvBtn.onclick = function () {
+        var data = Storage.getData();
+        var rows = getFilteredTicketPairs(data).map(function (x) {
+          return [x.t.id, getInstName(data, x.t.institutionId), x.t.category, x.t.subject, x.t.priority, x.t.status, x.t.assignedPerson || 'Unassigned', x.sla.targetHrs + 'h', x.sla.breached ? 'Breached' : 'On Track'];
+        });
+        App.exportToCSV('ACBSP_Support_Tickets.csv', ['Ticket ID', 'Institution', 'Category', 'Subject', 'Priority', 'Status', 'Assigned To', 'SLA Target', 'SLA State'], rows);
+      };
+    }
 
     renderAll();
   }
@@ -646,25 +672,21 @@
         }).join('');
       }
 
-      // KPIs
-      var kpiEl = document.getElementById('subKpiRow');
-      if (kpiEl) {
-        var newCnt = subs.filter(function (s) { return s.status === 'New' || s.status === 'Pending Payment'; }).length;
-        var actCnt = subs.filter(function (s) { return s.status === 'Active'; }).length;
-        var expCnt = subs.filter(function (s) { return s.status === 'Expired'; }).length;
-        var renCnt = subs.filter(function (s) { return s.status === 'Renewal Due'; }).length;
-        var revSum = subs.filter(function (s) { return s.paymentStatus === 'Paid'; }).reduce(function (a, s) { return a + (parseFloat(s.amount) || 0); }, 0);
+      var newCnt = subs.filter(function (s) { return s.status === 'New' || s.status === 'Pending Payment'; }).length;
+      var actCnt = subs.filter(function (s) { return s.status === 'Active'; }).length;
+      var expCnt = subs.filter(function (s) { return s.status === 'Expired'; }).length;
+      var renCnt = subs.filter(function (s) { return s.status === 'Renewal Due'; }).length;
+      var revSum = subs.filter(function (s) { return s.paymentStatus === 'Paid'; }).reduce(function (a, s) { return a + (parseFloat(s.amount) || 0); }, 0);
 
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-building-check"></i></div><div class="kpi-value">' + (isAdmin ? (data.institutions || []).length : subs.length) + '</div><div class="kpi-label">' + (isAdmin ? 'Total Institutions' : 'Your Records') + '</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-primary"><i class="bi bi-stars"></i></div><div class="kpi-value">' + newCnt + '</div><div class="kpi-label">New / Pending</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-check-circle-fill"></i></div><div class="kpi-value">' + actCnt + '</div><div class="kpi-label">Active Subscriptions</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-danger"><i class="bi bi-x-circle-fill"></i></div><div class="kpi-value">' + expCnt + '</div><div class="kpi-label">Expired</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-warning"><i class="bi bi-bell-fill"></i></div><div class="kpi-value">' + renCnt + '</div><div class="kpi-label">Renewals Due</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-currency-dollar"></i></div><div class="kpi-value">' + formatMoney(revSum) + '</div><div class="kpi-label">Subscription Revenue</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('subKpiRow'), 'col-12 col-sm-6 col-lg-4', [
+        { label: isAdmin ? 'Total Institutions' : 'Your Subscription Records', val: isAdmin ? (data.institutions || []).length : subs.length, icon: 'bi-building-fill-check', bg: 'bg-navy-soft' },
+        { label: 'New / Pending Payment', val: newCnt, icon: 'bi-stars', bg: 'bg-primary-subtle text-primary' },
+        { label: 'Active Subscriptions', val: actCnt, icon: 'bi-check-circle-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Expired Subscriptions', val: expCnt, icon: 'bi-x-circle-fill', bg: 'bg-danger-subtle text-danger' },
+        { label: 'Renewals Due', val: renCnt, icon: 'bi-bell-fill', bg: 'bg-warning-subtle text-warning-emphasis' },
+        { label: 'Subscription Revenue', val: formatMoney(revSum), icon: 'bi-currency-dollar', bg: 'bg-teal-soft' }
+      ]);
 
-      // 6 Admin Charts
       if (isAdmin && document.getElementById('subChartMonthlyAdd')) {
         var moMap = {};
         var yrAdd = {};
@@ -717,24 +739,23 @@
         });
       }
 
-      // Subscriptions Table
       var tbody = document.getElementById('subTableBody');
       if (tbody) {
         tbody.innerHTML = subs.length ? subs.map(function (s) {
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(s.id) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(s.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(s.institutionName) + '</div><small class="text-muted">' + App.escapeHtml(s.institutionId + ' • ' + (s.country || '')) + '</small></td>' +
-            '<td><div>' + App.escapeHtml(s.planName) + '</div><small class="text-muted">' + App.escapeHtml(s.membershipType) + '</small></td>' +
+            '<td><div class="fw-semibold">' + App.escapeHtml(s.planName) + '</div><small class="text-muted">' + App.escapeHtml(s.membershipType) + '</small></td>' +
             '<td class="small text-nowrap">' + App.escapeHtml(s.startDate + ' to ' + s.endDate) + '<div class="text-muted">Renew: ' + App.escapeHtml(s.renewalDate) + '</div></td>' +
-            '<td class="fw-semibold">' + formatMoney(s.amount) + '<div>' + App.statusBadge(s.paymentStatus) + '</div></td>' +
-            '<td>' + App.statusBadge(s.status) + '</td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 sub-hist-btn" data-id="' + App.escapeHtml(s.id) + '" title="History"><i class="bi bi-clock-history"></i></button>' +
-              (!readOnlyCollege && s.paymentStatus !== 'Paid' ? '<button type="button" class="btn btn-xs btn-teal me-1 sub-pay-btn" data-id="' + App.escapeHtml(s.id) + '">Pay &amp; Activate</button>' : '') +
-              (!readOnlyCollege && (s.status === 'Renewal Due' || s.status === 'Expired' || s.status === 'Active') ? '<button type="button" class="btn btn-xs btn-outline-teal me-1 sub-renew-btn" data-id="' + App.escapeHtml(s.id) + '">Renew</button>' : '') +
-              (isAdmin ? '<button type="button" class="btn btn-xs btn-outline-secondary me-1 sub-edit-btn" data-id="' + App.escapeHtml(s.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger sub-del-btn" data-id="' + App.escapeHtml(s.id) + '"><i class="bi bi-trash"></i></button>' : '') +
-            '</td>' +
+            '<td class="text-end text-nowrap"><div class="fw-bold text-navy">' + formatMoney(s.amount) + '</div><div class="mt-1">' + App.statusBadge(s.paymentStatus) + '</div></td>' +
+            '<td class="text-nowrap">' + App.statusBadge(s.status) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary sub-hist-btn" data-id="' + App.escapeHtml(s.id) + '" title="History"><i class="bi bi-clock-history"></i></button>' +
+              (!readOnlyCollege && s.paymentStatus !== 'Paid' ? '<button type="button" class="btn btn-xs btn-teal sub-pay-btn" data-id="' + App.escapeHtml(s.id) + '">Pay</button>' : '') +
+              (!readOnlyCollege && (s.status === 'Renewal Due' || s.status === 'Expired' || s.status === 'Active') ? '<button type="button" class="btn btn-xs btn-outline-teal sub-renew-btn" data-id="' + App.escapeHtml(s.id) + '">Renew</button>' : '') +
+              (isAdmin ? '<button type="button" class="btn btn-xs btn-outline-secondary sub-edit-btn" data-id="' + App.escapeHtml(s.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger sub-del-btn" data-id="' + App.escapeHtml(s.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' : '') +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No subscription records match your filter.</td></tr>';
 
@@ -769,12 +790,11 @@
         });
       }
 
-      // Plans Cards / Table
       var plansBody = document.getElementById('subPlansGrid');
       if (plansBody) {
         plansBody.innerHTML = plans.map(function (p) {
           return '<div class="col-md-6 col-xl-3"><div class="enterprise-card h-100">' +
-            '<div class="card-header d-flex justify-content-between align-items-center"><span>' + App.escapeHtml(p.name) + '</span>' + App.statusBadge(p.status) + '</div>' +
+            '<div class="card-header d-flex justify-content-between align-items-center gap-2"><span class="text-truncate">' + App.escapeHtml(p.name) + '</span>' + App.statusBadge(p.status) + '</div>' +
             '<div class="card-body d-flex flex-column justify-content-between">' +
               '<div>' +
                 '<div class="fs-4 fw-bold text-navy mb-1">' + formatMoney(p.annualFee) + ' <small class="fs-6 text-muted fw-normal">/ ' + p.durationMonths + 'm</small></div>' +
@@ -782,9 +802,9 @@
                 '<p class="small text-muted mb-3">' + App.escapeHtml(p.features) + '</p>' +
               '</div>' +
               (isAdmin ? '<div class="d-flex gap-2">' +
-                '<button type="button" class="btn btn-xs btn-outline-primary flex-grow-1 plan-edit-btn" data-id="' + App.escapeHtml(p.id) + '">Edit</button>' +
+                '<button type="button" class="btn btn-xs btn-outline-primary flex-grow-1 plan-edit-btn" data-id="' + App.escapeHtml(p.id) + '"><i class="bi bi-pencil-fill"></i>Edit</button>' +
                 '<button type="button" class="btn btn-xs btn-outline-secondary plan-toggle-btn" data-id="' + App.escapeHtml(p.id) + '">' + (p.status === 'Active' ? 'Deactivate' : 'Activate') + '</button>' +
-              '</div>' : (!readOnlyCollege ? '<button type="button" class="btn btn-xs btn-outline-teal w-100 col-req-plan" data-id="' + App.escapeHtml(p.id) + '">Subscribe / Upgrade (Sim)</button>' : '')) +
+              '</div>' : (!readOnlyCollege ? '<button type="button" class="btn btn-xs btn-outline-teal w-100 col-req-plan" data-id="' + App.escapeHtml(p.id) + '"><i class="bi bi-plus-circle-fill"></i>Subscribe / Upgrade (Sim)</button>' : '')) +
             '</div>' +
           '</div></div>';
         }).join('');
@@ -832,7 +852,7 @@
                   history: [{ date: today, action: 'Institution selected ' + p.name }]
                 });
               });
-              App.showToast('Subscription record generated. Click "Pay & Activate" to settle.', 'success');
+              App.showToast('Subscription record generated. Click "Pay" to settle.', 'success');
               renderAll();
             }, 'btn-teal');
           };
@@ -920,6 +940,27 @@
     var subCountryIn = document.getElementById('subFilterCountry');
     if (subCountryIn && App.initSearchableCountry) App.initSearchableCountry(subCountryIn, renderAll);
 
+    var subResetBtn = document.getElementById('subFilterResetBtn');
+    if (subResetBtn) {
+      subResetBtn.onclick = function () {
+        ['subSearchInput', 'subFilterYear', 'subFilterCountry', 'subFilterPlan', 'subFilterStatus', 'subFilterDateFrom', 'subFilterDateTo'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        renderAll();
+      };
+    }
+
+    var subCsvBtn = document.getElementById('subExportCsvBtn');
+    if (subCsvBtn) {
+      subCsvBtn.onclick = function () {
+        var rows = getFilteredSubs(Storage.getData()).map(function (s) {
+          return [s.id, s.institutionName, s.country, s.planName, s.membershipType, s.startDate, s.endDate, s.renewalDate, s.amount, s.paymentStatus, s.status];
+        });
+        App.exportToCSV('ACBSP_Subscriptions.csv', ['Sub ID', 'Institution', 'Country', 'Plan', 'Type', 'Start Date', 'End Date', 'Renewal Date', 'Amount', 'Payment Status', 'Status'], rows);
+      };
+    }
+
     renderAll();
   }
 
@@ -980,12 +1021,21 @@
       var fin = data.finance || { financialYears: [], activeFY: 'FY 2026-2027', revenues: [], budgets: [], expenses: [], reimbursements: [] };
       populateFYSelects(data);
 
-      var revenues = (fin.revenues || []).filter(function (r) { return matchesFilter(r.financialYear, r.date); });
-      var budgets = (fin.budgets || []).filter(function (b) { return !fyFilter || !fyFilter.value || b.financialYear === fyFilter.value; });
-      var expenses = (fin.expenses || []).filter(function (e) { return matchesFilter(e.financialYear, e.date); });
-      var reims = (fin.reimbursements || []).filter(function (r) { return matchesFilter(r.financialYear, r.expenseDate); });
+      var revQ = document.getElementById('finRevSearch') ? document.getElementById('finRevSearch').value.trim().toLowerCase() : '';
+      var expQ = document.getElementById('finExpSearch') ? document.getElementById('finExpSearch').value.trim().toLowerCase() : '';
+      var reimQ = document.getElementById('finReimSearch') ? document.getElementById('finReimSearch').value.trim().toLowerCase() : '';
 
-      // Calculate Actual Expense per Budget Head dynamically
+      var revenues = (fin.revenues || []).filter(function (r) {
+        return matchesFilter(r.financialYear, r.date) && (!revQ || (r.id + ' ' + r.institutionName + ' ' + r.category + ' ' + r.refNo).toLowerCase().indexOf(revQ) !== -1);
+      });
+      var budgets = (fin.budgets || []).filter(function (b) { return !fyFilter || !fyFilter.value || b.financialYear === fyFilter.value; });
+      var expenses = (fin.expenses || []).filter(function (e) {
+        return matchesFilter(e.financialYear, e.date) && (!expQ || (e.id + ' ' + e.head + ' ' + e.description + ' ' + e.requestedBy).toLowerCase().indexOf(expQ) !== -1);
+      });
+      var reims = (fin.reimbursements || []).filter(function (r) {
+        return matchesFilter(r.financialYear, r.expenseDate) && (!reimQ || (r.id + ' ' + r.applicantName + ' ' + r.category + ' ' + r.refLabel).toLowerCase().indexOf(reimQ) !== -1);
+      });
+
       var budgetRows = budgets.map(function (b) {
         var cap = parseFloat(b.revised) > 0 ? parseFloat(b.revised) : parseFloat(b.allocated) || 0;
         var actualExp = (fin.expenses || []).filter(function (e) {
@@ -996,7 +1046,6 @@
         return { b: b, cap: cap, actual: actualExp, available: avail, pct: pct };
       });
 
-      // 10 KPIs
       var totalRev = revenues.filter(function (r) { return r.status === 'Paid'; }).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
       var subRev = revenues.filter(function (r) { return r.status === 'Paid' && (r.category === 'Subscription Revenue' || r.category === 'Membership Revenue'); }).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
       var inspRev = revenues.filter(function (r) { return r.status === 'Paid' && r.category === 'Inspection Revenue'; }).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
@@ -1008,22 +1057,19 @@
       var appReim = reims.filter(function (r) { return r.approvalStatus === 'Approved' || r.paymentStatus === 'Paid'; }).reduce(function (s, r) { return s + (parseFloat(r.approvedAmount) || parseFloat(r.claimedAmount) || 0); }, 0);
       var netOp = totalRev - (totalExp + appReim);
 
-      var kpiEl = document.getElementById('finKpiRow');
-      if (kpiEl) {
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-cash-stack"></i></div><div class="kpi-value">' + formatMoney(totalRev) + '</div><div class="kpi-label">Total Revenue (Paid)</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-award"></i></div><div class="kpi-value">' + formatMoney(subRev) + '</div><div class="kpi-label">Subscription Revenue</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-camera-video"></i></div><div class="kpi-value">' + formatMoney(inspRev) + '</div><div class="kpi-label">Inspection Revenue</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-danger"><i class="bi bi-receipt"></i></div><div class="kpi-value">' + formatMoney(totalExp) + '</div><div class="kpi-label">Total Expenses</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-piggy-bank"></i></div><div class="kpi-value">' + formatMoney(totalBud) + '</div><div class="kpi-label">Total Budget</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-warning"><i class="bi bi-graph-up"></i></div><div class="kpi-value">' + formatMoney(budUtil) + '</div><div class="kpi-label">Budget Utilized</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-primary"><i class="bi bi-wallet2"></i></div><div class="kpi-value">' + formatMoney(budAvail) + '</div><div class="kpi-label">Available Budget</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-warning"><i class="bi bi-hourglass-split"></i></div><div class="kpi-value">' + formatMoney(pendReim) + '</div><div class="kpi-label">Pending Reimb.</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-check2-all"></i></div><div class="kpi-value">' + formatMoney(appReim) + '</div><div class="kpi-label">Approved Reimb.</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon ' + (netOp >= 0 ? 'text-success' : 'text-danger') + '"><i class="bi bi-calculator"></i></div><div class="kpi-value">' + formatMoney(netOp) + '</div><div class="kpi-label">Net Operating Balance</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('finKpiRow'), 'col', [
+        { label: 'Total Revenue (Paid)', val: formatMoney(totalRev), icon: 'bi-cash-stack', bg: 'bg-success-subtle text-success' },
+        { label: 'Subscription Revenue', val: formatMoney(subRev), icon: 'bi-award-fill', bg: 'bg-teal-soft' },
+        { label: 'Inspection Revenue', val: formatMoney(inspRev), icon: 'bi-camera-video-fill', bg: 'bg-info-subtle text-info-emphasis' },
+        { label: 'Total Expenses', val: formatMoney(totalExp), icon: 'bi-receipt-cutoff', bg: 'bg-danger-subtle text-danger' },
+        { label: 'Total Budget', val: formatMoney(totalBud), icon: 'bi-piggy-bank-fill', bg: 'bg-navy-soft' },
+        { label: 'Budget Utilized', val: formatMoney(budUtil), icon: 'bi-graph-up-arrow', bg: 'bg-warning-subtle text-warning-emphasis' },
+        { label: 'Available Budget', val: formatMoney(budAvail), icon: 'bi-wallet-fill', bg: 'bg-primary-subtle text-primary' },
+        { label: 'Pending Reimb.', val: formatMoney(pendReim), icon: 'bi-hourglass-split', bg: 'bg-warning-subtle text-warning-emphasis' },
+        { label: 'Approved Reimb.', val: formatMoney(appReim), icon: 'bi-check-circle-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Net Operating Balance', val: formatMoney(netOp), icon: 'bi-calculator-fill', bg: netOp >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }
+      ]);
 
-      // 7 Dynamic Charts
       if (document.getElementById('finChartRevExpFY')) {
         var fysAll = fin.financialYears || ['FY 2025-2026', 'FY 2026-2027', 'FY 2027-2028'];
         renderChart('finChartRevExpFY', {
@@ -1091,21 +1137,20 @@
         });
       }
 
-      // A. Revenue Table
       var revBody = document.getElementById('finRevenueBody');
       if (revBody) {
         revBody.innerHTML = revenues.length ? revenues.map(function (r) {
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(r.id) + '</td>' +
-            '<td>' + App.escapeHtml(r.institutionName) + '<div class="small text-muted">' + App.escapeHtml(r.financialYear) + '</div></td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(r.id) + '</td>' +
+            '<td><div class="fw-semibold">' + App.escapeHtml(r.institutionName) + '</div><small class="text-muted">' + App.escapeHtml(r.financialYear) + '</small></td>' +
             '<td>' + App.escapeHtml(r.category) + '</td>' +
             '<td class="text-nowrap small">' + App.escapeHtml(r.date) + '<div class="text-muted">' + App.escapeHtml(r.method + ' / ' + r.refNo) + '</div></td>' +
-            '<td class="fw-bold text-success">' + formatMoney(r.amount) + '</td>' +
-            '<td>' + App.statusBadge(r.status) + '</td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 fin-rev-edit" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger fin-rev-del" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td class="text-end text-nowrap fw-bold text-success">' + formatMoney(r.amount) + '</td>' +
+            '<td class="text-nowrap">' + App.statusBadge(r.status) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary fin-rev-edit" data-id="' + App.escapeHtml(r.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger fin-rev-del" data-id="' + App.escapeHtml(r.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No revenue records for this period.</td></tr>';
 
@@ -1124,7 +1169,6 @@
         });
       }
 
-      // B. Budget Table
       var budBody = document.getElementById('finBudgetBody');
       if (budBody) {
         budBody.innerHTML = budgetRows.length ? budgetRows.map(function (x) {
@@ -1132,15 +1176,15 @@
           var barClass = x.pct > 95 ? 'bg-danger' : x.pct > 75 ? 'bg-warning' : 'bg-teal';
           return '<tr>' +
             '<td class="fw-semibold">' + App.escapeHtml(b.head) + '<div class="small text-muted">' + App.escapeHtml(b.financialYear) + '</div></td>' +
-            '<td>' + formatMoney(b.allocated) + '</td>' +
-            '<td class="fw-semibold">' + formatMoney(b.revised) + '</td>' +
-            '<td class="text-danger fw-semibold">' + formatMoney(x.actual) + '</td>' +
-            '<td class="' + (x.available >= 0 ? 'text-success' : 'text-danger') + ' fw-semibold">' + formatMoney(x.available) + '</td>' +
-            '<td style="min-width:140px"><div class="d-flex justify-content-between small mb-1"><span>' + x.pct + '%</span></div><div class="progress" style="height:6px;"><div class="progress-bar ' + barClass + '" style="width:' + Math.min(100, x.pct) + '%"></div></div></td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 fin-bud-edit" data-id="' + App.escapeHtml(b.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger fin-bud-del" data-id="' + App.escapeHtml(b.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td class="text-end text-nowrap">' + formatMoney(b.allocated) + '</td>' +
+            '<td class="text-end text-nowrap fw-semibold">' + formatMoney(b.revised) + '</td>' +
+            '<td class="text-end text-nowrap text-danger fw-semibold">' + formatMoney(x.actual) + '</td>' +
+            '<td class="text-end text-nowrap ' + (x.available >= 0 ? 'text-success' : 'text-danger') + ' fw-semibold">' + formatMoney(x.available) + '</td>' +
+            '<td style="min-width:140px"><div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">' + x.pct + '%</span></div><div class="progress" style="height:6px;"><div class="progress-bar ' + barClass + '" style="width:' + Math.min(100, x.pct) + '%"></div></div></td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary fin-bud-edit" data-id="' + App.escapeHtml(b.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger fin-bud-del" data-id="' + App.escapeHtml(b.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No budgets allocated for this financial year.</td></tr>';
 
@@ -1159,28 +1203,27 @@
         });
       }
 
-      // C. Expenses Table
       var expBody = document.getElementById('finExpenseBody');
       if (expBody) {
         expBody.innerHTML = expenses.length ? expenses.map(function (e) {
           var nextBtn = '';
           if (e.workflowStatus === 'Draft' || e.workflowStatus === 'Submitted' || e.workflowStatus === 'Under Review') {
-            nextBtn = '<button type="button" class="btn btn-xs btn-outline-success me-1 fin-exp-act" data-act="Approved" data-id="' + App.escapeHtml(e.id) + '">Approve</button>' +
-                      '<button type="button" class="btn btn-xs btn-outline-danger me-1 fin-exp-act" data-act="Rejected" data-id="' + App.escapeHtml(e.id) + '">Reject</button>';
+            nextBtn = '<button type="button" class="btn btn-xs btn-outline-success fin-exp-act" data-act="Approved" data-id="' + App.escapeHtml(e.id) + '">Approve</button>' +
+                      '<button type="button" class="btn btn-xs btn-outline-danger fin-exp-act" data-act="Rejected" data-id="' + App.escapeHtml(e.id) + '">Reject</button>';
           } else if (e.workflowStatus === 'Approved') {
-            nextBtn = '<button type="button" class="btn btn-xs btn-teal me-1 fin-exp-act" data-act="Paid" data-id="' + App.escapeHtml(e.id) + '">Mark Paid</button>';
+            nextBtn = '<button type="button" class="btn btn-xs btn-teal fin-exp-act" data-act="Paid" data-id="' + App.escapeHtml(e.id) + '">Mark Paid</button>';
           }
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(e.id) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(e.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(e.head) + '</div><small class="text-muted">' + App.escapeHtml(e.description) + '</small></td>' +
-            '<td class="small">' + App.escapeHtml(e.date) + '<div class="text-muted">' + App.escapeHtml(e.financialYear) + '</div></td>' +
+            '<td class="small text-nowrap">' + App.escapeHtml(e.date) + '<div class="text-muted">' + App.escapeHtml(e.financialYear) + '</div></td>' +
             '<td class="small">' + App.escapeHtml(e.requestedBy) + '<div class="text-muted">App: ' + App.escapeHtml(e.approvedBy || '-') + '</div></td>' +
-            '<td class="fw-bold">' + formatMoney(e.amount) + '</td>' +
-            '<td>' + App.statusBadge(e.workflowStatus) + '<div class="small mt-1">' + App.statusBadge(e.paymentStatus) + '</div></td>' +
-            '<td class="text-end text-nowrap">' + nextBtn +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 fin-exp-edit" data-id="' + App.escapeHtml(e.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger fin-exp-del" data-id="' + App.escapeHtml(e.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td class="text-end text-nowrap fw-bold">' + formatMoney(e.amount) + '</td>' +
+            '<td class="text-nowrap">' + App.statusBadge(e.workflowStatus) + '<div class="mt-1">' + App.statusBadge(e.paymentStatus) + '</div></td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' + nextBtn +
+              '<button type="button" class="btn btn-xs btn-outline-primary fin-exp-edit" data-id="' + App.escapeHtml(e.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger fin-exp-del" data-id="' + App.escapeHtml(e.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No expenses found.</td></tr>';
 
@@ -1217,27 +1260,26 @@
         });
       }
 
-      // D. Reimbursements Table
       var reimBody = document.getElementById('finReimbBody');
       if (reimBody) {
         reimBody.innerHTML = reims.length ? reims.map(function (r) {
           var nextBtn = '';
           if (r.approvalStatus === 'Submitted' || r.approvalStatus === 'Verification') {
-            nextBtn = '<button type="button" class="btn btn-xs btn-outline-success me-1 fin-reim-act" data-act="Approved" data-id="' + App.escapeHtml(r.id) + '">Approve</button>' +
-                      '<button type="button" class="btn btn-xs btn-outline-danger me-1 fin-reim-act" data-act="Rejected" data-id="' + App.escapeHtml(r.id) + '">Reject</button>';
+            nextBtn = '<button type="button" class="btn btn-xs btn-outline-success fin-reim-act" data-act="Approved" data-id="' + App.escapeHtml(r.id) + '">Approve</button>' +
+                      '<button type="button" class="btn btn-xs btn-outline-danger fin-reim-act" data-act="Rejected" data-id="' + App.escapeHtml(r.id) + '">Reject</button>';
           } else if (r.approvalStatus === 'Approved' && r.paymentStatus !== 'Paid') {
-            nextBtn = '<button type="button" class="btn btn-xs btn-teal me-1 fin-reim-act" data-act="Paid" data-id="' + App.escapeHtml(r.id) + '">Settle Paid</button>';
+            nextBtn = '<button type="button" class="btn btn-xs btn-teal fin-reim-act" data-act="Paid" data-id="' + App.escapeHtml(r.id) + '">Settle Paid</button>';
           }
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(r.id) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(r.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(r.applicantName) + '</div><small class="text-muted">' + App.escapeHtml(r.applicantType + ' • ' + r.refLabel) + '</small></td>' +
-            '<td>' + App.escapeHtml(r.category) + '<div class="small text-muted">' + App.escapeHtml(r.expenseDate + ' (' + (r.billsRef || 'No bill') + ')') + '</div></td>' +
-            '<td class="small">Claimed: <strong>' + formatMoney(r.claimedAmount) + '</strong><div class="text-success">Approved: ' + formatMoney(r.approvedAmount) + '</div></td>' +
-            '<td>' + App.statusBadge(r.approvalStatus) + '<div class="small mt-1">' + App.statusBadge(r.paymentStatus) + '</div></td>' +
-            '<td class="text-end text-nowrap">' + nextBtn +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 fin-reim-edit" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger fin-reim-del" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td><div>' + App.escapeHtml(r.category) + '</div><div class="small text-muted">' + App.escapeHtml(r.expenseDate + ' (' + (r.billsRef || 'No bill') + ')') + '</div></td>' +
+            '<td class="text-end text-nowrap small">Claimed: <strong>' + formatMoney(r.claimedAmount) + '</strong><div class="text-success">Approved: ' + formatMoney(r.approvedAmount) + '</div></td>' +
+            '<td class="text-nowrap">' + App.statusBadge(r.approvalStatus) + '<div class="mt-1">' + App.statusBadge(r.paymentStatus) + '</div></td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' + nextBtn +
+              '<button type="button" class="btn btn-xs btn-outline-primary fin-reim-edit" data-id="' + App.escapeHtml(r.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger fin-reim-del" data-id="' + App.escapeHtml(r.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">No reimbursements found.</td></tr>';
 
@@ -1277,7 +1319,6 @@
         });
       }
 
-      // Financial Years list in modal
       var fyListEl = document.getElementById('finFyList');
       if (fyListEl) {
         fyListEl.innerHTML = (fin.financialYears || []).map(function (fy) {
@@ -1519,9 +1560,56 @@
       };
     }
 
+    ['finRevSearch', 'finExpSearch', 'finReimSearch'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderAll);
+    });
     [fyFilter, dtFrom, dtTo].forEach(function (el) {
       if (el) el.addEventListener('change', renderAll);
     });
+
+    var finRevCsv = document.getElementById('finRevExportBtn');
+    if (finRevCsv) {
+      finRevCsv.onclick = function () {
+        var fin = Storage.getData().finance || {};
+        var rows = (fin.revenues || []).map(function (r) {
+          return [r.id, r.institutionName, r.financialYear, r.category, r.date, r.method, r.refNo, r.amount, r.status];
+        });
+        App.exportToCSV('ACBSP_Finance_Revenue.csv', ['TXN ID', 'Institution', 'FY', 'Category', 'Date', 'Method', 'Ref', 'Amount', 'Status'], rows);
+      };
+    }
+    var finBudCsv = document.getElementById('finBudExportBtn');
+    if (finBudCsv) {
+      finBudCsv.onclick = function () {
+        var fin = Storage.getData().finance || {};
+        var rows = (fin.budgets || []).map(function (b) {
+          var act = (fin.expenses || []).filter(function (e) { return e.financialYear === b.financialYear && e.head === b.head && e.workflowStatus !== 'Rejected'; }).reduce(function (s, e) { return s + (parseFloat(e.amount) || 0); }, 0);
+          var cap = parseFloat(b.revised) || parseFloat(b.allocated) || 0;
+          return [b.financialYear, b.head, b.allocated, b.revised, act, cap - act];
+        });
+        App.exportToCSV('ACBSP_Finance_Budgets.csv', ['FY', 'Budget Head', 'Allocated', 'Revised', 'Actual Expense', 'Available'], rows);
+      };
+    }
+    var finExpCsv = document.getElementById('finExpExportBtn');
+    if (finExpCsv) {
+      finExpCsv.onclick = function () {
+        var fin = Storage.getData().finance || {};
+        var rows = (fin.expenses || []).map(function (e) {
+          return [e.id, e.financialYear, e.date, e.head, e.description, e.requestedBy, e.amount, e.workflowStatus, e.paymentStatus];
+        });
+        App.exportToCSV('ACBSP_Finance_Expenses.csv', ['Expense ID', 'FY', 'Date', 'Head', 'Description', 'Requested By', 'Amount', 'Workflow', 'Payment'], rows);
+      };
+    }
+    var finReimCsv = document.getElementById('finReimExportBtn');
+    if (finReimCsv) {
+      finReimCsv.onclick = function () {
+        var fin = Storage.getData().finance || {};
+        var rows = (fin.reimbursements || []).map(function (r) {
+          return [r.id, r.applicantName, r.applicantType, r.refLabel, r.financialYear, r.category, r.expenseDate, r.claimedAmount, r.approvedAmount, r.approvalStatus, r.paymentStatus];
+        });
+        App.exportToCSV('ACBSP_Finance_Reimbursements.csv', ['Claim ID', 'Applicant', 'Type', 'Reference', 'FY', 'Category', 'Date', 'Claimed', 'Approved', 'Approval', 'Payment'], rows);
+      };
+    }
 
     renderAll();
   }

@@ -18,37 +18,48 @@
         <div class="page-header" id="pageHeaderSlot"></div>
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div class="small text-muted"><i class="bi bi-card-checklist text-teal me-1"></i>Manage institutional membership tiers, subscription renewals, simulated payments, and revenue analytics.</div>
-          <div class="d-flex gap-2">
-            <button type="button" id="btnOpenNewPlanModal" class="btn btn-sm btn-outline-navy"><i class="bi bi-sliders me-1"></i>Create Plan</button>
-            <button type="button" id="btnOpenNewSubModal" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i>Add Institution Subscription</button>
+          <div class="small text-muted"><i class="bi bi-credit-card-2-front-fill text-teal me-1"></i>Manage institutional membership tiers, subscription renewals, simulated payments, and revenue analytics.</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="subExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Export CSV</button>
+            <button type="button" id="btnOpenNewPlanModal" class="btn btn-sm btn-outline-navy"><i class="bi bi-sliders2 me-1"></i>Create Plan</button>
+            <button type="button" id="btnOpenNewSubModal" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle-fill me-1"></i>Add Institution Subscription</button>
           </div>
         </div>
 
         <div class="row g-3 mb-3" id="subKpiRow"></div>
 
         <!-- Configurable Plans -->
-        <h6 class="fw-bold text-navy mb-2">Configurable Membership &amp; Subscription Plans</h6>
+        <h6 class="fw-bold text-navy mb-2"><i class="bi bi-award-fill text-teal me-2"></i>Configurable Membership &amp; Subscription Plans</h6>
         <div class="row g-3 mb-3" id="subPlansGrid"></div>
 
         <!-- 6 Charts -->
         <div class="row g-3 mb-3">
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">New Institution Additions by Month</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartMonthlyAdd"></canvas></div></div></div></div>
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">New Institution Additions by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartYearlyAdd"></canvas></div></div></div></div>
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Subscription Revenue by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartRevenueYear"></canvas></div></div></div></div>
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Active vs Expired Subscriptions</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartActiveExp"></canvas></div></div></div></div>
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Country-Wise Subscription Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartCountry"></canvas></div></div></div></div>
-          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Subscription Plan Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartPlan"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-up-arrow text-teal me-2"></i>New Institution Additions by Month</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartMonthlyAdd"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-navy me-2"></i>New Institution Additions by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartYearlyAdd"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-currency-dollar text-success me-2"></i>Subscription Revenue by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartRevenueYear"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>Active vs Expired Subscriptions</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartActiveExp"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-globe-americas text-navy me-2"></i>Country-Wise Subscription Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartCountry"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-navy me-2"></i>Subscription Plan Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartPlan"></canvas></div></div></div></div>
         </div>
 
-        <!-- Filters & Table -->
-        <div class="enterprise-card">
-          <div class="card-header">
+        <!-- Dedicated Filter Card -->
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-3">
             <div class="row g-2 align-items-end">
-              <div class="col-md-2"><input type="text" id="subSearchInput" class="form-control form-control-sm" placeholder="Search institution..."></div>
-              <div class="col-md-2"><input type="text" id="subFilterCountry" class="form-control form-control-sm" placeholder="Country (search)"></div>
-              <div class="col-md-2"><select id="subFilterPlan" class="form-select form-select-sm"><option value="">All Plans</option></select></div>
               <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Search Institution</label>
+                <input type="text" id="subSearchInput" class="form-control form-control-sm" placeholder="Name, ID, plan...">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Country (Searchable)</label>
+                <input type="text" id="subFilterCountry" class="form-control form-control-sm" placeholder="All Countries">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Plan</label>
+                <select id="subFilterPlan" class="form-select form-select-sm"><option value="">All Plans</option></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Status</label>
                 <select id="subFilterStatus" class="form-select form-select-sm">
                   <option value="">All Statuses</option>
                   <option value="New">New</option>
@@ -61,30 +72,42 @@
                 </select>
               </div>
               <div class="col-md-1">
+                <label class="form-label small fw-semibold mb-1">Year</label>
                 <select id="subFilterYear" class="form-select form-select-sm">
-                  <option value="">Year</option>
+                  <option value="">All</option>
                   <option value="2024">2024</option>
                   <option value="2025">2025</option>
                   <option value="2026">2026</option>
                   <option value="2027">2027</option>
                 </select>
               </div>
-              <div class="col-md-3 d-flex gap-1">
-                <input type="date" id="subFilterDateFrom" class="form-control form-control-sm" title="Start From">
-                <input type="date" id="subFilterDateTo" class="form-control form-control-sm" title="Start To">
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Start Date Range</label>
+                <div class="d-flex gap-1">
+                  <input type="date" id="subFilterDateFrom" class="form-control form-control-sm" title="Start From">
+                  <input type="date" id="subFilterDateTo" class="form-control form-control-sm" title="Start To">
+                </div>
+              </div>
+              <div class="col-md-1">
+                <button type="button" id="subFilterResetBtn" class="btn btn-sm btn-outline-secondary w-100" title="Reset Filters"><i class="bi bi-arrow-counterclockwise"></i></button>
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Subscriptions Table -->
+        <div class="enterprise-card">
+          <div class="card-header"><i class="bi bi-table text-navy me-2"></i>Institution Subscriptions &amp; Renewal Ledger</div>
           <div class="card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover mb-0">
+              <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Sub ID</th>
                     <th>Institution</th>
                     <th>Plan &amp; Membership</th>
                     <th>Validity &amp; Renewal</th>
-                    <th>Amount &amp; Payment</th>
+                    <th class="text-end">Amount &amp; Payment</th>
                     <th>Status</th>
                     <th class="text-end">Actions</th>
                   </tr>
@@ -100,9 +123,9 @@
 
   <!-- Subscription Modal -->
   <div class="modal fade" id="subRecordModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title" id="subRecordModalTitle">Institution Subscription</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="subRecordModalTitle">Institution Subscription</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="subRecordForm">
           <div class="modal-body">
             <input type="hidden" id="subEditId">
@@ -131,9 +154,9 @@
 
   <!-- Plan Modal -->
   <div class="modal fade" id="subPlanModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title" id="subPlanModalTitle">Subscription Plan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="subPlanModalTitle">Subscription Plan</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
         <form id="subPlanForm">
           <div class="modal-body">
             <input type="hidden" id="planEditId">

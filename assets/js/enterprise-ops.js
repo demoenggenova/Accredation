@@ -12,24 +12,34 @@
   'use strict';
 
   var Storage = window.AccredPortal.Storage;
-  var Auth = window.AccredPortal.Auth;
   var App = window.AccredPortal.App;
 
   var chartRegistry = {};
 
-  function destroyChart(id) {
-    if (chartRegistry[id]) {
-      try { chartRegistry[id].destroy(); } catch (e) {}
-      delete chartRegistry[id];
-    }
-  }
-
   function renderChart(canvasId, config) {
     var el = document.getElementById(canvasId);
     if (!el || typeof window.Chart === 'undefined') return null;
-    destroyChart(canvasId);
+    if (chartRegistry[canvasId]) {
+      try { chartRegistry[canvasId].destroy(); } catch (e) {}
+      delete chartRegistry[canvasId];
+    }
     chartRegistry[canvasId] = new window.Chart(el.getContext('2d'), config);
     return chartRegistry[canvasId];
+  }
+
+  function renderKpiCards(containerEl, colClass, items) {
+    if (!containerEl) return;
+    containerEl.innerHTML = items.map(function (k) {
+      return '<div class="' + colClass + '">' +
+        '<div class="kpi-card d-flex align-items-center gap-3">' +
+          '<div class="kpi-icon ' + k.bg + '"><i class="bi ' + k.icon + '"></i></div>' +
+          '<div>' +
+            '<div class="kpi-value">' + k.val + '</div>' +
+            '<div class="kpi-label">' + App.escapeHtml(k.label) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
   }
 
   function getInstName(data, instId) {
@@ -128,9 +138,7 @@
         }
       }
       refreshApps();
-      if (instSel) {
-        instSel.onchange = refreshApps;
-      }
+      if (instSel) instSel.onchange = refreshApps;
       if (panelBox) {
         var picked = selectedMembers || [];
         panelBox.innerHTML = (data.reviewers || []).map(function (rev) {
@@ -199,7 +207,7 @@
 
       if (!visible.length) {
         wsSel.innerHTML = '<option value="">No inspections available</option>';
-        wsBody.innerHTML = '<div class="empty-state py-5"><i class="bi bi-camera-video"></i><p>No virtual inspections assigned.</p></div>';
+        wsBody.innerHTML = '<div class="empty-state py-5"><i class="bi bi-camera-video-fill"></i><p>No virtual inspections assigned.</p></div>';
         return;
       }
 
@@ -232,9 +240,10 @@
           '<td class="fw-semibold text-nowrap">' + App.escapeHtml(ag.time) + '</td>' +
           '<td>' + App.escapeHtml(ag.session) + '</td>' +
           '<td>' + App.escapeHtml(ag.lead) + '</td>' +
-          '<td>' + App.statusBadge(ag.status || 'Scheduled') + '</td>' +
-          '<td class="text-end">' +
+          '<td class="text-nowrap">' + App.statusBadge(ag.status || 'Scheduled') + '</td>' +
+          '<td class="text-end text-nowrap">' +
             '<button type="button" class="btn btn-xs btn-outline-teal vi-toggle-agenda" data-idx="' + idx + '">' +
+              '<i class="bi ' + (ag.status === 'Completed' ? 'bi-arrow-counterclockwise' : 'bi-check-circle-fill') + '"></i>' +
               (ag.status === 'Completed' ? 'Reopen' : 'Mark Done') +
             '</button>' +
           '</td>' +
@@ -246,11 +255,11 @@
         var obs = obsMap[cr.id] || {};
         var matchingDocs = docs.filter(function (d) { return d.criterionId === cr.id; });
         var docChips = matchingDocs.length ? matchingDocs.map(function (d) {
-          return '<button type="button" class="btn btn-xs btn-outline-secondary me-1 mb-1 vi-preview-doc" data-docid="' + App.escapeHtml(d.id) + '">' +
-            '<i class="bi bi-file-earmark-text me-1"></i>' + App.escapeHtml(d.name) + '</button>';
+          return '<button type="button" class="evidence-chip vi-preview-doc me-1 mb-1" data-docid="' + App.escapeHtml(d.id) + '">' +
+            '<i class="bi bi-file-earmark-text-fill text-teal"></i>' + App.escapeHtml(d.name) + '</button>';
         }).join('') : '<span class="text-muted small">No direct file mapped</span>';
 
-        return '<div class="border rounded p-3 mb-2 bg-white">' +
+        return '<div class="workspace-section-box mb-2 bg-white">' +
           '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
             '<div><span class="badge bg-navy text-white me-2">' + App.escapeHtml(cr.code) + '</span><strong>' + App.escapeHtml(cr.name) + '</strong></div>' +
             '<div class="d-flex align-items-center gap-2">' +
@@ -265,23 +274,21 @@
           '</div>' +
           '<div class="d-flex justify-content-between align-items-center mt-2">' +
             '<small class="text-muted">' + (obs.updatedAt ? ('Saved by ' + App.escapeHtml(obs.updatedBy) + ' on ' + App.escapeHtml(obs.updatedAt)) : 'Not yet evaluated in this virtual visit') + '</small>' +
-            '<button type="button" class="btn btn-sm btn-teal vi-save-cr" data-crid="' + App.escapeHtml(cr.id) + '"><i class="bi bi-check2-circle me-1"></i>Save Criterion</button>' +
+            '<button type="button" class="btn btn-sm btn-teal vi-save-cr" data-crid="' + App.escapeHtml(cr.id) + '"><i class="bi bi-check-circle-fill me-1"></i>Save Criterion</button>' +
           '</div>' +
         '</div>';
       }).join('');
 
       var evidenceListHtml = (vi.evidenceUploads || []).length ? (vi.evidenceUploads || []).map(function (ev, i) {
-        return '<div class="d-flex justify-content-between align-items-center border-bottom py-2">' +
-          '<div><div class="fw-semibold small">' + App.escapeHtml(ev.name) + '</div>' +
+        return '<div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2">' +
+          '<div class="min-w-0"><div class="fw-semibold small text-truncate">' + App.escapeHtml(ev.name) + '</div>' +
           '<div class="text-muted" style="font-size:0.75rem">' + App.escapeHtml(ev.uploadedBy) + ' &bull; ' + App.escapeHtml(ev.date) + (ev.note ? ' &bull; ' + App.escapeHtml(ev.note) : '') + '</div></div>' +
-          '<div class="d-flex gap-1">' +
-            '<button type="button" class="btn btn-xs btn-outline-primary vi-view-ev" data-idx="' + i + '"><i class="bi bi-eye"></i></button>' +
-          '</div>' +
+          '<button type="button" class="btn btn-xs btn-outline-primary flex-shrink-0 vi-view-ev" data-idx="' + i + '" title="Preview Evidence"><i class="bi bi-eye-fill"></i></button>' +
         '</div>';
       }).join('') : '<p class="text-muted small mb-0">No panel session evidence uploaded yet.</p>';
 
       var logsHtml = (vi.activityLogs || []).slice().reverse().map(function (l) {
-        return '<div class="timeline-item mb-2 pb-2 border-bottom">' +
+        return '<div class="mb-2 pb-2 border-bottom">' +
           '<div class="small fw-semibold">' + App.escapeHtml(l.action) + '</div>' +
           '<div class="text-muted" style="font-size:0.75rem">' + App.escapeHtml(l.actor) + ' &bull; ' + App.escapeHtml(l.date) + '</div>' +
         '</div>';
@@ -290,42 +297,44 @@
       wsBody.innerHTML =
         '<div class="row g-3 mb-3">' +
           '<div class="col-lg-4">' +
-            '<div class="enterprise-card h-100"><div class="card-header">Institution &amp; Application Context</div><div class="card-body">' +
-              '<h6 class="fw-bold text-navy mb-1">' + App.escapeHtml(inst.name || vi.institutionId) + '</h6>' +
-              '<div class="small text-muted mb-2">' + App.escapeHtml((inst.city || '') + (inst.state ? ', ' + inst.state : '') + ' &bull; ' + (inst.country || '')) + '</div>' +
-              '<div class="small mb-1"><strong>Application:</strong> ' + App.escapeHtml(appRec.id || vi.applicationId || 'General') + ' (' + App.escapeHtml(appRec.applicationType || 'Accreditation') + ')</div>' +
-              '<div class="small mb-1"><strong>Framework:</strong> ' + App.escapeHtml(fw.name || '') + '</div>' +
-              '<div class="small mb-2"><strong>Coordinator:</strong> ' + App.escapeHtml(vi.coordinator) + '</div>' +
-              '<div class="mb-2"><strong class="small d-block mb-1">Assigned Panel:</strong>' + panelBadges + '</div>' +
-              '<div class="d-flex align-items-center gap-2 mt-3">' +
+            '<div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-building-fill text-navy me-2"></i>Institution &amp; Application Context</div><div class="card-body d-flex flex-column justify-content-between">' +
+              '<div>' +
+                '<h6 class="fw-bold text-navy mb-1">' + App.escapeHtml(inst.name || vi.institutionId) + '</h6>' +
+                '<div class="small text-muted mb-2">' + App.escapeHtml((inst.city || '') + (inst.state ? ', ' + inst.state : '') + ' &bull; ' + (inst.country || '')) + '</div>' +
+                '<div class="small mb-1"><strong>Application:</strong> ' + App.escapeHtml(appRec.id || vi.applicationId || 'General') + ' (' + App.escapeHtml(appRec.applicationType || 'Accreditation') + ')</div>' +
+                '<div class="small mb-1"><strong>Framework:</strong> ' + App.escapeHtml(fw.name || '') + '</div>' +
+                '<div class="small mb-2"><strong>Coordinator:</strong> ' + App.escapeHtml(vi.coordinator) + '</div>' +
+                '<div class="mb-2"><strong class="small d-block mb-1">Assigned Panel:</strong>' + panelBadges + '</div>' +
+              '</div>' +
+              '<div class="d-flex align-items-center gap-2 pt-2 border-top mt-2">' +
                 '<select id="viWsStatusSelect" class="form-select form-select-sm">' +
                   ['Scheduled', 'In Progress', 'Completed', 'Report Submitted'].map(function (st) {
                     return '<option value="' + st + '" ' + (vi.status === st ? 'selected' : '') + '>' + st + '</option>';
                   }).join('') +
                 '</select>' +
-                '<button type="button" id="btnViUpdateStatus" class="btn btn-sm btn-navy text-nowrap">Update Status</button>' +
+                '<button type="button" id="btnViUpdateStatus" class="btn btn-sm btn-navy text-nowrap">Update</button>' +
               '</div>' +
             '</div></div>' +
           '</div>' +
           '<div class="col-lg-4">' +
-            '<div class="enterprise-card h-100"><div class="card-header">Simulated Meeting Access</div><div class="card-body d-flex flex-column justify-content-between">' +
+            '<div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-camera-video-fill text-teal me-2"></i>Simulated Meeting Access</div><div class="card-body d-flex flex-column justify-content-between">' +
               '<div>' +
                 '<div class="d-flex justify-content-between align-items-center mb-2">' +
                   '<span class="small text-muted">Visit Status</span>' + App.statusBadge(vi.status) +
                 '</div>' +
-                '<div class="small mb-1"><i class="bi bi-calendar-event text-teal me-1"></i><strong>Date:</strong> ' + App.escapeHtml(vi.date) + '</div>' +
-                '<div class="small mb-1"><i class="bi bi-clock text-teal me-1"></i><strong>Window:</strong> ' + App.escapeHtml(vi.startTime + ' - ' + vi.endTime + ' (' + vi.timezone + ')') + '</div>' +
+                '<div class="small mb-1"><i class="bi bi-calendar-event-fill text-teal me-1"></i><strong>Date:</strong> ' + App.escapeHtml(vi.date) + '</div>' +
+                '<div class="small mb-1"><i class="bi bi-clock-fill text-teal me-1"></i><strong>Window:</strong> ' + App.escapeHtml(vi.startTime + ' - ' + vi.endTime + ' (' + vi.timezone + ')') + '</div>' +
                 '<div class="small mb-2"><i class="bi bi-link-45deg text-teal me-1"></i><strong>Room URL:</strong> <span class="text-break text-primary">' + App.escapeHtml(vi.meetingLink) + '</span></div>' +
-                '<div class="alert alert-light border small py-2 mb-2"><i class="bi bi-info-circle me-1 text-info"></i>Simulated room access for prototype demonstration (no live video bridge).</div>' +
+                '<div class="alert alert-light border small py-2 mb-2"><i class="bi bi-info-circle-fill me-1 text-info"></i>Simulated room access for prototype demonstration (no live video bridge).</div>' +
               '</div>' +
               '<div class="d-flex gap-2">' +
                 '<button type="button" id="btnJoinSimulatedMeeting" class="btn btn-sm btn-teal flex-grow-1"><i class="bi bi-camera-video-fill me-1"></i>Launch Simulated Room</button>' +
-                '<button type="button" id="btnCopyMeetingLink" class="btn btn-sm btn-outline-secondary" title="Copy Link"><i class="bi bi-clipboard"></i></button>' +
+                '<button type="button" id="btnCopyMeetingLink" class="btn btn-sm btn-outline-secondary" title="Copy Link"><i class="bi bi-clipboard-fill"></i></button>' +
               '</div>' +
             '</div></div>' +
           '</div>' +
           '<div class="col-lg-4">' +
-            '<div class="enterprise-card h-100"><div class="card-header">Panel Evidence Uploads</div><div class="card-body">' +
+            '<div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-folder-fill text-primary me-2"></i>Panel Evidence Uploads</div><div class="card-body d-flex flex-column justify-content-between">' +
               '<div class="mb-2" style="max-height:135px;overflow-y:auto;">' + evidenceListHtml + '</div>' +
               '<div class="border-top pt-2 mt-2">' +
                 '<input type="file" id="viEvidenceFile" class="form-control form-control-sm mb-2">' +
@@ -339,34 +348,33 @@
         '</div>' +
         '<div class="enterprise-card mb-3">' +
           '<div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">' +
-            '<span>Inspection Agenda &amp; Session Schedule</span>' +
-            (!isPanelMember ? '<div class="d-flex gap-2"><input type="text" id="viNewAgendaTime" class="form-control form-control-sm" style="width:120px" placeholder="14:00-15:00"><input type="text" id="viNewAgendaSession" class="form-control form-control-sm" style="width:200px" placeholder="Session title"><input type="text" id="viNewAgendaLead" class="form-control form-control-sm" style="width:140px" placeholder="Lead"><button type="button" id="btnViAddAgenda" class="btn btn-sm btn-outline-primary">Add Session</button></div>' : '') +
+            '<span><i class="bi bi-calendar-fill text-navy me-2"></i>Inspection Agenda &amp; Session Schedule</span>' +
+            (!isPanelMember ? '<div class="d-flex flex-wrap gap-2"><input type="text" id="viNewAgendaTime" class="form-control form-control-sm" style="width:115px" placeholder="14:00-15:00"><input type="text" id="viNewAgendaSession" class="form-control form-control-sm" style="width:200px" placeholder="Session title"><input type="text" id="viNewAgendaLead" class="form-control form-control-sm" style="width:140px" placeholder="Lead"><button type="button" id="btnViAddAgenda" class="btn btn-sm btn-outline-navy"><i class="bi bi-plus-circle-fill me-1"></i>Add Session</button></div>' : '') +
           '</div>' +
-          '<div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0">' +
+          '<div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">' +
             '<thead><tr><th>Time</th><th>Session</th><th>Lead</th><th>Status</th><th class="text-end">Action</th></tr></thead>' +
             '<tbody>' + (agendaRows || '<tr><td colspan="5" class="text-center text-muted py-3">No sessions added yet.</td></tr>') + '</tbody>' +
           '</table></div></div>' +
         '</div>' +
         '<div class="row g-3">' +
           '<div class="col-lg-8">' +
-            '<div class="enterprise-card mb-3"><div class="card-header">Criteria-Wise Inspection Evaluation &amp; Submitted Documents</div><div class="card-body bg-light" style="max-height:540px;overflow-y:auto;">' + criteriaHtml + '</div></div>' +
+            '<div class="enterprise-card mb-3"><div class="card-header"><i class="bi bi-check-square-fill text-teal me-2"></i>Criteria-Wise Inspection Evaluation &amp; Submitted Documents</div><div class="card-body bg-light" style="max-height:540px;overflow-y:auto;">' + criteriaHtml + '</div></div>' +
           '</div>' +
           '<div class="col-lg-4">' +
-            '<div class="enterprise-card mb-3"><div class="card-header">Inspection Findings &amp; Report Submission</div><div class="card-body">' +
+            '<div class="enterprise-card mb-3"><div class="card-header"><i class="bi bi-clipboard2-check-fill text-navy me-2"></i>Inspection Findings &amp; Report</div><div class="card-body">' +
               '<label class="form-label small fw-semibold">Key Findings</label>' +
               '<textarea id="viFindingsInput" class="form-control form-control-sm mb-2" rows="4">' + App.escapeHtml(vi.findings || '') + '</textarea>' +
               '<label class="form-label small fw-semibold">Panel Recommendations</label>' +
               '<textarea id="viRecommendationsInput" class="form-control form-control-sm mb-3" rows="3">' + App.escapeHtml(vi.recommendations || '') + '</textarea>' +
               '<div class="d-flex gap-2">' +
                 '<button type="button" id="btnViSaveFindings" class="btn btn-sm btn-outline-navy flex-grow-1">Save Draft</button>' +
-                '<button type="button" id="btnViSubmitReport" class="btn btn-sm btn-navy flex-grow-1"><i class="bi bi-send-check me-1"></i>Submit Report</button>' +
+                '<button type="button" id="btnViSubmitReport" class="btn btn-sm btn-navy flex-grow-1"><i class="bi bi-send-check-fill me-1"></i>Submit Report</button>' +
               '</div>' +
             '</div></div>' +
-            '<div class="enterprise-card"><div class="card-header">Inspection Activity Log</div><div class="card-body" style="max-height:240px;overflow-y:auto;">' + (logsHtml || '<p class="text-muted small mb-0">No activity recorded yet.</p>') + '</div></div>' +
+            '<div class="enterprise-card"><div class="card-header"><i class="bi bi-clock-history text-teal me-2"></i>Inspection Activity Log</div><div class="card-body" style="max-height:240px;overflow-y:auto;">' + (logsHtml || '<p class="text-muted small mb-0">No activity recorded yet.</p>') + '</div></div>' +
           '</div>' +
         '</div>';
 
-      // Bind workspace interactions
       var btnStatus = document.getElementById('btnViUpdateStatus');
       if (btnStatus) {
         btnStatus.onclick = function () {
@@ -403,7 +411,7 @@
                 '<p class="small text-white-50 mb-3">' + App.escapeHtml(inst.name || vi.institutionId) + ' &bull; ' + App.escapeHtml(vi.meetingLink) + '</p>' +
                 '<div class="d-flex justify-content-center gap-2 flex-wrap">' +
                   '<span class="badge bg-success"><i class="bi bi-mic-fill me-1"></i>Audio Ready (Sim)</span>' +
-                  '<span class="badge bg-info text-dark"><i class="bi bi-record-circle me-1"></i>Recording Indicator Active (Sim)</span>' +
+                  '<span class="badge bg-info text-dark"><i class="bi bi-record-circle-fill me-1"></i>Recording Indicator Active (Sim)</span>' +
                   '<span class="badge bg-secondary"><i class="bi bi-people-fill me-1"></i>' + (vi.panelMemberIds || []).length + ' Panelists Linked</span>' +
                 '</div>' +
               '</div>' +
@@ -584,19 +592,15 @@
       var inspections = getVisibleInspections(data);
       var recordings = getVisibleRecordings(data);
 
-      // KPIs
-      var kpiEl = document.getElementById('viKpiRow');
-      if (kpiEl) {
-        var sched = inspections.filter(function (v) { return v.status === 'Scheduled' || v.status === 'In Progress'; }).length;
-        var comp = inspections.filter(function (v) { return v.status === 'Completed' || v.status === 'Report Submitted'; }).length;
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-camera-video-fill"></i></div><div class="kpi-value">' + inspections.length + '</div><div class="kpi-label">Total Virtual Visits</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-calendar-check-fill"></i></div><div class="kpi-value">' + sched + '</div><div class="kpi-label">Scheduled / Live</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-check-circle-fill"></i></div><div class="kpi-value">' + comp + '</div><div class="kpi-label">Completed Reports</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-film"></i></div><div class="kpi-value">' + recordings.length + '</div><div class="kpi-label">Archived Recordings</div></div></div>';
-      }
+      var sched = inspections.filter(function (v) { return v.status === 'Scheduled' || v.status === 'In Progress'; }).length;
+      var comp = inspections.filter(function (v) { return v.status === 'Completed' || v.status === 'Report Submitted'; }).length;
+      renderKpiCards(document.getElementById('viKpiRow'), 'col-12 col-sm-6 col-xl-3', [
+        { label: 'Total Virtual Visits', val: inspections.length, icon: 'bi-camera-video-fill', bg: 'bg-navy-soft' },
+        { label: 'Scheduled / Live', val: sched, icon: 'bi-calendar-check-fill', bg: 'bg-info-subtle text-info-emphasis' },
+        { label: 'Completed Reports', val: comp, icon: 'bi-check-circle-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Archived Recordings', val: recordings.length, icon: 'bi-camera-reels-fill', bg: 'bg-teal-soft' }
+      ]);
 
-      // Schedules table
       var q = (document.getElementById('viSearchInput') ? document.getElementById('viSearchInput').value.toLowerCase() : '');
       var stF = (document.getElementById('viStatusFilter') ? document.getElementById('viStatusFilter').value : '');
       var filtered = inspections.filter(function (v) {
@@ -610,17 +614,17 @@
         tbody.innerHTML = filtered.length ? filtered.map(function (v) {
           var revNames = (v.panelMemberIds || []).map(function (rid) { return getReviewerName(data, rid); }).join(', ');
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(v.id) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(v.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(v.title) + '</div><small class="text-muted">App: ' + App.escapeHtml(v.applicationId || 'N/A') + '</small></td>' +
             '<td>' + App.escapeHtml(getInstName(data, v.institutionId)) + '</td>' +
-            '<td class="text-nowrap"><div>' + App.escapeHtml(v.date) + '</div><small class="text-muted">' + App.escapeHtml(v.startTime + '-' + v.endTime) + '</small></td>' +
-            '<td><div class="small">' + App.escapeHtml(v.coordinator) + '</div><small class="text-muted">' + App.escapeHtml(revNames) + '</small></td>' +
-            '<td>' + App.statusBadge(v.status) + '</td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-teal me-1 vi-open-ws" data-id="' + App.escapeHtml(v.id) + '"><i class="bi bi-door-open me-1"></i>Workspace</button>' +
-              (!isPanelMember ? '<button type="button" class="btn btn-xs btn-outline-primary me-1 vi-edit-btn" data-id="' + App.escapeHtml(v.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger vi-del-btn" data-id="' + App.escapeHtml(v.id) + '"><i class="bi bi-trash"></i></button>' : '') +
-            '</td>' +
+            '<td class="text-nowrap"><div>' + App.escapeHtml(v.date) + '</div><small class="text-muted">' + App.escapeHtml(v.startTime + ' - ' + v.endTime) + '</small></td>' +
+            '<td><div class="small fw-semibold">' + App.escapeHtml(v.coordinator) + '</div><small class="text-muted">' + App.escapeHtml(revNames) + '</small></td>' +
+            '<td class="text-nowrap">' + App.statusBadge(v.status) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-teal vi-open-ws" data-id="' + App.escapeHtml(v.id) + '"><i class="bi bi-door-open-fill"></i>Workspace</button>' +
+              (!isPanelMember ? '<button type="button" class="btn btn-xs btn-outline-primary vi-edit-btn" data-id="' + App.escapeHtml(v.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger vi-del-btn" data-id="' + App.escapeHtml(v.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' : '') +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No virtual inspections match the filter.</td></tr>';
 
@@ -649,7 +653,6 @@
         });
       }
 
-      // Recordings table
       var recBody = document.getElementById('viRecordingsTableBody');
       if (recBody) {
         recBody.innerHTML = recordings.length ? recordings.map(function (r) {
@@ -659,13 +662,13 @@
             '<td>' + App.escapeHtml(r.sessionName) + '</td>' +
             '<td class="text-nowrap">' + App.escapeHtml(r.recordingDate) + '<div class="small text-muted">' + App.escapeHtml(r.duration) + '</div></td>' +
             '<td>' + App.escapeHtml(r.recordedBy) + '</td>' +
-            '<td><span class="badge bg-info-subtle text-info-emphasis">' + App.escapeHtml(r.accessScope) + '</span></td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 rec-view-btn" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-play-circle"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-teal me-1 rec-dl-btn" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-download"></i></button>' +
-              (!isPanelMember ? '<button type="button" class="btn btn-xs btn-outline-secondary me-1 rec-edit-btn" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-pencil"></i></button>' +
-              '<button type="button" class="btn btn-xs btn-outline-danger rec-del-btn" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-trash"></i></button>' : '') +
-            '</td>' +
+            '<td class="text-nowrap"><span class="badge bg-info-subtle text-info-emphasis">' + App.escapeHtml(r.accessScope) + '</span></td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary rec-view-btn" data-id="' + App.escapeHtml(r.id) + '" title="Play Preview"><i class="bi bi-play-circle-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-teal rec-dl-btn" data-id="' + App.escapeHtml(r.id) + '" title="Download Manifest"><i class="bi bi-cloud-arrow-down-fill"></i></button>' +
+              (!isPanelMember ? '<button type="button" class="btn btn-xs btn-outline-secondary rec-edit-btn" data-id="' + App.escapeHtml(r.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              '<button type="button" class="btn btn-xs btn-outline-danger rec-del-btn" data-id="' + App.escapeHtml(r.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' : '') +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No inspection recordings available.</td></tr>';
 
@@ -826,6 +829,17 @@
     if (sIn) sIn.addEventListener('input', renderAll);
     if (stSel) stSel.addEventListener('change', renderAll);
 
+    var viCsvBtn = document.getElementById('viExportCsvBtn');
+    if (viCsvBtn) {
+      viCsvBtn.onclick = function () {
+        var data = Storage.getData();
+        var rows = getVisibleInspections(data).map(function (v) {
+          return [v.id, v.title, getInstName(data, v.institutionId), v.applicationId || '', v.date, v.startTime + '-' + v.endTime, v.coordinator, v.status];
+        });
+        App.exportToCSV('ACBSP_Virtual_Inspections.csv', ['ID', 'Title', 'Institution', 'Application', 'Date', 'Window', 'Coordinator', 'Status'], rows);
+      };
+    }
+
     renderAll();
   }
 
@@ -846,6 +860,7 @@
     var statusSel = document.getElementById('natFilterStatus');
     var typeSel = document.getElementById('natFilterType');
     var yearSel = document.getElementById('natFilterYear');
+    var qInput = document.getElementById('natSearchInput');
 
     function populateFilterOptions(data) {
       var insts = data.institutions || [];
@@ -878,6 +893,7 @@
       var st = statusSel ? statusSel.value : '';
       var t = typeSel ? typeSel.value : '';
       var y = yearSel ? yearSel.value : '';
+      var q = qInput ? qInput.value.trim().toLowerCase() : '';
       return (data.institutions || []).filter(function (inst) {
         if (c && (inst.country || '').toLowerCase().indexOf(c) === -1) return false;
         if (s && inst.state !== s) return false;
@@ -887,6 +903,7 @@
           var ay = (inst.accreditationStartDate || inst.registrationDate || '').slice(0, 4);
           if (ay !== y) return false;
         }
+        if (q && (inst.name + ' ' + inst.code + ' ' + (inst.city || '') + ' ' + (inst.state || '')).toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
     }
@@ -907,18 +924,15 @@
         return exp >= todayRef && exp <= soonLimit;
       }).length;
 
-      var kpiEl = document.getElementById('natKpiRow');
-      if (kpiEl) {
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-building-fill"></i></div><div class="kpi-value">' + list.length + '</div><div class="kpi-label">Registered Institutions</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-patch-check-fill"></i></div><div class="kpi-value">' + accredited + '</div><div class="kpi-label">Accredited</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-hourglass-split"></i></div><div class="kpi-value">' + underEval + '</div><div class="kpi-label">Under Evaluation</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-warning"><i class="bi bi-clock-fill"></i></div><div class="kpi-value">' + pending + '</div><div class="kpi-label">Applications Pending</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-exclamation-triangle-fill"></i></div><div class="kpi-value">' + expiringSoon + '</div><div class="kpi-label">Expiring Soon</div></div></div>' +
-          '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-danger"><i class="bi bi-x-octagon-fill"></i></div><div class="kpi-value">' + expired + '</div><div class="kpi-label">Accreditation Expired</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('natKpiRow'), 'col-12 col-sm-6 col-lg-4', [
+        { label: 'Total Registered Institutions', val: list.length, icon: 'bi-building-fill', bg: 'bg-navy-soft' },
+        { label: 'Total Accredited Institutions', val: accredited, icon: 'bi-patch-check-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Under Evaluation', val: underEval, icon: 'bi-hourglass-split', bg: 'bg-info-subtle text-info-emphasis' },
+        { label: 'Applications Pending', val: pending, icon: 'bi-clock-fill', bg: 'bg-warning-subtle text-warning-emphasis' },
+        { label: 'Accreditation Expiring Soon', val: expiringSoon, icon: 'bi-exclamation-triangle-fill', bg: 'bg-teal-soft' },
+        { label: 'Accreditation Expired', val: expired, icon: 'bi-x-octagon-fill', bg: 'bg-danger-subtle text-danger' }
+      ]);
 
-      // 1. Country-wise Accredited
       var countryCounts = {};
       list.forEach(function (i) {
         var key = i.country || 'Unspecified';
@@ -939,7 +953,6 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
       });
 
-      // 2. State-wise Distribution
       var stateCounts = {};
       list.forEach(function (i) {
         var key = (i.state || 'Other') + (i.country ? ' (' + i.country.slice(0, 2).toUpperCase() + ')' : '');
@@ -955,7 +968,6 @@
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
       });
 
-      // 3. Accreditation Status Distribution
       var stCounts = {};
       list.forEach(function (i) { stCounts[i.accreditationStatus] = (stCounts[i.accreditationStatus] || 0) + 1; });
       var stLabels = Object.keys(stCounts);
@@ -968,7 +980,6 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // 4. Institution Type Distribution
       var tpCounts = {};
       list.forEach(function (i) { tpCounts[i.type] = (tpCounts[i.type] || 0) + 1; });
       var tpLabels = Object.keys(tpCounts);
@@ -981,7 +992,6 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // 5 & 6. Year-wise Growth & Newly Accredited Trend
       var yrMap = {};
       ['2022', '2023', '2024', '2025', '2026'].forEach(function (y) { yrMap[y] = { reg: 0, newAcc: 0 }; });
       list.forEach(function (i) {
@@ -1012,19 +1022,18 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
       });
 
-      // Table
       var tbody = document.getElementById('natTableBody');
       if (tbody) {
         tbody.innerHTML = list.length ? list.map(function (i) {
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(i.code) + '</td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(i.code) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(i.name) + '</div><small class="text-muted">' + App.escapeHtml(i.website || '') + '</small></td>' +
-            '<td>' + App.escapeHtml(i.country || '-') + '<div class="small text-muted">' + App.escapeHtml((i.city || '') + (i.state ? ', ' + i.state : '') + (i.postalCode ? ' ' + i.postalCode : '')) + '</div></td>' +
+            '<td><div class="fw-semibold">' + App.escapeHtml(i.country || '-') + '</div><small class="text-muted">' + App.escapeHtml((i.city || '') + (i.state ? ', ' + i.state : '') + (i.postalCode ? ' ' + i.postalCode : '')) + '</small></td>' +
             '<td>' + App.escapeHtml(i.type) + '</td>' +
             '<td>' + App.escapeHtml(i.accreditationCategory || 'Standard Business') + '</td>' +
             '<td class="text-nowrap small">' + (i.accreditationStartDate ? App.escapeHtml(i.accreditationStartDate + ' to ' + i.accreditationExpiryDate) : '<span class="text-muted">Not awarded</span>') + '</td>' +
-            '<td>' + App.statusBadge(i.accreditationStatus) + '</td>' +
-            '<td class="text-end"><button type="button" class="btn btn-xs btn-outline-primary nat-view-inst" data-id="' + App.escapeHtml(i.id) + '">Details</button></td>' +
+            '<td class="text-nowrap">' + App.statusBadge(i.accreditationStatus) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group"><button type="button" class="btn btn-xs btn-outline-primary nat-view-inst" data-id="' + App.escapeHtml(i.id) + '"><i class="bi bi-eye-fill"></i>Details</button></div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No institutions match the selected geographic or accreditation filters.</td></tr>';
 
@@ -1052,6 +1061,7 @@
     var initData = Storage.getData();
     populateFilterOptions(initData);
     if (countryInput) App.initSearchableCountry(countryInput, refreshDashboard);
+    if (qInput) qInput.addEventListener('input', refreshDashboard);
     [stateSel, statusSel, typeSel, yearSel].forEach(function (el) {
       if (el) el.addEventListener('change', refreshDashboard);
     });
@@ -1059,6 +1069,7 @@
     if (resetBtn) {
       resetBtn.onclick = function () {
         if (countryInput) countryInput.value = '';
+        if (qInput) qInput.value = '';
         if (stateSel) stateSel.value = '';
         if (statusSel) statusSel.value = '';
         if (typeSel) typeSel.value = '';
@@ -1236,53 +1247,57 @@
         }).join('');
     }
 
+    function getFilteredHistory(data) {
+      var comms = data.communications || [];
+      var chF = document.getElementById('commHistoryChannel') ? document.getElementById('commHistoryChannel').value : '';
+      var stF = document.getElementById('commHistoryStatus') ? document.getElementById('commHistoryStatus').value : '';
+      var qF = document.getElementById('commSearchInput') ? document.getElementById('commSearchInput').value.trim().toLowerCase() : '';
+      return comms.filter(function (c) {
+        if (chF && c.channel !== chF) return false;
+        if (stF && c.status !== stF) return false;
+        if (qF && (c.id + ' ' + c.subject + ' ' + c.targetLabel).toLowerCase().indexOf(qF) === -1) return false;
+        return true;
+      });
+    }
+
     function renderAll() {
       var data = Storage.getData();
       var comms = data.communications || [];
       refreshTemplateDropdown(data);
 
-      // KPIs
-      var kpiEl = document.getElementById('commKpiRow');
-      if (kpiEl) {
-        var sms = comms.filter(function (c) { return c.channel === 'SMS'; }).length;
-        var wa = comms.filter(function (c) { return c.channel === 'WhatsApp'; }).length;
-        var em = comms.filter(function (c) { return c.channel === 'Email'; }).length;
-        var deliv = comms.reduce(function (s, c) { return s + (c.deliveredCount || 0); }, 0);
-        var fail = comms.reduce(function (s, c) { return s + (c.failedCount || 0); }, 0);
-        var sched = comms.filter(function (c) { return c.status === 'Scheduled'; }).length;
+      var sms = comms.filter(function (c) { return c.channel === 'SMS'; }).length;
+      var wa = comms.filter(function (c) { return c.channel === 'WhatsApp'; }).length;
+      var em = comms.filter(function (c) { return c.channel === 'Email'; }).length;
+      var deliv = comms.reduce(function (s, c) { return s + (c.deliveredCount || 0); }, 0);
+      var fail = comms.reduce(function (s, c) { return s + (c.failedCount || 0); }, 0);
+      var sched = comms.filter(function (c) { return c.status === 'Scheduled'; }).length;
 
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-megaphone-fill"></i></div><div class="kpi-value">' + comms.length + '</div><div class="kpi-label">Total Campaigns</div></div></div>' +
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-primary"><i class="bi bi-chat-dots-fill"></i></div><div class="kpi-value">' + sms + '</div><div class="kpi-label">SMS Sent</div></div></div>' +
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-whatsapp"></i></div><div class="kpi-value">' + wa + '</div><div class="kpi-label">WhatsApp Sent</div></div></div>' +
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-envelope-fill"></i></div><div class="kpi-value">' + em + '</div><div class="kpi-label">Emails Sent</div></div></div>' +
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-teal"><i class="bi bi-check2-all"></i></div><div class="kpi-value">' + deliv + ' / ' + fail + '</div><div class="kpi-label">Delivered / Failed</div></div></div>' +
-          '<div class="col-6 col-md-3 col-xl-2"><div class="kpi-card"><div class="kpi-icon text-warning"><i class="bi bi-clock-history"></i></div><div class="kpi-value">' + sched + '</div><div class="kpi-label">Scheduled</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('commKpiRow'), 'col-12 col-sm-6 col-lg-4', [
+        { label: 'Total Campaigns', val: comms.length, icon: 'bi-megaphone-fill', bg: 'bg-navy-soft' },
+        { label: 'SMS Sent', val: sms, icon: 'bi-chat-dots-fill', bg: 'bg-primary-subtle text-primary' },
+        { label: 'WhatsApp Sent', val: wa, icon: 'bi-whatsapp', bg: 'bg-success-subtle text-success' },
+        { label: 'Emails Sent', val: em, icon: 'bi-envelope-fill', bg: 'bg-info-subtle text-info-emphasis' },
+        { label: 'Delivered / Failed', val: deliv + ' / ' + fail, icon: 'bi-check-circle-fill', bg: 'bg-teal-soft' },
+        { label: 'Scheduled Campaigns', val: sched, icon: 'bi-clock-fill', bg: 'bg-warning-subtle text-warning-emphasis' }
+      ]);
 
-      // History table
-      var chF = document.getElementById('commHistoryChannel') ? document.getElementById('commHistoryChannel').value : '';
-      var stF = document.getElementById('commHistoryStatus') ? document.getElementById('commHistoryStatus').value : '';
-      var filtered = comms.filter(function (c) {
-        return (!chF || c.channel === chF) && (!stF || c.status === stF);
-      });
-
+      var filtered = getFilteredHistory(data);
       var tbody = document.getElementById('commHistoryBody');
       if (tbody) {
         tbody.innerHTML = filtered.length ? filtered.map(function (c) {
           return '<tr>' +
-            '<td class="fw-semibold text-navy">' + App.escapeHtml(c.id) + '</td>' +
-            '<td><span class="badge bg-primary-subtle text-primary">' + App.escapeHtml(c.channel) + '</span></td>' +
+            '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(c.id) + '</td>' +
+            '<td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">' + App.escapeHtml(c.channel) + '</span></td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(c.targetLabel) + '</div><small class="text-muted">' + c.recipientCount + ' recipients</small></td>' +
             '<td>' + App.escapeHtml(c.subject) + '</td>' +
             '<td class="text-nowrap small">' + App.escapeHtml(c.scheduledAt) + '</td>' +
             '<td class="small text-nowrap"><span class="text-success fw-semibold">' + (c.deliveredCount || 0) + ' ok</span> / <span class="text-warning">' + (c.pendingCount || 0) + ' pend</span> / <span class="text-danger">' + (c.failedCount || 0) + ' fail</span></td>' +
-            '<td>' + App.statusBadge(c.status) + '</td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 comm-view-btn" data-id="' + App.escapeHtml(c.id) + '"><i class="bi bi-eye"></i></button>' +
-              (c.status !== 'Delivered' ? '<button type="button" class="btn btn-xs btn-outline-teal me-1 comm-dispatch-btn" data-id="' + App.escapeHtml(c.id) + '" title="Dispatch / Retry Now"><i class="bi bi-send"></i></button>' : '') +
-              '<button type="button" class="btn btn-xs btn-outline-danger comm-del-btn" data-id="' + App.escapeHtml(c.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td class="text-nowrap">' + App.statusBadge(c.status) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary comm-view-btn" data-id="' + App.escapeHtml(c.id) + '" title="View Message"><i class="bi bi-eye-fill"></i></button>' +
+              (c.status !== 'Delivered' ? '<button type="button" class="btn btn-xs btn-outline-teal comm-dispatch-btn" data-id="' + App.escapeHtml(c.id) + '" title="Dispatch / Retry Now"><i class="bi bi-send-fill"></i></button>' : '') +
+              '<button type="button" class="btn btn-xs btn-outline-danger comm-del-btn" data-id="' + App.escapeHtml(c.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No communications match your filter.</td></tr>';
 
@@ -1329,14 +1344,13 @@
         });
       }
 
-      // Template list inside template modal
       var tplListEl = document.getElementById('commTemplateList');
       if (tplListEl) {
         tplListEl.innerHTML = (data.commTemplates || []).map(function (t) {
           return '<div class="d-flex justify-content-between align-items-center border-bottom py-2">' +
             '<div><div class="fw-semibold small">' + App.escapeHtml(t.name) + ' <span class="badge bg-secondary-subtle text-secondary">' + App.escapeHtml(t.channel) + '</span></div>' +
             '<div class="text-muted" style="font-size:0.75rem">' + App.escapeHtml(t.subject) + '</div></div>' +
-            '<button type="button" class="btn btn-xs btn-outline-danger tpl-del-btn" data-id="' + App.escapeHtml(t.id) + '"><i class="bi bi-trash"></i></button>' +
+            '<button type="button" class="btn btn-xs btn-outline-danger tpl-del-btn" data-id="' + App.escapeHtml(t.id) + '"><i class="bi bi-trash-fill"></i></button>' +
           '</div>';
         }).join('');
         tplListEl.querySelectorAll('.tpl-del-btn').forEach(function (btn) {
@@ -1378,7 +1392,7 @@
             '<div class="fw-bold text-navy border-bottom pb-2 mb-2">' + App.escapeHtml(subj) + '</div>' +
             '<div style="white-space:pre-wrap;" class="small">' + App.escapeHtml(body) + '</div>' +
           '</div>' +
-          '<p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>Prototype simulation: Actual ' + App.escapeHtml(ch) + ' delivery requires external provider integration.</p>'
+          '<p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle-fill me-1"></i>Prototype simulation: Actual ' + App.escapeHtml(ch) + ' delivery requires external provider integration.</p>'
         );
       };
     }
@@ -1451,8 +1465,20 @@
 
     var chH = document.getElementById('commHistoryChannel');
     var stH = document.getElementById('commHistoryStatus');
+    var qH = document.getElementById('commSearchInput');
     if (chH) chH.addEventListener('change', renderAll);
     if (stH) stH.addEventListener('change', renderAll);
+    if (qH) qH.addEventListener('input', renderAll);
+
+    var commCsvBtn = document.getElementById('commExportCsvBtn');
+    if (commCsvBtn) {
+      commCsvBtn.onclick = function () {
+        var rows = getFilteredHistory(Storage.getData()).map(function (c) {
+          return [c.id, c.channel, c.targetLabel, c.recipientCount, c.subject, c.scheduledAt, c.deliveredCount, c.pendingCount, c.failedCount, c.status];
+        });
+        App.exportToCSV('ACBSP_Communication_History.csv', ['ID', 'Channel', 'Audience', 'Recipients', 'Subject', 'Date', 'Delivered', 'Pending', 'Failed', 'Status'], rows);
+      };
+    }
 
     renderTargetSubFilters();
     renderAll();
@@ -1524,7 +1550,7 @@
 
       var logoBadge = uploadedLogoData
         ? '<img src="' + uploadedLogoData + '" alt="Logo" class="rounded" style="width:48px;height:48px;object-fit:cover;">'
-        : '<div class="rounded d-flex align-items-center justify-content-center fw-bold text-white" style="width:48px;height:48px;background:#071B32;">' + App.escapeHtml((inst.name || 'AC').slice(0, 3).toUpperCase()) + '</div>';
+        : '<div class="rounded d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:48px;height:48px;background:#071B32;">' + App.escapeHtml((inst.name || 'AC').slice(0, 3).toUpperCase()) + '</div>';
 
       var bannerHtml = uploadedImageData
         ? '<img src="' + uploadedImageData + '" alt="Banner" class="img-fluid rounded mb-2" style="max-height:150px;width:100%;object-fit:cover;">'
@@ -1535,29 +1561,29 @@
           '<div class="border rounded p-3 bg-white shadow-sm">' +
             bannerHtml +
             '<div class="d-flex align-items-center gap-2 mb-2">' + logoBadge +
-              '<div><div class="fw-bold text-navy">' + App.escapeHtml(inst.name) + '</div><div class="small text-muted">' + App.escapeHtml(country) + ' &bull; Awarded ' + App.escapeHtml(awardDate) + '</div></div>' +
+              '<div class="min-w-0"><div class="fw-bold text-navy">' + App.escapeHtml(inst.name) + '</div><div class="small text-muted">' + App.escapeHtml(country) + ' &bull; Awarded ' + App.escapeHtml(awardDate) + '</div></div>' +
             '</div>' +
             '<p class="small mb-2">' + App.escapeHtml(desc) + '</p>' +
-            '<div class="d-flex justify-content-between align-items-center border-top pt-2 small">' +
-              '<span class="text-teal fw-semibold">' + App.escapeHtml(website) + '</span>' +
+            '<div class="d-flex justify-content-between align-items-center border-top pt-2 small gap-2 flex-wrap">' +
+              '<span class="text-teal fw-semibold text-truncate">' + App.escapeHtml(website) + '</span>' +
               '<span class="badge bg-success-subtle text-success">ACBSP Accredited</span>' +
             '</div>' +
           '</div>';
       } else {
         box.innerHTML =
           '<div class="border rounded p-3 bg-white shadow-sm">' +
-            '<div class="d-flex justify-content-between align-items-center mb-2">' +
-              '<div class="d-flex align-items-center gap-2">' + logoBadge +
-                '<div><div class="fw-bold small">ACBSP Accreditation Portal</div><div class="text-muted" style="font-size:0.72rem">' + (previewMode === 'linkedin' ? 'LinkedIn Official Showcase' : 'Social Feed Preview (' + channels.join(', ') + ')') + '</div></div>' +
+            '<div class="d-flex justify-content-between align-items-center mb-2 gap-2">' +
+              '<div class="d-flex align-items-center gap-2 min-w-0">' + logoBadge +
+                '<div class="min-w-0"><div class="fw-bold small">ACBSP Accreditation Portal</div><div class="text-muted text-truncate" style="font-size:0.72rem">' + (previewMode === 'linkedin' ? 'LinkedIn Official Showcase' : 'Social Feed (' + channels.join(', ') + ')') + '</div></div>' +
               '</div>' +
-              '<span class="badge bg-primary-subtle text-primary">Sponsored / Public</span>' +
+              '<span class="badge bg-primary-subtle text-primary flex-shrink-0">Public Showcase</span>' +
             '</div>' +
             '<p class="small mb-2" style="white-space:pre-wrap;">' + App.escapeHtml(content) + '</p>' +
             bannerHtml +
             '<div class="d-flex justify-content-between text-muted small border-top pt-2">' +
-              '<span><i class="bi bi-hand-thumbs-up me-1"></i>Congratulate</span>' +
-              '<span><i class="bi bi-share me-1"></i>Share</span>' +
-              '<span><i class="bi bi-globe me-1"></i>' + App.escapeHtml(country) + '</span>' +
+              '<span><i class="bi bi-hand-thumbs-up-fill me-1"></i>Congratulate</span>' +
+              '<span><i class="bi bi-share-fill me-1"></i>Share</span>' +
+              '<span><i class="bi bi-globe-americas me-1"></i>' + App.escapeHtml(country) + '</span>' +
             '</div>' +
           '</div>';
       }
@@ -1624,44 +1650,49 @@
       var draftCount = list.filter(function (a) { return a.status === 'Draft'; }).length;
       var schedCount = list.filter(function (a) { return a.status === 'Scheduled'; }).length;
 
-      var kpiEl = document.getElementById('socKpiRow');
-      if (kpiEl) {
-        kpiEl.innerHTML =
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon"><i class="bi bi-award-fill"></i></div><div class="kpi-value">' + accreditedCount + '</div><div class="kpi-label">Accredited Institutions</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-success"><i class="bi bi-megaphone-fill"></i></div><div class="kpi-value">' + pubCount + '</div><div class="kpi-label">Published Announcements</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-secondary"><i class="bi bi-file-earmark-text-fill"></i></div><div class="kpi-value">' + draftCount + '</div><div class="kpi-label">Draft Announcements</div></div></div>' +
-          '<div class="col-6 col-md-3"><div class="kpi-card"><div class="kpi-icon text-info"><i class="bi bi-calendar2-week-fill"></i></div><div class="kpi-value">' + schedCount + '</div><div class="kpi-label">Scheduled Posts</div></div></div>';
-      }
+      renderKpiCards(document.getElementById('socKpiRow'), 'col-12 col-sm-6 col-xl-3', [
+        { label: 'Accredited Institutions', val: accreditedCount, icon: 'bi-award-fill', bg: 'bg-navy-soft' },
+        { label: 'Published Announcements', val: pubCount, icon: 'bi-megaphone-fill', bg: 'bg-success-subtle text-success' },
+        { label: 'Draft Announcements', val: draftCount, icon: 'bi-file-earmark-text-fill', bg: 'bg-secondary-subtle text-secondary' },
+        { label: 'Scheduled Posts', val: schedCount, icon: 'bi-calendar2-week-fill', bg: 'bg-info-subtle text-info-emphasis' }
+      ]);
 
       var showcaseEl = document.getElementById('socRecentShowcase');
       if (showcaseEl) {
         var pubList = list.filter(function (a) { return a.status === 'Published'; });
         showcaseEl.innerHTML = pubList.length ? pubList.map(function (a) {
-          return '<div class="col-md-4"><div class="border rounded p-3 bg-light h-100">' +
-            '<div class="d-flex justify-content-between align-items-start mb-1"><strong class="text-navy small">' + App.escapeHtml(a.institutionName) + '</strong>' + App.statusBadge(a.status) + '</div>' +
-            '<div class="small text-muted mb-2">' + App.escapeHtml(a.country + ' • ' + a.category) + '</div>' +
-            '<div class="small mb-2">' + App.escapeHtml(a.description.slice(0, 110)) + '</div>' +
-            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
+          return '<div class="col-md-4"><div class="border rounded p-3 bg-light h-100 d-flex flex-column justify-content-between">' +
+            '<div>' +
+              '<div class="d-flex justify-content-between align-items-start gap-2 mb-1"><strong class="text-navy small">' + App.escapeHtml(a.institutionName) + '</strong>' + App.statusBadge(a.status) + '</div>' +
+              '<div class="small text-muted mb-2">' + App.escapeHtml(a.country + ' • ' + a.category) + '</div>' +
+              '<div class="small mb-2">' + App.escapeHtml(a.description.slice(0, 110)) + '</div>' +
+            '</div>' +
+            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1 mb-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
           '</div></div>';
         }).join('') : '<div class="col-12 text-muted small">No published announcements yet.</div>';
       }
 
       var stFilter = document.getElementById('socHistoryStatusFilter') ? document.getElementById('socHistoryStatusFilter').value : '';
-      var filtered = list.filter(function (a) { return !stFilter || a.status === stFilter; });
+      var qFilter = document.getElementById('socSearchInput') ? document.getElementById('socSearchInput').value.trim().toLowerCase() : '';
+      var filtered = list.filter(function (a) {
+        if (stFilter && a.status !== stFilter) return false;
+        if (qFilter && (a.institutionName + ' ' + a.country + ' ' + a.category).toLowerCase().indexOf(qFilter) === -1) return false;
+        return true;
+      });
       var tbody = document.getElementById('socHistoryBody');
       if (tbody) {
         tbody.innerHTML = filtered.length ? filtered.map(function (a) {
           return '<tr>' +
             '<td class="fw-semibold">' + App.escapeHtml(a.institutionName) + '<div class="small text-muted">' + App.escapeHtml(a.country) + '</div></td>' +
             '<td>' + App.escapeHtml(a.category) + '<div class="small text-muted">' + App.escapeHtml(a.validity) + '</div></td>' +
-            '<td>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-info-subtle text-info-emphasis me-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</td>' +
+            '<td>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-info-subtle text-info-emphasis me-1 mb-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</td>' +
             '<td class="text-nowrap small">' + App.escapeHtml(a.publishedAt || a.scheduledDate || a.awardDate) + '</td>' +
-            '<td>' + App.statusBadge(a.status) + '</td>' +
-            '<td class="text-end text-nowrap">' +
-              '<button type="button" class="btn btn-xs btn-outline-primary me-1 soc-edit-btn" data-id="' + App.escapeHtml(a.id) + '"><i class="bi bi-pencil"></i></button>' +
-              (a.status !== 'Published' ? '<button type="button" class="btn btn-xs btn-outline-teal me-1 soc-pub-btn" data-id="' + App.escapeHtml(a.id) + '" title="Publish Now"><i class="bi bi-send"></i></button>' : '') +
-              '<button type="button" class="btn btn-xs btn-outline-danger soc-del-btn" data-id="' + App.escapeHtml(a.id) + '"><i class="bi bi-trash"></i></button>' +
-            '</td>' +
+            '<td class="text-nowrap">' + App.statusBadge(a.status) + '</td>' +
+            '<td class="text-end text-nowrap"><div class="table-action-group">' +
+              '<button type="button" class="btn btn-xs btn-outline-primary soc-edit-btn" data-id="' + App.escapeHtml(a.id) + '" title="Edit"><i class="bi bi-pencil-fill"></i></button>' +
+              (a.status !== 'Published' ? '<button type="button" class="btn btn-xs btn-outline-teal soc-pub-btn" data-id="' + App.escapeHtml(a.id) + '" title="Publish Now"><i class="bi bi-send-fill"></i></button>' : '') +
+              '<button type="button" class="btn btn-xs btn-outline-danger soc-del-btn" data-id="' + App.escapeHtml(a.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' +
+            '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">No announcements found.</td></tr>';
 
@@ -1764,7 +1795,19 @@
     if (btnPub) btnPub.onclick = function () { saveAnnouncement('Published'); };
 
     var stF = document.getElementById('socHistoryStatusFilter');
+    var qF = document.getElementById('socSearchInput');
     if (stF) stF.addEventListener('change', renderAll);
+    if (qF) qF.addEventListener('input', renderAll);
+
+    var socCsvBtn = document.getElementById('socExportCsvBtn');
+    if (socCsvBtn) {
+      socCsvBtn.onclick = function () {
+        var rows = (Storage.getData().socialAnnouncements || []).map(function (a) {
+          return [a.id, a.institutionName, a.country, a.category, a.validity, (a.channels || []).join('; '), a.publishedAt || a.scheduledDate || a.awardDate, a.status];
+        });
+        App.exportToCSV('ACBSP_Social_Announcements.csv', ['ID', 'Institution', 'Country', 'Category', 'Validity', 'Channels', 'Date', 'Status'], rows);
+      };
+    }
 
     renderAll();
   }
@@ -1791,11 +1834,11 @@
     if (commBody) {
       commBody.innerHTML = comms.length ? comms.map(function (c) {
         return '<tr>' +
-          '<td><span class="badge bg-primary-subtle text-primary">' + App.escapeHtml(c.channel) + '</span></td>' +
+          '<td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">' + App.escapeHtml(c.channel) + '</span></td>' +
           '<td class="fw-semibold">' + App.escapeHtml(c.subject) + '</td>' +
           '<td class="text-nowrap small">' + App.escapeHtml(c.scheduledAt) + '</td>' +
-          '<td>' + App.statusBadge(c.status) + '</td>' +
-          '<td class="text-end"><button type="button" class="btn btn-xs btn-outline-primary col-comm-view" data-id="' + App.escapeHtml(c.id) + '">Read Message</button></td>' +
+          '<td class="text-nowrap">' + App.statusBadge(c.status) + '</td>' +
+          '<td class="text-end text-nowrap"><div class="table-action-group"><button type="button" class="btn btn-xs btn-outline-primary col-comm-view" data-id="' + App.escapeHtml(c.id) + '"><i class="bi bi-eye-fill"></i>Read</button></div></td>' +
         '</tr>';
       }).join('') : '<tr><td colspan="5" class="text-center text-muted py-4">No official communications recorded for your institution yet.</td></tr>';
 
@@ -1820,15 +1863,15 @@
       pubGrid.innerHTML = published.length ? published.map(function (a) {
         var isOwn = a.institutionId === instId;
         return '<div class="col-md-6"><div class="enterprise-card h-100 ' + (isOwn ? 'border-teal' : '') + '">' +
-          '<div class="card-header d-flex justify-content-between align-items-center">' +
-            '<span>' + App.escapeHtml(a.institutionName) + (isOwn ? ' <span class="badge bg-teal text-white ms-1">Your Institution</span>' : '') + '</span>' +
+          '<div class="card-header d-flex justify-content-between align-items-center gap-2">' +
+            '<span class="min-w-0">' + App.escapeHtml(a.institutionName) + (isOwn ? ' <span class="badge bg-teal text-white ms-1">Your Institution</span>' : '') + '</span>' +
             App.statusBadge(a.status) +
           '</div>' +
           '<div class="card-body">' +
             '<div class="small text-muted mb-2">' + App.escapeHtml(a.country + ' • ' + a.category + ' • Validity: ' + a.validity) + '</div>' +
             '<p class="small mb-2">' + App.escapeHtml(a.description) + '</p>' +
             '<div class="p-2 bg-light rounded small mb-2">' + App.escapeHtml(a.content) + '</div>' +
-            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
+            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1 mb-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
           '</div>' +
         '</div></div>';
       }).join('') : '<div class="col-12 text-muted small">No published announcements available.</div>';
