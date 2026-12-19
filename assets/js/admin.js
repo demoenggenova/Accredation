@@ -265,7 +265,15 @@
             '</tbody></table></div>';
           App.openChartModal('Institution Score Distribution', cfgScoreDist, tbl4);
         } else if (chartKey === 'monthlyStats') {
-          App.openChartModal('Monthly Application Statistics (2026)', cfgMonthly, '<p class="small text-muted mb-0">Cumulative 2026 application submissions and peer review completions across registered institutions.</p>');
+          var mLabels = cfgMonthly.data.labels || [];
+          var mSub = (cfgMonthly.data.datasets[0] && cfgMonthly.data.datasets[0].data) || [];
+          var mRev = (cfgMonthly.data.datasets[1] && cfgMonthly.data.datasets[1].data) || [];
+          var tbl5 = '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Month (2026)</th><th>Applications Submitted</th><th>Reviews Completed</th></tr></thead><tbody>' +
+            mLabels.map(function (mo, i) {
+              return '<tr><td class="fw-bold">' + App.escapeHtml(mo) + '</td><td>' + (mSub[i] || 0) + '</td><td class="text-teal fw-semibold">' + (mRev[i] || 0) + '</td></tr>';
+            }).join('') +
+            '</tbody></table></div>';
+          App.openChartModal('Monthly Application Statistics (2026)', cfgMonthly, tbl5);
         }
       }
 

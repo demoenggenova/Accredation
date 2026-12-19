@@ -69,7 +69,7 @@
             institutionId: 'INST-001',
             username: 'college',
             fullName: 'Dr. Margaret Bennett',
-            email: 'm.bennett@abcbusiness.edu',
+            email: 'm.bennett@asbm.ac.in',
             role: 'Institution Administrator',
             departmentAccess: ['All Departments'],
             permissions: ['Dashboard', 'Profile', 'Users', 'Application', 'Framework', 'Documentation', 'Self-Assessment', 'Payments', 'Inspection', 'Results'],

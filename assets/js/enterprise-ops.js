@@ -13,6 +13,7 @@
 
   var Storage = window.AccredPortal.Storage;
   var App = window.AccredPortal.App;
+  var DocMgr = window.AccredPortal.DocumentManager || window.AccredPortal.Documents;
 
   var chartRegistry = {};
 
@@ -497,10 +498,18 @@
           var d = docs.find(function (x) { return x.id === docId; });
           if (!d) return;
           App.openDetailModal('Submitted Evidence: ' + d.name,
-            '<p class="small"><strong>Uploaded By:</strong> ' + App.escapeHtml(d.uploadedBy) + ' &bull; <strong>Date:</strong> ' + App.escapeHtml(d.uploadDate) + ' &bull; <strong>Version:</strong> ' + App.escapeHtml(d.version) + '</p>' +
-            '<p class="small text-muted">' + App.escapeHtml(d.description || '') + '</p>' +
+            '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 bg-light border rounded mb-3 small">' +
+              '<div><strong>Institution:</strong> ' + App.escapeHtml(inst.name || d.institutionId) + '<br><strong>Uploaded By:</strong> ' + App.escapeHtml(d.uploadedBy) + ' &bull; <strong>Date:</strong> ' + App.escapeHtml(d.uploadDate) + ' &bull; <strong>Version:</strong> ' + App.escapeHtml(d.version) + '</div>' +
+              '<button type="button" class="btn btn-sm btn-teal" id="viPreviewDocDlBtn"><i class="bi bi-cloud-arrow-down-fill me-1"></i>Download Evidence</button>' +
+            '</div>' +
+            '<p class="small text-muted mb-2"><strong>Status:</strong> ' + App.statusBadge(d.status || 'Approved') + ' &bull; <strong>Cycle:</strong> ' + App.escapeHtml(d.academicYear || '2026-2027') + '</p>' +
+            '<p class="small">' + App.escapeHtml(d.description || 'Official accreditation evidence document.') + '</p>' +
             '<div class="p-3 bg-light border rounded small" style="white-space:pre-wrap;">' + App.escapeHtml(d.previewText || 'Document evidence attached in portal repository.') + '</div>'
           );
+          var dlBtn = document.getElementById('viPreviewDocDlBtn');
+          if (dlBtn && DocMgr) {
+            dlBtn.onclick = function () { DocMgr.downloadDocument(d); };
+          }
         };
       });
 
@@ -539,11 +548,42 @@
           var idx = parseInt(btn.getAttribute('data-idx'), 10);
           var ev = (vi.evidenceUploads || [])[idx];
           if (!ev) return;
-          var extra = ev.dataUrl ? '<p><a href="' + ev.dataUrl + '" download="' + App.escapeHtml(ev.name) + '" class="btn btn-sm btn-teal">Download Attachment</a></p>' : '<p class="small text-muted">Binary file metadata stored in LocalStorage.</p>';
           App.openDetailModal('Panel Evidence: ' + ev.name,
-            '<p class="small"><strong>Uploaded By:</strong> ' + App.escapeHtml(ev.uploadedBy) + ' (' + App.escapeHtml(ev.date) + ')</p>' +
-            '<p class="small">' + App.escapeHtml(ev.note || 'Session supporting documentation.') + '</p>' + extra
+            '<div class="p-2 bg-light border rounded small mb-3">' +
+              '<div><strong>Virtual Inspection:</strong> ' + App.escapeHtml(vi.title) + ' (' + App.escapeHtml(vi.id) + ')</div>' +
+              '<div><strong>Institution:</strong> ' + App.escapeHtml(inst.name || vi.institutionId) + '</div>' +
+              '<div><strong>Uploaded By:</strong> ' + App.escapeHtml(ev.uploadedBy) + ' (' + App.escapeHtml(ev.date) + ')</div>' +
+            '</div>' +
+            '<p class="small mb-3"><strong>Evidence Notes:</strong> ' + App.escapeHtml(ev.note || 'Session supporting documentation verified during virtual site inspection.') + '</p>' +
+            '<button type="button" class="btn btn-sm btn-teal" id="viPanelEvDlBtn"><i class="bi bi-cloud-arrow-down-fill me-1"></i>Download Attachment</button>'
           );
+          var dlBtn = document.getElementById('viPanelEvDlBtn');
+          if (dlBtn && DocMgr) {
+            dlBtn.onclick = function () {
+              DocMgr.downloadAttachment({
+                filename: ev.name,
+                dataUrl: ev.dataUrl || '',
+                title: 'Virtual Inspection Panel Evidence — ' + ev.name,
+                institutionName: inst.name || vi.institutionId,
+                referenceId: vi.id,
+                category: 'Virtual Inspection Evidence',
+                metaPairs: [
+                  { label: 'Institution', value: inst.name || vi.institutionId },
+                  { label: 'Inspection Session', value: vi.title + ' (' + vi.id + ')' },
+                  { label: 'Uploaded By', value: ev.uploadedBy },
+                  { label: 'Upload Date', value: ev.date }
+                ],
+                bodyLines: [
+                  'Evidence File: ' + ev.name,
+                  'Panel Coordinator: ' + (vi.coordinator || '-'),
+                  'Visit Date & Window: ' + vi.date + ' ' + vi.startTime + '-' + vi.endTime,
+                  'Reviewer Note: ' + (ev.note || 'Supporting evidence packet submitted during virtual site inspection.'),
+                  'Inspection Findings Context: ' + (vi.findings || 'Review in progress.')
+                ],
+                status: vi.status
+              });
+            };
+          }
         };
       });
 
@@ -676,6 +716,8 @@
           btn.onclick = function () {
             var r = (data.inspectionRecordings || []).find(function (x) { return x.id === btn.getAttribute('data-id'); });
             if (!r) return;
+            var parentVi = (data.virtualInspections || []).find(function (v) { return v.id === r.inspectionId; });
+            var instLabel = getInstName(data, r.institutionId);
             App.openDetailModal('Simulated Recording Player — ' + r.title,
               '<div class="bg-dark text-white rounded p-4 text-center mb-3">' +
                 '<i class="bi bi-play-btn-fill fs-1 text-teal d-block mb-2"></i>' +
@@ -683,31 +725,76 @@
                 '<div class="small text-white-50 mb-2">Duration: ' + App.escapeHtml(r.duration) + ' &bull; Recorded: ' + App.escapeHtml(r.recordingDate) + '</div>' +
                 '<div class="small text-info">' + App.escapeHtml(r.urlRef) + '</div>' +
               '</div>' +
-              '<p class="small"><strong>Institution:</strong> ' + App.escapeHtml(getInstName(data, r.institutionId)) + '<br>' +
-              '<strong>Recorded By:</strong> ' + App.escapeHtml(r.recordedBy) + '<br>' +
-              '<strong>Access Control:</strong> ' + App.escapeHtml(r.accessScope) + '<br>' +
-              '<strong>Notes:</strong> ' + App.escapeHtml(r.notes || 'Archived virtual inspection session reference.') + '</p>'
+              '<div class="row g-2 small p-2 bg-light border rounded mb-3">' +
+                '<div class="col-md-6"><strong>Institution:</strong> ' + App.escapeHtml(instLabel) + '</div>' +
+                '<div class="col-md-6"><strong>Inspection ID:</strong> ' + App.escapeHtml(r.inspectionId || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Recorded By:</strong> ' + App.escapeHtml(r.recordedBy) + '</div>' +
+                '<div class="col-md-6"><strong>Access Control:</strong> ' + App.escapeHtml(r.accessScope) + '</div>' +
+                '<div class="col-12"><strong>Session Summary / Notes:</strong> ' + App.escapeHtml(r.notes || 'Archived virtual inspection session reference.') + '</div>' +
+                (parentVi && parentVi.findings ? '<div class="col-12"><strong>Inspection Findings:</strong> ' + App.escapeHtml(parentVi.findings) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-sm btn-teal" id="recModalDlPdfBtn"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download Session Summary (PDF)</button>'
             );
+            var dlPdf = document.getElementById('recModalDlPdfBtn');
+            if (dlPdf && DocMgr) {
+              dlPdf.onclick = function () {
+                DocMgr.downloadAttachment({
+                  filename: r.id + '_Session_Summary.pdf',
+                  title: r.title,
+                  institutionName: instLabel,
+                  referenceId: r.id,
+                  category: 'Virtual Inspection Recording Summary',
+                  metaPairs: [
+                    { label: 'Institution', value: instLabel },
+                    { label: 'Inspection ID', value: r.inspectionId || '-' },
+                    { label: 'Session Name', value: r.sessionName },
+                    { label: 'Date & Duration', value: r.recordingDate + ' (' + r.duration + ')' },
+                    { label: 'Recorded By', value: r.recordedBy },
+                    { label: 'Access Control', value: r.accessScope }
+                  ],
+                  bodyLines: [
+                    'Archive Reference URL: ' + r.urlRef,
+                    'Recording Notes: ' + (r.notes || 'Archived virtual inspection session summary.'),
+                    'Inspection Coordinator: ' + ((parentVi && parentVi.coordinator) || r.recordedBy),
+                    'Panel Findings: ' + ((parentVi && parentVi.findings) || 'Recorded during scheduled peer inspection.'),
+                    'Recommendations: ' + ((parentVi && parentVi.recommendations) || 'Refer to final panel evaluation report.')
+                  ],
+                  status: (parentVi && parentVi.status) || 'Archived'
+                });
+              };
+            }
           };
         });
         recBody.querySelectorAll('.rec-dl-btn').forEach(function (btn) {
           btn.onclick = function () {
             var r = (data.inspectionRecordings || []).find(function (x) { return x.id === btn.getAttribute('data-id'); });
             if (!r) return;
-            var txt = 'ACBSP VIRTUAL INSPECTION RECORDING SUMMARY (SIMULATED)\n' +
-              'ID: ' + r.id + '\nTitle: ' + r.title + '\nInstitution: ' + getInstName(data, r.institutionId) +
-              '\nSession: ' + r.sessionName + '\nDate: ' + r.recordingDate + '\nDuration: ' + r.duration +
-              '\nRecorded By: ' + r.recordedBy + '\nReference URL: ' + r.urlRef + '\nAccess Scope: ' + r.accessScope + '\nNotes: ' + (r.notes || '') + '\n';
-            var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = r.id + '_recording_manifest.txt';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            App.showToast('Downloaded recording manifest (' + r.id + ').', 'success');
+            var parentVi = (data.virtualInspections || []).find(function (v) { return v.id === r.inspectionId; });
+            var instLabel = getInstName(data, r.institutionId);
+            if (DocMgr) {
+              DocMgr.downloadAttachment({
+                filename: r.id + '_Recording_Summary.pdf',
+                title: r.title,
+                institutionName: instLabel,
+                referenceId: r.id,
+                category: 'Virtual Inspection Recording Manifest (Simulated)',
+                metaPairs: [
+                  { label: 'Institution', value: instLabel },
+                  { label: 'Inspection ID', value: r.inspectionId || '-' },
+                  { label: 'Session', value: r.sessionName },
+                  { label: 'Date & Duration', value: r.recordingDate + ' / ' + r.duration },
+                  { label: 'Recorded By', value: r.recordedBy },
+                  { label: 'Access Control', value: r.accessScope }
+                ],
+                bodyLines: [
+                  'Simulated Recording Reference: ' + r.urlRef,
+                  'Session Notes: ' + (r.notes || 'Archived virtual inspection session.'),
+                  'Findings: ' + ((parentVi && parentVi.findings) || 'Session findings logged in Virtual Inspection Workspace.'),
+                  'Recommendations: ' + ((parentVi && parentVi.recommendations) || 'Pending final panel sign-off.')
+                ],
+                status: (parentVi && parentVi.status) || 'Archived'
+              });
+            }
           };
         });
         recBody.querySelectorAll('.rec-edit-btn').forEach(function (btn) {
@@ -1041,17 +1128,32 @@
           btn.onclick = function () {
             var inst = list.find(function (x) { return x.id === btn.getAttribute('data-id'); });
             if (!inst) return;
-            App.openDetailModal(inst.name,
-              '<div class="row g-2 small">' +
+            var histRows = (inst.accreditationHistory || []).length
+              ? (inst.accreditationHistory || []).map(function (h) {
+                  return '<tr><td>' + App.escapeHtml(h.cycle) + '</td><td>' + App.escapeHtml(h.framework) + '</td><td>' + App.statusBadge(h.status) + '</td><td class="fw-bold">' + (h.score || '-') + '%</td><td>' + App.escapeHtml(h.validUntil || '-') + '</td></tr>';
+                }).join('')
+              : '<tr><td colspan="5" class="text-muted text-center">No prior accreditation cycle recorded.</td></tr>';
+            App.openDetailModal(inst.name + ' (' + inst.code + ')',
+              '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 bg-light border rounded mb-3 small">' +
+                '<div><strong>' + App.escapeHtml(inst.type) + '</strong> &bull; ' + App.escapeHtml(inst.accreditationCategory || 'Business Accreditation') + '</div>' +
+                '<div>' + App.statusBadge(inst.accreditationStatus) + '</div>' +
+              '</div>' +
+              '<div class="row g-2 small mb-3">' +
                 '<div class="col-md-6"><strong>Country:</strong> ' + App.escapeHtml(inst.country || '-') + '</div>' +
                 '<div class="col-md-6"><strong>State / Province:</strong> ' + App.escapeHtml(inst.state || '-') + '</div>' +
                 '<div class="col-md-6"><strong>City &amp; Postal:</strong> ' + App.escapeHtml((inst.city || '-') + ' ' + (inst.postalCode || '')) + '</div>' +
-                '<div class="col-md-6"><strong>Type:</strong> ' + App.escapeHtml(inst.type) + '</div>' +
-                '<div class="col-md-6"><strong>Category:</strong> ' + App.escapeHtml(inst.accreditationCategory || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Established:</strong> ' + App.escapeHtml(inst.establishedYear || '-') + '</div>' +
+                '<div class="col-12"><strong>Address:</strong> ' + App.escapeHtml(inst.address || inst.location || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Contact Person:</strong> ' + App.escapeHtml(inst.contactPerson || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Coordinator:</strong> ' + App.escapeHtml(inst.coordinator || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Email / Phone:</strong> ' + App.escapeHtml((inst.email || '-') + ' | ' + (inst.phone || '-')) + '</div>' +
                 '<div class="col-md-6"><strong>Website:</strong> ' + App.escapeHtml(inst.website || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Students / Faculty:</strong> ' + App.escapeHtml((inst.studentStrength || 0) + ' / ' + (inst.facultyStrength || 0)) + '</div>' +
                 '<div class="col-md-6"><strong>Validity:</strong> ' + App.escapeHtml((inst.accreditationStartDate || '-') + ' to ' + (inst.accreditationExpiryDate || '-')) + '</div>' +
-                '<div class="col-md-6"><strong>Status:</strong> ' + App.statusBadge(inst.accreditationStatus) + '</div>' +
-              '</div>'
+                '<div class="col-12"><strong>Programs Offered:</strong> ' + App.escapeHtml((inst.programsOffered || []).join(', ') || '-') + '</div>' +
+              '</div>' +
+              '<h6 class="fw-bold text-navy small mb-2">Accreditation Cycle History</h6>' +
+              '<div class="table-responsive"><table class="table table-sm table-bordered mb-0"><thead><tr><th>Cycle</th><th>Framework</th><th>Status</th><th>Score</th><th>Valid Until</th></tr></thead><tbody>' + histRows + '</tbody></table></div>'
             );
           };
         });
@@ -1305,10 +1407,16 @@
           btn.onclick = function () {
             var c = comms.find(function (x) { return x.id === btn.getAttribute('data-id'); });
             if (!c) return;
+            var recNames = (c.recipientIds || []).map(function (rid) { return getInstName(data, rid); });
             App.openDetailModal('Campaign Detail — ' + c.id,
-              '<p class="small"><strong>Channel:</strong> ' + App.escapeHtml(c.channel) + ' &bull; <strong>Status:</strong> ' + App.statusBadge(c.status) + '<br>' +
-              '<strong>Target Group:</strong> ' + App.escapeHtml(c.targetLabel) + ' (' + c.recipientCount + ' institutions)<br>' +
-              '<strong>Scheduled / Sent:</strong> ' + App.escapeHtml(c.scheduledAt) + '</p>' +
+              '<div class="row g-2 small p-2 bg-light border rounded mb-3">' +
+                '<div class="col-md-6"><strong>Channel:</strong> ' + App.escapeHtml(c.channel) + ' &bull; ' + App.statusBadge(c.status) + '</div>' +
+                '<div class="col-md-6"><strong>Created By:</strong> ' + App.escapeHtml(c.createdBy || 'Administrator') + '</div>' +
+                '<div class="col-md-6"><strong>Target Audience:</strong> ' + App.escapeHtml(c.targetLabel) + '</div>' +
+                '<div class="col-md-6"><strong>Scheduled / Sent:</strong> ' + App.escapeHtml(c.scheduledAt) + '</div>' +
+                '<div class="col-12"><strong>Delivery Summary:</strong> <span class="text-success fw-semibold">' + (c.deliveredCount || 0) + ' Delivered</span> &bull; <span class="text-warning">' + (c.pendingCount || 0) + ' Pending</span> &bull; <span class="text-danger">' + (c.failedCount || 0) + ' Failed</span></div>' +
+                '<div class="col-12"><strong>Recipients (' + recNames.length + '):</strong> ' + (recNames.length ? recNames.map(function (n) { return '<span class="badge bg-white text-dark border me-1">' + App.escapeHtml(n) + '</span>'; }).join('') : 'All Institutions') + '</div>' +
+              '</div>' +
               '<p class="fw-semibold mb-1">' + App.escapeHtml(c.subject) + '</p>' +
               '<div class="p-3 bg-light border rounded small" style="white-space:pre-wrap;">' + App.escapeHtml(c.message) + '</div>'
             );

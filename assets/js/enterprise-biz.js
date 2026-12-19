@@ -12,6 +12,7 @@
   var Storage = window.AccredPortal.Storage;
   var Auth = window.AccredPortal.Auth;
   var App = window.AccredPortal.App;
+  var DocMgr = window.AccredPortal.DocumentManager || window.AccredPortal.Documents;
 
   var chartRegistry = {};
 
@@ -153,8 +154,8 @@
         '</div>';
       }).join('') : '<p class="text-muted small mb-0">No comments yet.</p>';
 
-      var attHtml = (t.attachments || []).length ? (t.attachments || []).map(function (a) {
-        return '<span class="badge bg-light text-dark border me-1"><i class="bi bi-paperclip me-1"></i>' + App.escapeHtml(a) + '</span>';
+      var attHtml = (t.attachments || []).length ? (t.attachments || []).map(function (a, aIdx) {
+        return '<button type="button" class="btn btn-xs btn-outline-teal me-1 mb-1 tk-dl-att" data-att="' + App.escapeHtml(a) + '" data-idx="' + aIdx + '"><i class="bi bi-cloud-arrow-down-fill me-1"></i>' + App.escapeHtml(a) + '</button>';
       }).join('') : '<span class="text-muted small">None</span>';
 
       var adminControls = isAdmin ?
@@ -345,6 +346,44 @@
       }
 
       if (detailModal) detailModal.show();
+      var detailBodyEl = document.getElementById('ticketDetailBody');
+      if (detailBodyEl) {
+        detailBodyEl.querySelectorAll('.tk-dl-att').forEach(function (attBtn) {
+          attBtn.onclick = function () {
+            var attName = attBtn.getAttribute('data-att');
+            var instLabel = getInstName(data, t.institutionId);
+            var matchedRepoDoc = (data.documents || []).find(function (d) {
+              return d.institutionId === t.institutionId && d.name.toLowerCase() === String(attName || '').toLowerCase();
+            });
+            if (matchedRepoDoc && DocMgr) {
+              DocMgr.downloadDocument(matchedRepoDoc);
+            } else if (DocMgr) {
+              DocMgr.downloadAttachment({
+                filename: attName,
+                title: 'Ticket Attachment — ' + t.id + ': ' + attName,
+                institutionName: instLabel,
+                referenceId: t.id,
+                category: t.category + ' (Ticket Attachment)',
+                metaPairs: [
+                  { label: 'Ticket ID', value: t.id },
+                  { label: 'Institution', value: instLabel },
+                  { label: 'Category & Priority', value: t.category + ' (' + t.priority + ')' },
+                  { label: 'Status', value: t.status },
+                  { label: 'Assigned To', value: (t.assignedPerson || 'Unassigned') + ' / ' + (t.assignedDepartment || '-') },
+                  { label: 'SLA Target', value: sla.targetHrs + ' Hours' }
+                ],
+                bodyLines: [
+                  'Subject: ' + t.subject,
+                  'Description: ' + t.description,
+                  'Attachment Filename: ' + attName,
+                  'Created At: ' + t.createdAt + ' | Updated At: ' + (t.updatedAt || '-')
+                ],
+                status: t.status
+              });
+            }
+          };
+        });
+      }
     }
 
     function renderAll() {
@@ -777,7 +816,18 @@
             var hHtml = (s.history || []).map(function (h) {
               return '<li class="list-group-item small d-flex justify-content-between"><span>' + App.escapeHtml(h.action) + '</span><span class="text-muted">' + App.escapeHtml(h.date) + '</span></li>';
             }).join('');
-            App.openDetailModal('Subscription History — ' + s.institutionName, '<ul class="list-group">' + (hHtml || '<li class="list-group-item text-muted small">No history logged.</li>') + '</ul>');
+            App.openDetailModal('Subscription Details & History — ' + s.institutionName,
+              '<div class="row g-2 small p-2 bg-light border rounded mb-3">' +
+                '<div class="col-md-6"><strong>Subscription ID:</strong> ' + App.escapeHtml(s.id) + '</div>' +
+                '<div class="col-md-6"><strong>Country:</strong> ' + App.escapeHtml(s.country || '-') + '</div>' +
+                '<div class="col-md-6"><strong>Plan:</strong> ' + App.escapeHtml(s.planName) + ' (' + App.escapeHtml(s.membershipType) + ')</div>' +
+                '<div class="col-md-6"><strong>Amount &amp; Payment:</strong> ' + formatMoney(s.amount) + ' &bull; ' + App.statusBadge(s.paymentStatus) + '</div>' +
+                '<div class="col-md-6"><strong>Validity:</strong> ' + App.escapeHtml(s.startDate + ' to ' + s.endDate) + '</div>' +
+                '<div class="col-md-6"><strong>Status:</strong> ' + App.statusBadge(s.status) + ' (Renew: ' + App.escapeHtml(s.renewalDate) + ')</div>' +
+              '</div>' +
+              '<h6 class="fw-bold text-navy small mb-2">Membership Lifecycle History</h6>' +
+              '<ul class="list-group">' + (hHtml || '<li class="list-group-item text-muted small">No history logged.</li>') + '</ul>'
+            );
           };
         });
         tbody.querySelectorAll('.sub-pay-btn').forEach(function (btn) {
@@ -1234,7 +1284,9 @@
           }
           return '<tr>' +
             '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(e.id) + '</td>' +
-            '<td><div class="fw-semibold">' + App.escapeHtml(e.head) + '</div><small class="text-muted">' + App.escapeHtml(e.description) + '</small></td>' +
+            '<td><div class="fw-semibold">' + App.escapeHtml(e.head) + '</div><small class="text-muted">' + App.escapeHtml(e.description) + '</small>' +
+              (e.docRef ? '<div class="mt-1"><button type="button" class="btn btn-xs btn-outline-teal fin-exp-dl" data-id="' + App.escapeHtml(e.id) + '"><i class="bi bi-cloud-arrow-down-fill"></i>' + App.escapeHtml(e.docRef) + '</button></div>' : '') +
+            '</td>' +
             '<td class="small text-nowrap">' + App.escapeHtml(e.date) + '<div class="text-muted">' + App.escapeHtml(e.financialYear) + '</div></td>' +
             '<td class="small">' + App.escapeHtml(e.requestedBy) + '<div class="text-muted">App: ' + App.escapeHtml(e.approvedBy || '-') + '</div></td>' +
             '<td class="text-end text-nowrap fw-bold">' + formatMoney(e.amount) + '</td>' +
@@ -1245,6 +1297,35 @@
             '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No expenses found.</td></tr>';
+
+        expBody.querySelectorAll('.fin-exp-dl').forEach(function (btn) {
+          btn.onclick = function () {
+            var e = (data.finance.expenses || []).find(function (x) { return x.id === btn.getAttribute('data-id'); });
+            if (!e || !DocMgr) return;
+            DocMgr.downloadAttachment({
+              filename: e.docRef || (e.id + '_Voucher.pdf'),
+              title: 'ACBSP Expense Voucher — ' + e.id,
+              institutionName: 'ACBSP Central Finance',
+              referenceId: e.id,
+              category: e.head,
+              metaPairs: [
+                { label: 'Expense ID', value: e.id },
+                { label: 'Financial Year', value: e.financialYear },
+                { label: 'Expense Head', value: e.head },
+                { label: 'Amount', value: formatMoney(e.amount) },
+                { label: 'Requested / Approved', value: e.requestedBy + ' / ' + (e.approvedBy || 'Pending') },
+                { label: 'Workflow & Payment', value: e.workflowStatus + ' (' + e.paymentStatus + ')' }
+              ],
+              bodyLines: [
+                'Description: ' + e.description,
+                'Transaction Date: ' + e.date,
+                'Supporting Reference: ' + (e.docRef || '-'),
+                'Finance Remarks: ' + (e.remarks || 'Recorded in ACBSP Finance & Budget Ledger.')
+              ],
+              status: e.workflowStatus
+            });
+          };
+        });
 
         expBody.querySelectorAll('.fin-exp-act').forEach(function (btn) {
           btn.onclick = function () {
@@ -1292,7 +1373,9 @@
           return '<tr>' +
             '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(r.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(r.applicantName) + '</div><small class="text-muted">' + App.escapeHtml(r.applicantType + ' • ' + r.refLabel) + '</small></td>' +
-            '<td><div>' + App.escapeHtml(r.category) + '</div><div class="small text-muted">' + App.escapeHtml(r.expenseDate + ' (' + (r.billsRef || 'No bill') + ')') + '</div></td>' +
+            '<td><div>' + App.escapeHtml(r.category) + '</div><div class="small text-muted">' + App.escapeHtml(r.expenseDate) + '</div>' +
+              (r.billsRef ? '<div class="mt-1"><button type="button" class="btn btn-xs btn-outline-teal fin-reim-dl" data-id="' + App.escapeHtml(r.id) + '"><i class="bi bi-cloud-arrow-down-fill"></i>' + App.escapeHtml(r.billsRef) + '</button></div>' : '') +
+            '</td>' +
             '<td class="text-end text-nowrap small">Claimed: <strong>' + formatMoney(r.claimedAmount) + '</strong><div class="text-success">Approved: ' + formatMoney(r.approvedAmount) + '</div></td>' +
             '<td class="text-nowrap">' + App.statusBadge(r.approvalStatus) + '<div class="mt-1">' + App.statusBadge(r.paymentStatus) + '</div></td>' +
             '<td class="text-end text-nowrap"><div class="table-action-group">' + nextBtn +
@@ -1301,6 +1384,35 @@
             '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">No reimbursements found.</td></tr>';
+
+        reimBody.querySelectorAll('.fin-reim-dl').forEach(function (btn) {
+          btn.onclick = function () {
+            var r = (data.finance.reimbursements || []).find(function (x) { return x.id === btn.getAttribute('data-id'); });
+            if (!r || !DocMgr) return;
+            DocMgr.downloadAttachment({
+              filename: r.billsRef || (r.id + '_Receipts.pdf'),
+              title: 'ACBSP Reimbursement Supporting Receipts — ' + r.id,
+              institutionName: r.refLabel,
+              referenceId: r.id,
+              category: r.category,
+              metaPairs: [
+                { label: 'Claim ID', value: r.id },
+                { label: 'Applicant', value: r.applicantName + ' (' + r.applicantType + ')' },
+                { label: 'Reference', value: r.refLabel },
+                { label: 'Financial Year', value: r.financialYear },
+                { label: 'Claimed / Approved', value: formatMoney(r.claimedAmount) + ' / ' + formatMoney(r.approvedAmount) },
+                { label: 'Approval & Payment', value: r.approvalStatus + ' / ' + r.paymentStatus }
+              ],
+              bodyLines: [
+                'Expense Category: ' + r.category,
+                'Expense Date: ' + r.expenseDate + ' | Submitted: ' + r.submissionDate,
+                'Supporting Bills Package: ' + (r.billsRef || 'Receipts verified'),
+                'Settlement Status: ' + r.paymentStatus
+              ],
+              status: r.approvalStatus
+            });
+          };
+        });
 
         reimBody.querySelectorAll('.fin-reim-act').forEach(function (btn) {
           btn.onclick = function () {

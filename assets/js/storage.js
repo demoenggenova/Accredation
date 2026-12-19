@@ -274,7 +274,7 @@
       else if (s.id === 'STD-4') s.weightage = 5;
     });
 
-    // Add a supplementary criterion example created by ABC Business School (excluded from official scoring)
+    // Add a supplementary criterion example created by ASBM University (excluded from official scoring)
     fw2.criteria.push({
       id: 'SUPP-INST001-1',
       frameworkId: 'FW-V2',
@@ -369,16 +369,16 @@
         ]
       },
       {
-        id: 'FW-COL-ABC-1',
-        name: 'ABC Internal Quality & Assurance Framework',
+        id: 'FW-COL-ASBM-1',
+        name: 'ASBM Internal Quality & Assurance Framework',
         version: '1.0',
         effectiveYear: 2026,
         status: 'Active',
         isCollegeCustom: true,
         institutionId: 'INST-001',
-        institutionName: 'ABC Business School',
+        institutionName: 'ASBM University',
         applicability: ['Business School'],
-        description: 'Internal institution-defined quality benchmark customized for ABC Business School continuous improvement.',
+        description: 'Internal institution-defined quality benchmark customized for ASBM University continuous improvement.',
         scoreConfig: { maxScore: 100, passThreshold: 75 },
         adminOverride: null,
         standards: fwCol.standards,
@@ -386,7 +386,7 @@
         createdAt: '2026-02-01',
         updatedAt: '2026-02-10',
         history: [
-          { date: '2026-02-01', action: 'Created Custom College Framework', user: 'ABC Business School' }
+          { date: '2026-02-01', action: 'Created Custom College Framework', user: 'ASBM University' }
         ]
       }
     ];
@@ -394,20 +394,20 @@
     var institutions = [
       {
         id: 'INST-001',
-        code: 'ABC-BS-01',
-        name: 'ABC Business School',
+        code: 'ASBM-UB-01',
+        name: 'ASBM University',
         type: 'Business School',
-        country: 'United States',
-        state: 'New York',
-        city: 'New York',
-        postalCode: '10017',
-        location: 'New York, NY',
-        address: '450 Lexington Avenue, Suite 1400, New York, NY 10017',
-        website: 'https://www.abcbusiness.edu',
-        establishedYear: 1998,
+        country: 'India',
+        state: 'Odisha',
+        city: 'Bhubaneswar',
+        postalCode: '754012',
+        location: 'Bhubaneswar, Odisha',
+        address: 'Shiksha Vihar, Bhola, Chandaka, Bhubaneswar, Odisha 754012',
+        website: 'https://www.asbm.ac.in',
+        establishedYear: 2006,
         contactPerson: 'Dr. Margaret Bennett',
-        email: 'accreditation@abcbusiness.edu',
-        phone: '+1 (212) 555-0184',
+        email: 'accreditation@asbm.ac.in',
+        phone: '+91 674 237 4801',
         coordinator: 'Prof. Daniel Carter',
         programsOffered: ['BBA in Finance & Analytics', 'MBA General Management', 'Executive MBA', 'MS in Business Analytics'],
         departments: ['Finance & Accounting', 'Management & Strategy', 'Marketing', 'Business Analytics', 'Economics'],
@@ -427,20 +427,20 @@
       },
       {
         id: 'INST-002',
-        code: 'XYZ-IM-02',
-        name: 'XYZ Institute of Management',
+        code: 'ASM-DL-02',
+        name: 'Apeejay School of Management',
         type: 'Management Institute',
-        country: 'United States',
-        state: 'Illinois',
-        city: 'Chicago',
-        postalCode: '60601',
-        location: 'Chicago, IL',
-        address: '210 N Michigan Ave, Chicago, IL 60601',
-        website: 'https://www.xyzmanagement.edu',
-        establishedYear: 2004,
+        country: 'India',
+        state: 'Delhi',
+        city: 'New Delhi',
+        postalCode: '110077',
+        location: 'New Delhi, Delhi',
+        address: 'Sector 8, Institutional Area, Dwarka, New Delhi 110077',
+        website: 'https://www.apeejay.edu/asm',
+        establishedYear: 1993,
         contactPerson: 'Dr. Robert Hayes',
-        email: 'dean@xyzmanagement.edu',
-        phone: '+1 (312) 555-0142',
+        email: 'dean@apeejay.edu',
+        phone: '+91 11 2536 4523',
         coordinator: 'Dr. Kavita Nair',
         programsOffered: ['PGDM / MBA', 'BBA International Business', 'Executive Certificate in Leadership'],
         departments: ['Leadership & OB', 'Operations & Supply Chain', 'Marketing', 'Finance'],
@@ -460,20 +460,20 @@
       },
       {
         id: 'INST-003',
-        code: 'GCB-UB-03',
-        name: 'Global College of Business',
+        code: 'AUH-HR-03',
+        name: 'Amity University, Haryana',
         type: 'University Business College',
-        country: 'United States',
-        state: 'Massachusetts',
-        city: 'Boston',
-        postalCode: '02116',
-        location: 'Boston, MA',
-        address: '88 Commonwealth Ave, Boston, MA 02116',
-        website: 'https://www.globalbusinesscollege.edu',
-        establishedYear: 1989,
+        country: 'India',
+        state: 'Haryana',
+        city: 'Gurugram',
+        postalCode: '122413',
+        location: 'Gurugram, Haryana',
+        address: 'Amity Education Valley, Pachgaon, Manesar, Gurugram, Haryana 122413',
+        website: 'https://www.amity.edu/gurugram',
+        establishedYear: 2010,
         contactPerson: 'Prof. Sarah Jenkins',
-        email: 'quality@globalbusinesscollege.edu',
-        phone: '+1 (617) 555-0199',
+        email: 'quality@ggn.amity.edu',
+        phone: '+91 124 233 7015',
         coordinator: 'Dr. Thomas Rivera',
         programsOffered: ['BS in Accounting', 'BS in Marketing', 'MBA Global Strategy', 'DBA'],
         departments: ['Accounting', 'Global Strategy', 'Information Systems', 'Entrepreneurship'],
@@ -491,20 +491,20 @@
       },
       {
         id: 'INST-004',
-        code: 'NSM-GS-04',
-        name: 'National School of Management',
+        code: 'VIT-BS-04',
+        name: 'VIT University – Business School',
         type: 'Management Institute',
-        country: 'United States',
-        state: 'Texas',
-        city: 'Austin',
-        postalCode: '78701',
-        location: 'Austin, TX',
-        address: '1200 Congress Ave, Austin, TX 78701',
-        website: 'https://www.nationalschoolmgmt.edu',
-        establishedYear: 2011,
+        country: 'India',
+        state: 'Tamil Nadu',
+        city: 'Vellore',
+        postalCode: '632014',
+        location: 'Vellore, Tamil Nadu',
+        address: 'Katpadi-Tiruvalam Road, Vellore, Tamil Nadu 632014',
+        website: 'https://vit.ac.in/schools/vitbs',
+        establishedYear: 1994,
         contactPerson: 'Dr. Vikram Mehta',
-        email: 'office@nationalschoolmgmt.edu',
-        phone: '+1 (512) 555-0176',
+        email: 'office@vitbs.ac.in',
+        phone: '+91 416 220 2020',
         coordinator: 'Ms. Rachel Kim',
         programsOffered: ['MBA Technology Management', 'MS Supply Chain Management'],
         departments: ['Technology Management', 'Supply Chain', 'Quantitative Finance'],
@@ -522,20 +522,20 @@
       },
       {
         id: 'INST-005',
-        code: 'PIT-TM-05',
-        name: 'Premier Institute of Technology',
+        code: 'XIME-KA-05',
+        name: 'Xavier Institute of Management & Entrepreneurship',
         type: 'Technology & Management Institute',
-        country: 'United States',
-        state: 'California',
-        city: 'San Jose',
-        postalCode: '95110',
-        location: 'San Jose, CA',
-        address: '500 Tech Park Blvd, San Jose, CA 95110',
-        website: 'https://www.premiertech.edu',
-        establishedYear: 2001,
+        country: 'India',
+        state: 'Karnataka',
+        city: 'Bengaluru',
+        postalCode: '560100',
+        location: 'Bengaluru, Karnataka',
+        address: 'Electronics City Phase II, Hosur Road, Bengaluru, Karnataka 560100',
+        website: 'https://xime.org',
+        establishedYear: 1991,
         contactPerson: 'Dr. Alan Zhou',
-        email: 'accreditation@premiertech.edu',
-        phone: '+1 (408) 555-0131',
+        email: 'accreditation@xime.org',
+        phone: '+91 80 2852 8477',
         coordinator: 'Prof. Nina Patel',
         programsOffered: ['BS Engineering Management', 'MBA Digital Innovation'],
         departments: ['Engineering Management', 'Digital Business', 'Applied Economics'],
@@ -726,7 +726,7 @@
         assignedApplicationIds: ['APP-2026-001', 'APP-2025-001'],
         meetingDate: '2026-12-22',
         status: 'Active',
-        discussionNotes: 'ABC Business School demonstrates strong governance and leadership alignment. Panel reviewing Standard 4 assessment depth and Standard 5 doctoral qualification ratios prior to site visit sign-off.',
+        discussionNotes: 'ASBM University demonstrates strong governance and leadership alignment. Panel reviewing Standard 4 assessment depth and Standard 5 doctoral qualification ratios prior to site visit sign-off.',
         recommendations: 'Recommend continuing strong momentum on Assurance of Learning direct measures across MS Business Analytics; verify updated adjunct faculty credential files.'
       },
       {
@@ -737,7 +737,7 @@
         assignedApplicationIds: ['APP-2026-002'],
         meetingDate: '2027-01-10',
         status: 'Active',
-        discussionNotes: 'Global College of Business documentation package received. Pending final verification of Standard 6 curriculum mapping.',
+        discussionNotes: 'Amity University, Haryana documentation package received. Pending final verification of Standard 6 curriculum mapping.',
         recommendations: 'Schedule virtual pre-visit briefing with Dean and Accreditation Coordinator.'
       }
     ];
@@ -787,7 +787,7 @@
         institutionClarificationReply: '',
         history: [
           { date: '2026-05-09', status: 'Submitted', actor: 'Prof. Sarah Jenkins', note: 'Initial accreditation submitted' },
-          { date: '2026-05-22', status: 'Payment Completed', actor: 'Global College Finance', note: 'Application fee paid' },
+          { date: '2026-05-22', status: 'Payment Completed', actor: 'Amity Haryana Finance', note: 'Application fee paid' },
           { date: '2026-08-30', status: 'Documentation Review', actor: 'Dr. Priya Sharma', note: 'Reviewing submitted evidence files' }
         ]
       },
@@ -863,7 +863,7 @@
         fileType: 'application/pdf', sizeBytes: 428500, version: 'v2.0',
         description: 'Official university and business school reporting hierarchy approved by Board of Trustees.',
         uploadedBy: 'Prof. Daniel Carter', uploadDate: '2026-05-12', status: 'Approved',
-        previewText: 'ABC BUSINESS SCHOOL - ORGANIZATIONAL GOVERNANCE CHART\nBoard of Trustees -> President -> Provost -> Dean of Business School -> Associate Deans (Academic Affairs, Accreditation & Quality, Research) -> Department Chairs.'
+        previewText: 'ASBM UNIVERSITY - ORGANIZATIONAL GOVERNANCE CHART\nBoard of Trustees -> President -> Provost -> Dean of Business School -> Associate Deans (Academic Affairs, Accreditation & Quality, Research) -> Department Chairs.'
       },
       {
         id: 'DOC-002', institutionId: 'INST-001', academicYear: '2026-2027',
@@ -947,11 +947,11 @@
       },
       {
         id: 'DOC-012', institutionId: 'INST-003', academicYear: '2026-2027',
-        criterionId: 'FW-V2-CR-1', name: 'Global College Governance Charter.pdf',
+        criterionId: 'FW-V2-CR-1', name: 'Amity Haryana Governance Charter.pdf',
         fileType: 'application/pdf', sizeBytes: 510000, version: 'v1.0',
-        description: 'Governance charter for Global College of Business.',
+        description: 'Governance charter for Amity University, Haryana.',
         uploadedBy: 'Dr. Thomas Rivera', uploadDate: '2026-07-04', status: 'Pending Review',
-        previewText: 'Global College of Business Governance Charter and Academic Senate Bylaws.'
+        previewText: 'Amity University, Haryana Governance Charter and Academic Senate Bylaws.'
       }
     ];
 
@@ -1026,7 +1026,7 @@
       };
     });
 
-    // Also seed INST-002 (XYZ Institute) completed evaluations for reports/results
+    // Also seed INST-002 (Apeejay School of Management) completed evaluations for reports/results
     fw1.criteria.forEach(function (cr, idx) {
       var score = 86 + ((idx * 3) % 10);
       var key = 'INST-002::2025-2026::' + cr.id;
@@ -1035,7 +1035,7 @@
         academicYear: '2025-2026',
         frameworkId: 'FW-V1',
         criterionId: cr.id,
-        responseText: 'XYZ Institute of Management maintains documented institutional evidence and measurable performance outcomes for ' + cr.name + '.',
+        responseText: 'Apeejay School of Management maintains documented institutional evidence and measurable performance outcomes for ' + cr.name + '.',
         assignedDepartment: 'Quality Assurance',
         status: 'Completed',
         selfScore: score,
@@ -1162,7 +1162,7 @@
         applicationId: 'APP-2026-001',
         academicYear: '2026-2027',
         scheduledDates: '2027-01-12 to 2027-01-14',
-        mode: 'On-Site Peer Visit (New York Campus)',
+        mode: 'On-Site Peer Visit (Bhubaneswar Campus)',
         panelId: 'PAN-001',
         status: 'Scheduled',
         agenda: [
@@ -1211,7 +1211,7 @@
           { standardId: 'STD-6', name: 'Educational and Business Process Management', weightage: 15, score: 87.1 },
           { standardId: 'STD-7', name: 'Organizational Performance Results', weightage: 15, score: 83.2 }
         ],
-        reviewerRemarks: 'ABC Business School demonstrates mature governance, strong curriculum rigor, and consistent student satisfaction.',
+        reviewerRemarks: 'ASBM University demonstrates mature governance, strong curriculum rigor, and consistent student satisfaction.',
         panelRecommendations: 'Continue scaling direct Assurance of Learning benchmarks across newly launched MS Business Analytics tracks during 2026 reaccreditation.',
         strengths: [
           'Transparent executive governance and active Business Advisory Board',
@@ -1254,49 +1254,49 @@
     var collegeUsers = [
       {
         id: 'USR-101', institutionId: 'INST-001', username: 'college', password: 'college123',
-        fullName: 'Dr. Margaret Bennett', email: 'm.bennett@abcbusiness.edu',
+        fullName: 'Dr. Margaret Bennett', email: 'm.bennett@asbm.ac.in',
         role: 'Institution Administrator', departmentAccess: ['All Departments'],
         permissions: ['Dashboard', 'Profile', 'Users', 'Application', 'Framework', 'Documentation', 'Self-Assessment', 'Payments', 'Inspection', 'Results'],
         status: 'Active', lastLogin: '2026-12-18 09:10', activityLog: ['Logged in', 'Reviewed Panel A clarification request']
       },
       {
         id: 'USR-102', institutionId: 'INST-001', username: 'dcarter', password: 'user123',
-        fullName: 'Prof. Daniel Carter', email: 'd.carter@abcbusiness.edu',
+        fullName: 'Prof. Daniel Carter', email: 'd.carter@asbm.ac.in',
         role: 'Accreditation Coordinator', departmentAccess: ['All Departments'],
         permissions: ['Dashboard', 'Profile', 'Application', 'Framework', 'Documentation', 'Self-Assessment', 'Inspection', 'Results'],
         status: 'Active', lastLogin: '2026-12-17 16:45', activityLog: ['Updated Criterion 4.1 response', 'Ran simulated AI evaluation']
       },
       {
         id: 'USR-103', institutionId: 'INST-001', username: 'sbrooks', password: 'user123',
-        fullName: 'Dr. Samuel Brooks', email: 's.brooks@abcbusiness.edu',
+        fullName: 'Dr. Samuel Brooks', email: 's.brooks@asbm.ac.in',
         role: 'Department Head', departmentAccess: ['Finance & Accounting'],
         permissions: ['Dashboard', 'Framework', 'Documentation', 'Self-Assessment'],
         status: 'Active', lastLogin: '2026-12-16 11:20', activityLog: ['Uploaded Curriculum Assurance Report.pdf']
       },
       {
         id: 'USR-104', institutionId: 'INST-001', username: 'erostova', password: 'user123',
-        fullName: 'Dr. Elena Rostova', email: 'e.rostova@abcbusiness.edu',
+        fullName: 'Dr. Elena Rostova', email: 'e.rostova@asbm.ac.in',
         role: 'Faculty Member', departmentAccess: ['Marketing', 'Business Analytics'],
         permissions: ['Dashboard', 'Framework', 'Documentation', 'Self-Assessment'],
         status: 'Active', lastLogin: '2026-12-15 14:05', activityLog: ['Updated Student Satisfaction Survey.xlsx']
       },
       {
         id: 'USR-105', institutionId: 'INST-001', username: 'lgomez', password: 'user123',
-        fullName: 'Ms. Laura Gomez', email: 'l.gomez@abcbusiness.edu',
+        fullName: 'Ms. Laura Gomez', email: 'l.gomez@asbm.ac.in',
         role: 'Documentation Coordinator', departmentAccess: ['All Departments'],
         permissions: ['Dashboard', 'Framework', 'Documentation'],
         status: 'Active', lastLogin: '2026-12-14 10:30', activityLog: ['Archived 2025-2026 strategic evidence']
       },
       {
         id: 'USR-106', institutionId: 'INST-001', username: 'vchen', password: 'user123',
-        fullName: 'Mr. Victor Chen', email: 'v.chen@abcbusiness.edu',
+        fullName: 'Mr. Victor Chen', email: 'v.chen@asbm.ac.in',
         role: 'Finance Officer', departmentAccess: ['Finance & Accounting'],
         permissions: ['Dashboard', 'Payments', 'Documentation'],
         status: 'Active', lastLogin: '2026-12-12 09:50', activityLog: ['Downloaded Receipt RCPT-2026-041']
       },
       {
         id: 'USR-107', institutionId: 'INST-001', username: 'auditor_view', password: 'user123',
-        fullName: 'Board Observer Account', email: 'board.observer@abcbusiness.edu',
+        fullName: 'Board Observer Account', email: 'board.observer@asbm.ac.in',
         role: 'Read-Only User', departmentAccess: ['All Departments'],
         permissions: ['Dashboard', 'Results'],
         status: 'Active', lastLogin: '2026-12-10 15:00', activityLog: ['Viewed Accreditation Results']
@@ -1333,8 +1333,8 @@
         'Final Evaluation': 14
       },
       notifications: [
-        { id: 'N-1', target: 'admin', title: 'New Application Submitted', message: 'National School of Management submitted APP-2026-003 for 2026-2027.', time: '2 hours ago', read: false },
-        { id: 'N-2', target: 'admin', title: 'Panel A Review Meeting', message: 'Panel A scheduled review session for ABC Business School on Dec 22.', time: '1 day ago', read: false },
+        { id: 'N-1', target: 'admin', title: 'New Application Submitted', message: 'VIT University – Business School submitted APP-2026-003 for 2026-2027.', time: '2 hours ago', read: false },
+        { id: 'N-2', target: 'admin', title: 'Panel A Review Meeting', message: 'Panel A scheduled review session for ASBM University on Dec 22.', time: '1 day ago', read: false },
         { id: 'N-3', target: 'college', title: 'Inspection Fee Invoice Due', message: 'Invoice INV-2026-0058 ($4,500) is pending payment before Jan 2027 visit.', time: '3 hours ago', read: false },
         { id: 'N-4', target: 'college', title: 'Panel A Clarification Update', message: 'Panel A acknowledged your Spring 2026 Peregrine cohort upload.', time: '1 day ago', read: false }
       ],
@@ -1363,17 +1363,17 @@
     };
 
     var auditLogs = [
-      { id: 'LOG-101', timestamp: '2026-12-18 09:15', actor: 'Dr. Margaret Bennett (college)', module: 'Authentication', action: 'Signed in to Institution Portal (ABC Business School)' },
+      { id: 'LOG-101', timestamp: '2026-12-18 09:15', actor: 'Dr. Margaret Bennett (college)', module: 'Authentication', action: 'Signed in to Institution Portal (ASBM University)' },
       { id: 'LOG-102', timestamp: '2026-12-17 17:40', actor: 'Super Admin (admin)', module: 'Panel Review', action: 'Updated Panel A meeting schedule for APP-2026-001' },
       { id: 'LOG-103', timestamp: '2026-12-16 14:22', actor: 'Prof. Daniel Carter', module: 'AI Self-Assessment', action: 'Executed simulated AI evaluation on Criterion 4.1' },
       { id: 'LOG-104', timestamp: '2026-12-15 11:05', actor: 'Super Admin (admin)', module: 'Frameworks', action: 'Saved draft enhancements in ACBSP Framework V3.0' },
-      { id: 'LOG-105', timestamp: '2026-11-28 16:12', actor: 'Dr. Vikram Mehta', module: 'Applications', action: 'Submitted APP-2026-003 for National School of Management' }
+      { id: 'LOG-105', timestamp: '2026-11-28 16:12', actor: 'Dr. Vikram Mehta', module: 'Applications', action: 'Submitted APP-2026-003 for VIT University – Business School' }
     ];
 
     var virtualInspections = [
       {
         id: 'VI-2027-01',
-        title: 'ABC Business School Reaccreditation Virtual Site Visit (Demo)',
+        title: 'ASBM University Reaccreditation Virtual Site Visit (Demo)',
         institutionId: 'INST-001',
         applicationId: 'APP-2026-001',
         coordinator: 'Dr. Priya Sharma',
@@ -1381,8 +1381,8 @@
         date: '2027-01-12',
         startTime: '09:00',
         endTime: '16:30',
-        timezone: 'America/New_York (EST)',
-        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-abc-01',
+        timezone: 'Asia/Kolkata (IST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-asbm-01',
         status: 'Scheduled',
         agenda: [
           { time: '09:00 - 10:00', session: 'Executive Leadership & Governance Review', lead: 'Dr. Rajesh Kumar', status: 'Scheduled' },
@@ -1406,7 +1406,7 @@
       },
       {
         id: 'VI-2027-02',
-        title: 'Global College of Business Initial Accreditation Review (Demo)',
+        title: 'Amity University, Haryana Initial Accreditation Review (Demo)',
         institutionId: 'INST-003',
         applicationId: 'APP-2026-002',
         coordinator: 'Dr. Rajesh Kumar',
@@ -1414,8 +1414,8 @@
         date: '2027-02-04',
         startTime: '10:00',
         endTime: '15:30',
-        timezone: 'America/New_York (EST)',
-        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-gcb-02',
+        timezone: 'Asia/Kolkata (IST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-amity-02',
         status: 'In Progress',
         agenda: [
           { time: '10:00 - 11:30', session: 'Governance & Strategic Alignment Dialogue', lead: 'Dr. Rajesh Kumar', status: 'Completed' },
@@ -1433,7 +1433,7 @@
       },
       {
         id: 'VI-2025-03',
-        title: 'XYZ Institute of Management Final Accreditation Inspection (Demo)',
+        title: 'Apeejay School of Management Final Accreditation Inspection (Demo)',
         institutionId: 'INST-002',
         applicationId: 'APP-2025-001',
         coordinator: 'Dr. John Mathew',
@@ -1441,8 +1441,8 @@
         date: '2025-11-18',
         startTime: '09:30',
         endTime: '16:00',
-        timezone: 'America/Chicago (CST)',
-        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2025-xyz-03',
+        timezone: 'Asia/Kolkata (IST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2025-apeejay-03',
         status: 'Completed',
         agenda: [
           { time: '09:30 - 12:00', session: 'Leadership & Program Rigor Evaluation', lead: 'Dr. Priya Sharma', status: 'Completed' },
@@ -1459,9 +1459,9 @@
     ];
 
     var inspectionRecordings = [
-      { id: 'REC-01', title: 'XYZ Institute Leadership & Exit Briefing (Demo)', inspectionId: 'VI-2025-03', institutionId: 'INST-002', sessionName: 'Exit Briefing & Final Commendations', recordingDate: '2025-11-18', duration: '01:18:40', recordedBy: 'Dr. John Mathew', urlRef: 'sim://recordings/xyz-exit-briefing-2025.mp4', accessScope: 'Panel & Super Admin', notes: 'Simulated recording reference for prototype demonstration.' },
-      { id: 'REC-02', title: 'Global College Governance Session Part 1 (Demo)', inspectionId: 'VI-2027-02', institutionId: 'INST-003', sessionName: 'Governance & Strategic Alignment Dialogue', recordingDate: '2026-12-15', duration: '01:04:12', recordedBy: 'Dr. Rajesh Kumar', urlRef: 'sim://recordings/gcb-governance-2026.mp4', accessScope: 'Assigned Panel Only', notes: 'Contains board charter Q&A.' },
-      { id: 'REC-03', title: 'ABC Business School Pre-Visit Technical Check (Demo)', inspectionId: 'VI-2027-01', institutionId: 'INST-001', sessionName: 'Coordinator Tech Readiness Check', recordingDate: '2026-12-14', duration: '00:24:15', recordedBy: 'Dr. Priya Sharma', urlRef: 'sim://recordings/abc-tech-check-2026.mp4', accessScope: 'All Portal Roles', notes: 'Audio/screen share check verified.' }
+      { id: 'REC-01', title: 'Apeejay School of Management Leadership & Exit Briefing (Demo)', inspectionId: 'VI-2025-03', institutionId: 'INST-002', sessionName: 'Exit Briefing & Final Commendations', recordingDate: '2025-11-18', duration: '01:18:40', recordedBy: 'Dr. John Mathew', urlRef: 'sim://recordings/apeejay-exit-briefing-2025.mp4', accessScope: 'Panel & Super Admin', notes: 'Simulated recording reference for prototype demonstration.' },
+      { id: 'REC-02', title: 'Amity University, Haryana Governance Session Part 1 (Demo)', inspectionId: 'VI-2027-02', institutionId: 'INST-003', sessionName: 'Governance & Strategic Alignment Dialogue', recordingDate: '2026-12-15', duration: '01:04:12', recordedBy: 'Dr. Rajesh Kumar', urlRef: 'sim://recordings/amity-haryana-governance-2026.mp4', accessScope: 'Assigned Panel Only', notes: 'Contains board charter Q&A.' },
+      { id: 'REC-03', title: 'ASBM University Pre-Visit Technical Check (Demo)', inspectionId: 'VI-2027-01', institutionId: 'INST-001', sessionName: 'Coordinator Tech Readiness Check', recordingDate: '2026-12-14', duration: '00:24:15', recordedBy: 'Dr. Priya Sharma', urlRef: 'sim://recordings/asbm-tech-check-2026.mp4', accessScope: 'All Portal Roles', notes: 'Audio/screen share check verified.' }
     ];
 
     var commTemplates = [
@@ -1477,14 +1477,14 @@
 
     var communications = [
       { id: 'COMM-101', channel: 'Email', subject: 'Q1 Reaccreditation Evidence Deadline Reminder (Demo)', message: 'Please ensure all Standard 1-7 evidence PDFs for 2026-2027 are uploaded by January 5.', selectionType: 'stage', targetLabel: 'Application Stage: Panel Review / Under Review', recipientIds: ['INST-001', 'INST-003'], recipientCount: 2, scheduledAt: '2026-12-16 09:00', status: 'Delivered', deliveredCount: 2, pendingCount: 0, failedCount: 0, createdBy: 'Communication Administrator' },
-      { id: 'COMM-102', channel: 'WhatsApp', subject: 'Virtual Site Inspection Tech Check Notice (Demo)', message: 'Panel coordinators will host a 20-minute virtual test session 48 hours before inspection.', selectionType: 'institution', targetLabel: 'Selected Institutions (ABC, Global College)', recipientIds: ['INST-001', 'INST-003'], recipientCount: 2, scheduledAt: '2026-12-17 11:30', status: 'Delivered', deliveredCount: 2, pendingCount: 0, failedCount: 0, createdBy: 'Super Admin' },
+      { id: 'COMM-102', channel: 'WhatsApp', subject: 'Virtual Site Inspection Tech Check Notice (Demo)', message: 'Panel coordinators will host a 20-minute virtual test session 48 hours before inspection.', selectionType: 'institution', targetLabel: 'Selected Institutions (ASBM University, Amity Haryana)', recipientIds: ['INST-001', 'INST-003'], recipientCount: 2, scheduledAt: '2026-12-17 11:30', status: 'Delivered', deliveredCount: 2, pendingCount: 0, failedCount: 0, createdBy: 'Super Admin' },
       { id: 'COMM-103', channel: 'SMS', subject: 'Membership Renewal & Reaccreditation Alert (Demo)', message: 'Your ACBSP institutional membership is marked Renewal Due. Please renew online.', selectionType: 'membership', targetLabel: 'Membership: Membership Renewal Due', recipientIds: ['INST-005'], recipientCount: 1, scheduledAt: '2026-12-18 10:00', status: 'Delivered', deliveredCount: 1, pendingCount: 0, failedCount: 0, createdBy: 'Communication Administrator' },
-      { id: 'COMM-104', channel: 'Email', subject: 'New ACBSP V3.0 Preview Webinar Invite (Demo)', message: 'Join our upcoming orientation covering 2027 draft sustainability & AI literacy standards.', selectionType: 'institution', targetLabel: 'Country: United States (All 5)', recipientIds: ['INST-001', 'INST-002', 'INST-003', 'INST-004', 'INST-005'], recipientCount: 5, scheduledAt: '2026-12-28 14:00', status: 'Scheduled', deliveredCount: 0, pendingCount: 5, failedCount: 0, createdBy: 'Communication Administrator' },
+      { id: 'COMM-104', channel: 'Email', subject: 'New ACBSP V3.0 Preview Webinar Invite (Demo)', message: 'Join our upcoming orientation covering 2027 draft sustainability & AI literacy standards.', selectionType: 'institution', targetLabel: 'Country: India (Registered Institutions)', recipientIds: ['INST-001', 'INST-002', 'INST-003', 'INST-004', 'INST-005'], recipientCount: 5, scheduledAt: '2026-12-28 14:00', status: 'Scheduled', deliveredCount: 0, pendingCount: 5, failedCount: 0, createdBy: 'Communication Administrator' },
       { id: 'COMM-105', channel: 'SMS', subject: 'Pending Fee Follow-Up Alert (Demo)', message: 'Reminder to clear application invoice prior to initial review.', selectionType: 'stage', targetLabel: 'Application Stage: Application Submitted', recipientIds: ['INST-004'], recipientCount: 1, scheduledAt: '2026-12-14 15:20', status: 'Failed', deliveredCount: 0, pendingCount: 0, failedCount: 1, createdBy: 'Super Admin' }
     ];
 
     var socialAnnouncements = [
-      { id: 'SOC-01', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', country: 'United States', logoText: 'XYZ', logoColor: '#0f294a', category: 'Dual Business Accreditation', validity: '2025-12-10 to 2030-12-31', awardDate: '2025-12-10', description: 'Achieved 89.4% weighted score across ACBSP V1.0 standards with >92% graduate placement excellence.', website: 'https://www.xyzmanagement.edu', imageLabel: 'Accreditation Award Banner - Chicago', channels: ['Official Website', 'LinkedIn', 'X'], content: 'Congratulations to XYZ Institute of Management (Chicago, USA) on earning full 5-year ACBSP Accreditation through 2030!', status: 'Published', scheduledDate: '2025-12-12', publishedAt: '2025-12-12' },
+      { id: 'SOC-01', institutionId: 'INST-002', institutionName: 'Apeejay School of Management', country: 'India', logoText: 'ASM', logoColor: '#0f294a', category: 'Dual Business Accreditation', validity: '2025-12-10 to 2030-12-31', awardDate: '2025-12-10', description: 'Achieved 89.4% weighted score across ACBSP V1.0 standards with >92% graduate placement excellence.', website: 'https://www.apeejay.edu/asm', imageLabel: 'Accreditation Award Banner - New Delhi', channels: ['Official Website', 'LinkedIn', 'X'], content: 'Congratulations to Apeejay School of Management (New Delhi, India) on earning full 5-year ACBSP Accreditation through 2030!', status: 'Published', scheduledDate: '2025-12-12', publishedAt: '2025-12-12' },
       { id: 'SOC-02', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', country: 'Canada', logoText: 'MBU', logoColor: '#0d9488', category: 'Baccalaureate & Graduate Business', validity: '2023-07-01 to 2028-06-30', awardDate: '2023-07-01', description: 'Recognized for excellence in international trade curricula and Assurance of Learning benchmarks in Ontario.', website: 'https://www.maplewoodbiz.edu.example', imageLabel: 'Maple Leaf Business Excellence Visual', channels: ['Official Website', 'LinkedIn', 'Facebook', 'Instagram'], content: 'Celebrating Maplewood Business University (Toronto, Canada) for upholding world-class ACBSP academic quality!', status: 'Published', scheduledDate: '2026-11-20', publishedAt: '2026-11-20' },
       { id: 'SOC-03', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', country: 'India', logoText: 'MBA', logoColor: '#1e4b82', category: 'Graduate Business Programs', validity: '2025-09-15 to 2030-09-14', awardDate: '2025-09-15', description: 'Accredited under ACBSP Framework V2.0 for PGDM Business Analytics & Global Operations.', website: 'https://www.meridianacademy.edu.example', imageLabel: 'Bengaluru Campus Showcase', channels: ['Official Website', 'LinkedIn', 'Instagram'], content: 'Upcoming Spotlight: Meridian Business Academy (Bengaluru, India) achieves ACBSP Framework V2.0 Accreditation!', status: 'Scheduled', scheduledDate: '2026-12-30', publishedAt: '' },
       { id: 'SOC-04', institutionId: 'INST-007', institutionName: 'Thames School of Management (Demo)', country: 'United Kingdom', logoText: 'TSM', logoColor: '#071B32', category: 'Dual Business Accreditation', validity: '2022-03-01 to 2027-02-28', awardDate: '2022-03-01', description: 'Draft feature spotlight highlighting corporate finance faculty research milestones.', website: 'https://www.thamesschool.edu.example', imageLabel: 'London Finance Symposium Graphic', channels: ['Official Website', 'X'], content: 'Draft: Discover how Thames School of Management embeds ethical corporate governance in MSc Finance.', status: 'Draft', scheduledDate: '', publishedAt: '' }
@@ -1529,7 +1529,7 @@
       {
         id: 'TKT-1004', institutionId: 'INST-005', category: 'Membership',
         subject: 'Reaccreditation & Expired Membership Renewal Reactivation Steps',
-        description: 'Confirming whether Premier Institute should renew Institutional Membership first before submitting V2.0 reaccreditation.',
+        description: 'Confirming whether Xavier Institute of Management & Entrepreneurship should renew Institutional Membership first before submitting V2.0 reaccreditation.',
         priority: 'High', status: 'Awaiting Institution Response', attachments: [],
         assignedDepartment: 'Membership Services', assignedPerson: 'Super Admin',
         createdAt: '2026-12-16 13:00', assignedAt: '2026-12-16 14:00', firstResponseAt: '2026-12-16 15:45', updatedAt: '2026-12-16 15:45', resolvedAt: '',
@@ -1560,11 +1560,11 @@
     ];
 
     var subscriptions = [
-      { id: 'SUB-001', institutionId: 'INST-001', institutionName: 'ABC Business School', country: 'United States', planId: 'PLAN-PREM', planName: 'Premium Membership', membershipType: 'Global Premier', startDate: '2026-01-01', endDate: '2026-12-31', renewalDate: '2026-12-31', amount: 5400, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-01-01', action: 'Renewed Premium Membership ($5,400)' }] },
-      { id: 'SUB-002', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', country: 'United States', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2026-02-01', endDate: '2027-01-31', renewalDate: '2027-01-31', amount: 3200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-02-01', action: 'Activated Institutional Membership ($3,200)' }] },
-      { id: 'SUB-003', institutionId: 'INST-003', institutionName: 'Global College of Business', country: 'United States', planId: 'PLAN-APP', planName: 'Accreditation Application Membership', membershipType: 'Application Bundle', startDate: '2026-03-15', endDate: '2027-03-14', renewalDate: '2027-03-14', amount: 4200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-03-15', action: 'Enrolled in Application Bundle ($4,200)' }] },
-      { id: 'SUB-004', institutionId: 'INST-004', institutionName: 'National School of Management', country: 'United States', planId: 'PLAN-BASIC', planName: 'Basic Membership', membershipType: 'Associate', startDate: '2026-11-15', endDate: '2027-11-14', renewalDate: '2027-11-14', amount: 1800, paymentStatus: 'Pending', status: 'Pending Payment', history: [{ date: '2026-11-15', action: 'New institution registration — pending invoice settlement' }] },
-      { id: 'SUB-005', institutionId: 'INST-005', institutionName: 'Premier Institute of Technology', country: 'United States', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2025-01-01', endDate: '2025-12-31', renewalDate: '2026-12-25', amount: 3200, paymentStatus: 'Overdue', status: 'Renewal Due', history: [{ date: '2025-01-01', action: '2025 Cycle Active' }, { date: '2026-01-10', action: 'Flagged Renewal Due' }] },
+      { id: 'SUB-001', institutionId: 'INST-001', institutionName: 'ASBM University', country: 'India', planId: 'PLAN-PREM', planName: 'Premium Membership', membershipType: 'Global Premier', startDate: '2026-01-01', endDate: '2026-12-31', renewalDate: '2026-12-31', amount: 5400, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-01-01', action: 'Renewed Premium Membership ($5,400)' }] },
+      { id: 'SUB-002', institutionId: 'INST-002', institutionName: 'Apeejay School of Management', country: 'India', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2026-02-01', endDate: '2027-01-31', renewalDate: '2027-01-31', amount: 3200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-02-01', action: 'Activated Institutional Membership ($3,200)' }] },
+      { id: 'SUB-003', institutionId: 'INST-003', institutionName: 'Amity University, Haryana', country: 'India', planId: 'PLAN-APP', planName: 'Accreditation Application Membership', membershipType: 'Application Bundle', startDate: '2026-03-15', endDate: '2027-03-14', renewalDate: '2027-03-14', amount: 4200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-03-15', action: 'Enrolled in Application Bundle ($4,200)' }] },
+      { id: 'SUB-004', institutionId: 'INST-004', institutionName: 'VIT University – Business School', country: 'India', planId: 'PLAN-BASIC', planName: 'Basic Membership', membershipType: 'Associate', startDate: '2026-11-15', endDate: '2027-11-14', renewalDate: '2027-11-14', amount: 1800, paymentStatus: 'Pending', status: 'Pending Payment', history: [{ date: '2026-11-15', action: 'New institution registration — pending invoice settlement' }] },
+      { id: 'SUB-005', institutionId: 'INST-005', institutionName: 'Xavier Institute of Management & Entrepreneurship', country: 'India', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2025-01-01', endDate: '2025-12-31', renewalDate: '2026-12-25', amount: 3200, paymentStatus: 'Overdue', status: 'Renewal Due', history: [{ date: '2025-01-01', action: '2025 Cycle Active' }, { date: '2026-01-10', action: 'Flagged Renewal Due' }] },
       { id: 'SUB-006', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', country: 'Canada', planId: 'PLAN-PREM', planName: 'Premium Membership', membershipType: 'Global Premier', startDate: '2026-04-01', endDate: '2027-03-31', renewalDate: '2027-03-31', amount: 5400, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-04-01', action: 'Annual subscription paid' }] },
       { id: 'SUB-007', institutionId: 'INST-007', institutionName: 'Thames School of Management (Demo)', country: 'United Kingdom', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2025-03-01', endDate: '2026-02-28', renewalDate: '2026-02-28', amount: 3200, paymentStatus: 'Paid', status: 'Expired', history: [{ date: '2025-03-01', action: 'Subscribed 2025-2026' }] },
       { id: 'SUB-008', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', country: 'India', planId: 'PLAN-APP', planName: 'Accreditation Application Membership', membershipType: 'Application Bundle', startDate: '2026-05-01', endDate: '2027-04-30', renewalDate: '2027-04-30', amount: 4200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-05-01', action: 'Subscribed & Activated' }] }
@@ -1574,14 +1574,14 @@
       financialYears: ['FY 2025-2026', 'FY 2026-2027', 'FY 2027-2028'],
       activeFY: 'FY 2026-2027',
       revenues: [
-        { id: 'REV-TX-101', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Subscription Revenue', financialYear: 'FY 2026-2027', date: '2026-01-10', amount: 5400, method: 'Corporate ACH', refNo: 'TXN-SUB-9011', status: 'Paid', remarks: 'Premium annual subscription' },
-        { id: 'REV-TX-102', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-04-02', amount: 2500, method: 'Corporate ACH', refNo: 'SIM-ACH-904821', status: 'Paid', remarks: 'APP-2026-001 filing fee' },
-        { id: 'REV-TX-103', institutionId: 'INST-003', institutionName: 'Global College of Business', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-05-22', amount: 2500, method: 'Wire Transfer', refNo: 'SIM-WIR-774120', status: 'Paid', remarks: 'APP-2026-002 filing fee' },
+        { id: 'REV-TX-101', institutionId: 'INST-001', institutionName: 'ASBM University', category: 'Subscription Revenue', financialYear: 'FY 2026-2027', date: '2026-01-10', amount: 5400, method: 'Corporate ACH', refNo: 'TXN-SUB-9011', status: 'Paid', remarks: 'Premium annual subscription' },
+        { id: 'REV-TX-102', institutionId: 'INST-001', institutionName: 'ASBM University', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-04-02', amount: 2500, method: 'Corporate ACH', refNo: 'SIM-ACH-904821', status: 'Paid', remarks: 'APP-2026-001 filing fee' },
+        { id: 'REV-TX-103', institutionId: 'INST-003', institutionName: 'Amity University, Haryana', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-05-22', amount: 2500, method: 'Wire Transfer', refNo: 'SIM-WIR-774120', status: 'Paid', remarks: 'APP-2026-002 filing fee' },
         { id: 'REV-TX-104', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', category: 'Subscription Revenue', financialYear: 'FY 2026-2027', date: '2026-04-05', amount: 5400, method: 'Wire Transfer', refNo: 'TXN-CA-4410', status: 'Paid', remarks: 'Canada membership renewal' },
         { id: 'REV-TX-105', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', category: 'Membership Revenue', financialYear: 'FY 2026-2027', date: '2026-05-09', amount: 4200, method: 'International Card', refNo: 'TXN-IN-8821', status: 'Paid', remarks: 'New India membership bundle' },
-        { id: 'REV-TX-106', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Inspection Revenue', financialYear: 'FY 2026-2027', date: '2026-12-01', amount: 4500, method: 'Pending Invoice', refNo: 'INV-2026-0058', status: 'Pending', remarks: 'Virtual/On-site visit fee invoiced' },
-        { id: 'REV-TX-107', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', category: 'Inspection Revenue', financialYear: 'FY 2025-2026', date: '2025-10-18', amount: 4500, method: 'Corporate ACH', refNo: 'TXN-INSP-502', status: 'Paid', remarks: '2025 inspection settlement' },
-        { id: 'REV-TX-108', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', category: 'Renewal Revenue', financialYear: 'FY 2025-2026', date: '2025-12-01', amount: 3200, method: 'Corporate ACH', refNo: 'TXN-REN-509', status: 'Paid', remarks: '5-year cycle renewal' }
+        { id: 'REV-TX-106', institutionId: 'INST-001', institutionName: 'ASBM University', category: 'Inspection Revenue', financialYear: 'FY 2026-2027', date: '2026-12-01', amount: 4500, method: 'Pending Invoice', refNo: 'INV-2026-0058', status: 'Pending', remarks: 'Virtual/On-site visit fee invoiced' },
+        { id: 'REV-TX-107', institutionId: 'INST-002', institutionName: 'Apeejay School of Management', category: 'Inspection Revenue', financialYear: 'FY 2025-2026', date: '2025-10-18', amount: 4500, method: 'Corporate ACH', refNo: 'TXN-INSP-502', status: 'Paid', remarks: '2025 inspection settlement' },
+        { id: 'REV-TX-108', institutionId: 'INST-002', institutionName: 'Apeejay School of Management', category: 'Renewal Revenue', financialYear: 'FY 2025-2026', date: '2025-12-01', amount: 3200, method: 'Corporate ACH', refNo: 'TXN-REN-509', status: 'Paid', remarks: '5-year cycle renewal' }
       ],
       budgets: [
         { id: 'BDG-1', financialYear: 'FY 2026-2027', head: 'Administration', allocated: 12000, revised: 12500 },
@@ -1602,11 +1602,11 @@
         { id: 'EXP-202', date: '2026-04-20', financialYear: 'FY 2026-2027', head: 'Panel Member Remuneration', description: 'Peer review panel honorarium for Q2 evaluations', amount: 4200, requestedBy: 'Dr. Priya Sharma', approvedBy: 'Super Admin', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'HON-Q2-2026.pdf', remarks: 'Disbursed via ACH' },
         { id: 'EXP-203', date: '2026-07-10', financialYear: 'FY 2026-2027', head: 'Marketing & Communication', description: 'International accreditation spotlight & webinar outreach', amount: 2150, requestedBy: 'Social Media Administrator', approvedBy: 'Finance Administrator', paymentStatus: 'Paid', workflowStatus: 'Approved', docRef: 'MKT-Q3-2026.pdf', remarks: 'Approved for settlement' },
         { id: 'EXP-204', date: '2026-10-05', financialYear: 'FY 2026-2027', head: 'Inspection Expenses', description: 'Virtual inspection moderation tooling & audit packets', amount: 1850, requestedBy: 'Dr. Rajesh Kumar', approvedBy: '', paymentStatus: 'Unpaid', workflowStatus: 'Under Review', docRef: 'INSP-EXP-104.pdf', remarks: 'Pending finance verification' },
-        { id: 'EXP-205', date: '2025-11-25', financialYear: 'FY 2025-2026', head: 'Panel Member Remuneration', description: 'XYZ Institute 2025 site inspection honorarium', amount: 3600, requestedBy: 'Dr. John Mathew', approvedBy: 'Super Admin', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'HON-2025-09.pdf', remarks: 'FY 2025-2026 closed' }
+        { id: 'EXP-205', date: '2025-11-25', financialYear: 'FY 2025-2026', head: 'Panel Member Remuneration', description: 'Apeejay School of Management 2025 site inspection honorarium', amount: 3600, requestedBy: 'Dr. John Mathew', approvedBy: 'Super Admin', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'HON-2025-09.pdf', remarks: 'FY 2025-2026 closed' }
       ],
       reimbursements: [
-        { id: 'RMB-301', applicantName: 'Dr. Rajesh Kumar', applicantType: 'Panel Member', refLabel: 'VI-2027-02 (Global College)', category: 'Panel Member Remuneration', financialYear: 'FY 2026-2027', expenseDate: '2026-12-15', claimedAmount: 950, approvedAmount: 950, billsRef: 'Panel_Honorarium_Claim_RK.pdf', submissionDate: '2026-12-16', approvalStatus: 'Approved', paymentStatus: 'Payment Processing' },
-        { id: 'RMB-302', applicantName: 'Dr. John Mathew', applicantType: 'Panel Member', refLabel: 'VI-2025-03 (XYZ Institute)', category: 'Travel & Accommodation', financialYear: 'FY 2025-2026', expenseDate: '2025-11-18', claimedAmount: 1240, approvedAmount: 1180, billsRef: 'Chicago_Travel_Receipts.pdf', submissionDate: '2025-11-21', approvalStatus: 'Paid', paymentStatus: 'Paid' },
+        { id: 'RMB-301', applicantName: 'Dr. Rajesh Kumar', applicantType: 'Panel Member', refLabel: 'VI-2027-02 (Amity University, Haryana)', category: 'Panel Member Remuneration', financialYear: 'FY 2026-2027', expenseDate: '2026-12-15', claimedAmount: 950, approvedAmount: 950, billsRef: 'Panel_Honorarium_Claim_RK.pdf', submissionDate: '2026-12-16', approvalStatus: 'Approved', paymentStatus: 'Payment Processing' },
+        { id: 'RMB-302', applicantName: 'Dr. John Mathew', applicantType: 'Panel Member', refLabel: 'VI-2025-03 (Apeejay School of Management)', category: 'Travel & Accommodation', financialYear: 'FY 2025-2026', expenseDate: '2025-11-18', claimedAmount: 1240, approvedAmount: 1180, billsRef: 'Delhi_Inspection_Receipts.pdf', submissionDate: '2025-11-21', approvalStatus: 'Paid', paymentStatus: 'Paid' },
         { id: 'RMB-303', applicantName: 'Ms. Elena Morales (Staff)', applicantType: 'Employee', refLabel: 'Annual Coordinator Workshop', category: 'Training & Development', financialYear: 'FY 2026-2027', expenseDate: '2026-11-12', claimedAmount: 620, approvedAmount: 0, billsRef: 'Workshop_Receipt.pdf', submissionDate: '2026-11-14', approvalStatus: 'Verification', paymentStatus: 'Pending' }
       ]
     };
@@ -1680,6 +1680,58 @@
             }
           });
           if (needsSave) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+        // Seamless migration for browsers with cached legacy 5 institution names
+        var hasLegacyInst = (parsed.institutions || []).some(function (i) {
+          return i.name === 'ABC Business School' || i.name === 'XYZ Institute of Management' || i.name === 'Global College of Business' || i.name === 'National School of Management' || i.name === 'Premier Institute of Technology';
+        });
+        if (hasLegacyInst) {
+          var freshSeed = createSeedData();
+          var replaceMap = [
+            ['ABC BUSINESS SCHOOL', 'ASBM UNIVERSITY'],
+            ['ABC Business School', 'ASBM University'],
+            ['XYZ Institute of Management', 'Apeejay School of Management'],
+            ['XYZ Institute', 'Apeejay School of Management'],
+            ['Global College of Business', 'Amity University, Haryana'],
+            ['Global College Finance', 'Amity Haryana Finance'],
+            ['Global College', 'Amity University, Haryana'],
+            ['National School of Management', 'VIT University – Business School'],
+            ['Premier Institute of Technology', 'Xavier Institute of Management & Entrepreneurship'],
+            ['Premier Institute', 'Xavier Institute of Management & Entrepreneurship'],
+            ['abcbusiness.edu', 'asbm.ac.in'],
+            ['xyzmanagement.edu', 'apeejay.edu'],
+            ['globalbusinesscollege.edu', 'ggn.amity.edu'],
+            ['nationalschoolmgmt.edu', 'vitbs.ac.in'],
+            ['premiertech.edu', 'xime.org'],
+            ['ABC-BS-01', 'ASBM-UB-01'],
+            ['XYZ-IM-02', 'ASM-DL-02'],
+            ['GCB-UB-03', 'AUH-HR-03'],
+            ['NSM-GS-04', 'VIT-BS-04'],
+            ['PIT-TM-05', 'XIME-KA-05']
+          ];
+          var jsonStr = JSON.stringify(parsed);
+          replaceMap.forEach(function (pair) {
+            jsonStr = jsonStr.split(pair[0]).join(pair[1]);
+          });
+          parsed = JSON.parse(jsonStr);
+          // Also sync INST-001..005 location/address/country fields with fresh seed
+          (parsed.institutions || []).forEach(function (inst) {
+            var match = (freshSeed.institutions || []).find(function (fi) { return fi.id === inst.id; });
+            if (match && ['INST-001', 'INST-002', 'INST-003', 'INST-004', 'INST-005'].indexOf(inst.id) !== -1) {
+              ['code', 'name', 'country', 'state', 'city', 'postalCode', 'location', 'address', 'website', 'email', 'phone'].forEach(function (k) {
+                inst[k] = match[k];
+              });
+            }
+          });
+          (parsed.subscriptions || []).forEach(function (s) {
+            if (['INST-001', 'INST-002', 'INST-003', 'INST-004', 'INST-005'].indexOf(s.institutionId) !== -1) {
+              s.country = 'India';
+            }
+          });
+          (parsed.socialAnnouncements || []).forEach(function (a) {
+            if (a.institutionId === 'INST-002') { a.country = 'India'; a.logoText = 'ASM'; }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         }
         return parsed;
       } catch (e) {

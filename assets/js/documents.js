@@ -444,7 +444,71 @@
       return new Blob([byteArr], { type: 'application/pdf' });
     },
 
+    downloadAttachment: function (opts) {
+      opts = opts || {};
+      var filename = opts.filename || 'ACBSP_Attachment.pdf';
+      if (opts.dataUrl) {
+        var a = document.createElement('a');
+        a.href = opts.dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (global.AccredPortal.App) global.AccredPortal.App.showToast('Downloaded ' + filename, 'success');
+        return;
+      }
+
+      var ext = this.getExtension(filename);
+      var blob;
+      if (ext === 'pdf') {
+        var metaPairs = opts.metaPairs && opts.metaPairs.length ? opts.metaPairs : [
+          { label: 'Institution', value: opts.institutionName || 'ACBSP Accredited Institution' },
+          { label: 'Reference ID', value: opts.referenceId || '-' },
+          { label: 'Category / Type', value: opts.category || 'Portal Attachment' },
+          { label: 'Generated Date', value: new Date().toISOString().slice(0, 10) }
+        ];
+        blob = this.buildAcbspReportPdfBlob({
+          reportTitle: opts.title || filename,
+          reportSubtitle: opts.subtitle || 'ACBSP Accreditation Portal - Official Supporting Document',
+          reportCode: opts.referenceId || 'ACBSP-ATT',
+          metaPairs: metaPairs,
+          sections: [
+            {
+              title: opts.sectionTitle || 'ATTACHMENT DETAILS & SUPPORTING SUMMARY',
+              type: 'bullets',
+              items: (opts.bodyLines && opts.bodyLines.length) ? opts.bodyLines : ['Official portal attachment record for ' + filename + '.']
+            }
+          ],
+          decisionStatus: opts.status || 'Verified Portal Record'
+        });
+      } else {
+        var headerLines = [
+          'ACBSP ACCREDITATION PORTAL - ATTACHMENT EXPORT',
+          '============================================',
+          'File Name: ' + filename,
+          'Institution: ' + (opts.institutionName || '-'),
+          'Reference ID: ' + (opts.referenceId || '-'),
+          'Category: ' + (opts.category || 'Supporting Attachment'),
+          'Generated Date: ' + new Date().toISOString().slice(0, 10),
+          '--------------------------------------------'
+        ];
+        var content = headerLines.concat(opts.bodyLines || ['Official supporting evidence export.']).join('\n');
+        blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      }
+
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      if (global.AccredPortal.App) global.AccredPortal.App.showToast('Downloaded ' + filename, 'success');
+    },
+
     downloadDocument: function (doc) {
+      if (!doc) return;
       if (doc.dataUrl) {
         var a = document.createElement('a');
         a.href = doc.dataUrl;
@@ -456,30 +520,55 @@
         return;
       }
 
+      var instName = doc.institutionName || 'ASBM University';
+      if (doc.institutionId && global.AccredPortal.Storage) {
+        var dStore = global.AccredPortal.Storage.getData();
+        var instObj = (dStore.institutions || []).find(function (i) { return i.id === doc.institutionId; });
+        if (instObj) instName = instObj.name;
+      }
+
       var ext = this.getExtension(doc.name);
       var blob;
       var downloadName = doc.name;
 
       if (ext === 'pdf') {
-        var pdfLines = [
-          'Document: ' + doc.name + ' (' + (doc.version || 'v1.0') + ')',
-          'Academic Year: ' + (doc.academicYear || '-'),
-          'Uploaded By: ' + (doc.uploadedBy || '-') + ' | Date: ' + (doc.uploadDate || '-'),
-          'Status: ' + (doc.status || '-'),
-          'Description: ' + (doc.description || '-'),
-          '----------------------------------------------------------------------'
-        ].concat(String(doc.previewText || 'Sample accreditation evidence document.').split('\n'));
-        blob = this.buildSimplePdfBlob('ACBSP Accreditation Portal - Evidence Document', pdfLines);
+        var bodyItems = [
+          'Document Name: ' + doc.name + ' (' + (doc.version || 'v1.0') + ')',
+          'Description: ' + (doc.description || 'Official ACBSP accreditation supporting documentation.')
+        ].concat(String(doc.previewText || 'Verified institutional accreditation evidence archived in portal repository.').split('\n').filter(Boolean));
+        blob = this.buildAcbspReportPdfBlob({
+          reportTitle: doc.name,
+          reportSubtitle: 'Official Institutional Accreditation Evidence Artifact',
+          reportCode: doc.id || 'ACBSP-DOC',
+          metaPairs: [
+            { label: 'Institution', value: instName },
+            { label: 'Academic Cycle', value: doc.academicYear || '2026-2027' },
+            { label: 'Criterion Mapping', value: doc.criterionId || 'General Portfolio' },
+            { label: 'Uploaded By / Date', value: (doc.uploadedBy || 'Coordinator') + ' (' + (doc.uploadDate || '-') + ')' },
+            { label: 'Document Version', value: doc.version || 'v1.0' },
+            { label: 'Approval Status', value: doc.status || 'Approved' }
+          ],
+          sections: [
+            {
+              title: 'DOCUMENT SUMMARY & ARCHIVED EVIDENCE CONTENT',
+              type: 'bullets',
+              items: bodyItems
+            }
+          ],
+          decisionStatus: doc.status || 'Approved Evidence'
+        });
       } else {
         var content = 'ACBSP ACCREDITATION PORTAL - DOCUMENT EXPORT\n' +
           '============================================\n' +
+          'Institution: ' + instName + '\n' +
           'Document Name: ' + doc.name + '\n' +
-          'Version: ' + doc.version + '\n' +
-          'Academic Year: ' + doc.academicYear + '\n' +
-          'Uploaded By: ' + doc.uploadedBy + ' on ' + doc.uploadDate + '\n' +
-          'Status: ' + doc.status + '\n' +
+          'Criterion Mapping: ' + (doc.criterionId || 'General') + '\n' +
+          'Version: ' + (doc.version || 'v1.0') + '\n' +
+          'Academic Year: ' + (doc.academicYear || '-') + '\n' +
+          'Uploaded By: ' + (doc.uploadedBy || '-') + ' on ' + (doc.uploadDate || '-') + '\n' +
+          'Status: ' + (doc.status || '-') + '\n' +
           'Description: ' + (doc.description || '-') + '\n\n' +
-          'Preview / Summary:\n' + (doc.previewText || 'Sample accreditation artifact.');
+          'Detailed Evidence Content:\n' + (doc.previewText || 'Verified accreditation artifact.');
         blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       }
 
