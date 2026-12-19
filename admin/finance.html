@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance, Budget &amp; Reimbursement Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <!-- Global FY & Date Filter -->
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Financial Year</label>
+                <select id="finFilterFY" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">From Date</label>
+                <input type="date" id="finDateFrom" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">To Date</label>
+                <input type="date" id="finDateTo" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-5 text-md-end">
+                <button type="button" id="btnFinManageFY" class="btn btn-sm btn-outline-navy"><i class="bi bi-calendar-range me-1"></i>Configure Financial Years</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10 Dynamic KPIs -->
+        <div class="row g-3 mb-3" id="finKpiRow"></div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#finTabAnalytics" type="button">Overview &amp; Charts</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabRevenue" type="button">Revenue Management</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabBudget" type="button">Budget Management</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabExpense" type="button">Expense Approval</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#finTabReimb" type="button">Reimbursements</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Tab 1: 7 Charts -->
+          <div class="tab-pane fade show active" id="finTabAnalytics">
+            <div class="row g-3">
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Revenue vs Expense by Financial Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevExpFY"></canvas></div></div></div></div>
+              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">Monthly Revenue Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyRev"></canvas></div></div></div></div>
+              <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header">Monthly Expense Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyExp"></canvas></div></div></div></div>
+              <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Budget Allocation by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudHead"></canvas></div></div></div></div>
+              <div class="col-lg-8"><div class="enterprise-card h-100"><div class="card-header">Budget vs Actual Expense by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudVsActual"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Revenue Category Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevCat"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header">Reimbursement Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartReimStatus"></canvas></div></div></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Revenue -->
+          <div class="tab-pane fade" id="finTabRevenue">
+            <div class="enterprise-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Institutional Revenue Ledger</span>
+                <button type="button" id="btnFinNewRev" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg me-1"></i>Record Revenue</button>
+              </div>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>TXN ID</th><th>Institution &amp; FY</th><th>Category</th><th>Date &amp; Method</th><th>Amount</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="finRevenueBody"></tbody>
+              </table></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Budgets -->
+          <div class="tab-pane fade" id="finTabBudget">
+            <div class="enterprise-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Head-Wise Budget Allocation &amp; Live Utilization</span>
+                <button type="button" id="btnFinNewBudget" class="btn btn-sm btn-navy"><i class="bi bi-plus-lg me-1"></i>Allocate Budget Head</button>
+              </div>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Budget Head &amp; FY</th><th>Allocated</th><th>Revised</th><th>Actual Expense</th><th>Available Budget</th><th>Utilization</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="finBudgetBody"></tbody>
+              </table></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Expenses -->
+          <div class="tab-pane fade" id="finTabExpense">
+            <div class="enterprise-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Operational Expenses &amp; Approval Workflow</span>
+                <button type="button" id="btnFinNewExpense" class="btn btn-sm btn-navy"><i class="bi bi-plus-lg me-1"></i>Submit Expense</button>
+              </div>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Expense ID</th><th>Head &amp; Description</th><th>Date &amp; FY</th><th>Requested / Approved</th><th>Amount</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="finExpenseBody"></tbody>
+              </table></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 5: Reimbursements -->
+          <div class="tab-pane fade" id="finTabReimb">
+            <div class="enterprise-card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Panel Member &amp; Employee Reimbursements</span>
+                <button type="button" id="btnFinNewReimb" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg me-1"></i>New Reimbursement Claim</button>
+              </div>
+              <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Claim ID</th><th>Applicant &amp; Reference</th><th>Category &amp; Bills</th><th>Claimed vs Approved</th><th>Workflow &amp; Payment</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="finReimbBody"></tbody>
+              </table></div></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Revenue Modal -->
+  <div class="modal fade" id="finRevenueModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Record Revenue Transaction</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="finRevenueForm"><div class="modal-body">
+      <input type="hidden" id="revEditId">
+      <div class="mb-2"><label class="form-label small fw-semibold">Institution</label><select id="revInstId" class="form-select form-select-sm"></select></div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Revenue Category</label>
+          <select id="revCategory" class="form-select form-select-sm"><option>Subscription Revenue</option><option>Membership Revenue</option><option>Accreditation Application Fees</option><option>Inspection Revenue</option><option>Renewal Revenue</option><option>Other Revenue</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Financial Year</label><select id="revFY" class="form-select form-select-sm"></select></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Date</label><input type="date" id="revDate" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Amount (USD)</label><input type="number" id="revAmount" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Status</label><select id="revStatus" class="form-select form-select-sm"><option>Paid</option><option>Pending</option></select></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Payment Method</label><input type="text" id="revMethod" class="form-control form-control-sm" required></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Reference No.</label><input type="text" id="revRefNo" class="form-control form-control-sm" required></div>
+      </div>
+      <div><label class="form-label small fw-semibold">Remarks</label><input type="text" id="revRemarks" class="form-control form-control-sm"></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save</button></div></form>
+  </div></div></div>
+
+  <!-- Budget Modal -->
+  <div class="modal fade" id="finBudgetModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Configure Budget Head</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="finBudgetForm"><div class="modal-body">
+      <input type="hidden" id="budEditId">
+      <div class="mb-2"><label class="form-label small fw-semibold">Financial Year</label><select id="budFY" class="form-select form-select-sm"></select></div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Budget Head</label>
+        <select id="budHead" class="form-select form-select-sm"><option>Administration</option><option>Employee Salaries</option><option>Travel & Accommodation</option><option>Inspection Expenses</option><option>Panel Member Remuneration</option><option>Technology & Software</option><option>Marketing & Communication</option><option>Office Maintenance</option><option>Training & Development</option><option>Other Operational Expenses</option></select>
+      </div>
+      <div class="row g-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Allocated Budget</label><input type="number" id="budAllocated" class="form-control form-control-sm" required></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Revised Budget</label><input type="number" id="budRevised" class="form-control form-control-sm" required></div>
+      </div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save Budget</button></div></form>
+  </div></div></div>
+
+  <!-- Expense Modal -->
+  <div class="modal fade" id="finExpenseModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Expense Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="finExpenseForm"><div class="modal-body">
+      <input type="hidden" id="expEditId">
+      <div class="row g-2 mb-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Financial Year</label><select id="expFY" class="form-select form-select-sm"></select></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Date</label><input type="date" id="expDate" class="form-control form-control-sm" required></div>
+      </div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Expense Head</label>
+        <select id="expHead" class="form-select form-select-sm"><option>Administration</option><option>Employee Salaries</option><option>Travel & Accommodation</option><option>Inspection Expenses</option><option>Panel Member Remuneration</option><option>Technology & Software</option><option>Marketing & Communication</option><option>Office Maintenance</option><option>Training & Development</option><option>Other Operational Expenses</option></select>
+      </div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Description</label><input type="text" id="expDescription" class="form-control form-control-sm" required></div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Amount (USD)</label><input type="number" id="expAmount" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Workflow</label><select id="expWorkflowStatus" class="form-select form-select-sm"><option>Draft</option><option>Submitted</option><option>Under Review</option><option>Approved</option><option>Rejected</option><option>Paid</option></select></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Payment</label><select id="expPaymentStatus" class="form-select form-select-sm"><option>Pending</option><option>Paid</option></select></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Requested By</label><input type="text" id="expRequestedBy" class="form-control form-control-sm" required></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Supporting Doc Ref</label><input type="text" id="expDocRef" class="form-control form-control-sm" placeholder="invoice.pdf"></div>
+      </div>
+      <div><label class="form-label small fw-semibold">Remarks</label><input type="text" id="expRemarks" class="form-control form-control-sm"></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save Expense</button></div></form>
+  </div></div></div>
+
+  <!-- Reimbursement Modal -->
+  <div class="modal fade" id="finReimbModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Reimbursement Claim</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="finReimbForm"><div class="modal-body">
+      <input type="hidden" id="reimEditId">
+      <div class="row g-2 mb-2">
+        <div class="col-md-7"><label class="form-label small fw-semibold">Applicant Name</label><input type="text" id="reimApplicantName" class="form-control form-control-sm" required></div>
+        <div class="col-md-5"><label class="form-label small fw-semibold">Applicant Type</label><select id="reimApplicantType" class="form-select form-select-sm"><option>Panel Member</option><option>Employee</option></select></div>
+      </div>
+      <div class="mb-2"><label class="form-label small fw-semibold">Institution / Inspection Reference</label><input type="text" id="reimRefLabel" class="form-control form-control-sm" required></div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Financial Year</label><select id="reimFY" class="form-select form-select-sm"></select></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Expense Category</label><input type="text" id="reimCategory" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Expense Date</label><input type="date" id="reimExpenseDate" class="form-control form-control-sm" required></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Claimed (USD)</label><input type="number" id="reimClaimed" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Approved (USD)</label><input type="number" id="reimApproved" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Supporting Bills</label><input type="text" id="reimBillsRef" class="form-control form-control-sm" placeholder="receipts.pdf"></div>
+      </div>
+      <div class="row g-2">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Approval Status</label><select id="reimApprovalStatus" class="form-select form-select-sm"><option>Submitted</option><option>Verification</option><option>Approved</option><option>Rejected</option><option>Payment Processing</option></select></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Payment Status</label><select id="reimPaymentStatus" class="form-select form-select-sm"><option>Pending</option><option>Paid</option></select></div>
+      </div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save Claim</button></div></form>
+  </div></div></div>
+
+  <!-- Financial Year Modal -->
+  <div class="modal fade" id="finFyModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Financial Year Management</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div id="finFyList" class="mb-3"></div>
+      <form id="finFyAddForm" class="d-flex gap-2">
+        <input type="text" id="finNewFyInput" class="form-control form-control-sm" placeholder="e.g. FY 2028-2029" required>
+        <button type="submit" class="btn btn-sm btn-navy text-nowrap">Add FY</button>
+      </form>
+    </div>
+  </div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-biz.js"></script>
+  <script>AccredPortal.EnterpriseBiz.initFinance();</script>
+</body>
+</html>

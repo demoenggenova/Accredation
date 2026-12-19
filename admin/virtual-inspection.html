@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Inspection &amp; Panel Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="small"><i class="bi bi-info-circle-fill me-2"></i><strong>Simulated Virtual Inspection Environment:</strong> Meeting rooms, live session indicators, and video recording playback/downloads are simulated locally in browser storage without external video conferencing or cloud storage integration.</div>
+          <div class="d-flex gap-2">
+            <button type="button" id="btnOpenViScheduleModal" class="btn btn-sm btn-navy"><i class="bi bi-calendar-plus me-1"></i>Schedule Virtual Inspection</button>
+            <button type="button" id="btnOpenViRecModal" class="btn btn-sm btn-outline-teal"><i class="bi bi-film me-1"></i>Add Recording Ref</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3" id="viKpiRow"></div>
+
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#viTabSchedules" type="button" role="tab"><i class="bi bi-calendar3 me-1"></i>Inspection Schedules</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabWorkspace" type="button" role="tab"><i class="bi bi-laptop me-1"></i>Panel Inspection Workspace</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#viTabRecordings" type="button" role="tab"><i class="bi bi-camera-reels me-1"></i>Recording Management</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Tab 1: Schedules -->
+          <div class="tab-pane fade show active" id="viTabSchedules" role="tabpanel">
+            <div class="enterprise-card">
+              <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>Scheduled Virtual Site Visits</span>
+                <div class="d-flex gap-2">
+                  <input type="text" id="viSearchInput" class="form-control form-control-sm" style="width:220px" placeholder="Search title, institution...">
+                  <select id="viStatusFilter" class="form-select form-select-sm" style="width:160px">
+                    <option value="">All Statuses</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Report Submitted">Report Submitted</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Inspection Title &amp; Application</th>
+                        <th>Institution</th>
+                        <th>Date &amp; Window</th>
+                        <th>Coordinator &amp; Panel</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="viScheduleTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Inspection Workspace -->
+          <div class="tab-pane fade" id="viTabWorkspace" role="tabpanel">
+            <div class="enterprise-card mb-3">
+              <div class="card-body py-3">
+                <div class="row align-items-center g-2">
+                  <div class="col-md-4 fw-semibold small text-navy"><i class="bi bi-door-open-fill text-teal me-1"></i>Select Active Inspection Session:</div>
+                  <div class="col-md-8">
+                    <select id="viWorkspaceSelect" class="form-select form-select-sm"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="viWorkspaceContent"></div>
+          </div>
+
+          <!-- Tab 3: Recordings -->
+          <div class="tab-pane fade" id="viTabRecordings" role="tabpanel">
+            <div class="enterprise-card">
+              <div class="card-header">Session Recordings &amp; Access Controls (Simulated Archive)</div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>Recording Title</th>
+                        <th>Institution</th>
+                        <th>Inspection Session</th>
+                        <th>Date &amp; Duration</th>
+                        <th>Recorded By</th>
+                        <th>Access Control</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="viRecordingsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div class="modal fade" id="viScheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viScheduleModalTitle">Schedule Virtual Inspection</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="viScheduleForm">
+          <div class="modal-body">
+            <input type="hidden" id="viEditId">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label small fw-semibold">Inspection Title</label>
+                <input type="text" id="viTitle" class="form-control form-control-sm" required placeholder="e.g. Initial Reaccreditation Virtual Site Visit">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                <select id="viStatus" class="form-select form-select-sm">
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Report Submitted">Report Submitted</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Institution</label>
+                <select id="viInstId" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Accreditation Application</label>
+                <select id="viAppId" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Inspection Date</label>
+                <input type="date" id="viDate" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Start Time</label>
+                <input type="time" id="viStartTime" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">End Time</label>
+                <input type="time" id="viEndTime" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Time Zone</label>
+                <select id="viTimezone" class="form-select form-select-sm">
+                  <option value="America/New_York (EST)">America/New_York (EST)</option>
+                  <option value="America/Chicago (CST)">America/Chicago (CST)</option>
+                  <option value="Europe/London (GMT)">Europe/London (GMT)</option>
+                  <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST)</option>
+                  <option value="UTC">UTC</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Inspection Coordinator</label>
+                <input type="text" id="viCoordinator" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Simulated Meeting Room Link</label>
+                <input type="text" id="viMeetingLink" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Assign Panel Members</label>
+                <div class="row g-2" id="viPanelMembersBox"></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-navy">Save Virtual Inspection</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recording Modal -->
+  <div class="modal fade" id="viRecordingModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viRecordingModalTitle">Add Recording Reference</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="viRecordingForm">
+          <div class="modal-body">
+            <input type="hidden" id="recEditId">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Recording Title</label>
+              <input type="text" id="recTitle" class="form-control form-control-sm" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Virtual Inspection</label>
+              <select id="recInspectionId" class="form-select form-select-sm" required></select>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Session Name</label>
+                <input type="text" id="recSessionName" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Access Control</label>
+                <select id="recAccessScope" class="form-select form-select-sm">
+                  <option value="Panel & Admin">Panel &amp; Admin</option>
+                  <option value="Institution & Panel">Institution &amp; Panel</option>
+                  <option value="Admin Only">Admin Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Date</label><input type="date" id="recDate" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Duration</label><input type="text" id="recDuration" class="form-control form-control-sm" placeholder="01:12:00" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Recorded By</label><input type="text" id="recRecordedBy" class="form-control form-control-sm" required></div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Recording URL / Archive Reference</label>
+              <input type="text" id="recUrlRef" class="form-control form-control-sm" required>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Notes</label>
+              <textarea id="recNotes" class="form-control form-control-sm" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-navy">Save Recording Ref</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-ops.js"></script>
+  <script>AccredPortal.EnterpriseOps.initVirtualInspection();</script>
+</body>
+</html>

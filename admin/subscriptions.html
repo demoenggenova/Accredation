@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription &amp; Membership Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="small text-muted"><i class="bi bi-card-checklist text-teal me-1"></i>Manage institutional membership tiers, subscription renewals, simulated payments, and revenue analytics.</div>
+          <div class="d-flex gap-2">
+            <button type="button" id="btnOpenNewPlanModal" class="btn btn-sm btn-outline-navy"><i class="bi bi-sliders me-1"></i>Create Plan</button>
+            <button type="button" id="btnOpenNewSubModal" class="btn btn-sm btn-navy"><i class="bi bi-plus-circle me-1"></i>Add Institution Subscription</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3" id="subKpiRow"></div>
+
+        <!-- Configurable Plans -->
+        <h6 class="fw-bold text-navy mb-2">Configurable Membership &amp; Subscription Plans</h6>
+        <div class="row g-3 mb-3" id="subPlansGrid"></div>
+
+        <!-- 6 Charts -->
+        <div class="row g-3 mb-3">
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">New Institution Additions by Month</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartMonthlyAdd"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">New Institution Additions by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartYearlyAdd"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Subscription Revenue by Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartRevenueYear"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Active vs Expired Subscriptions</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartActiveExp"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Country-Wise Subscription Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartCountry"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header">Subscription Plan Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="subChartPlan"></canvas></div></div></div></div>
+        </div>
+
+        <!-- Filters & Table -->
+        <div class="enterprise-card">
+          <div class="card-header">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-2"><input type="text" id="subSearchInput" class="form-control form-control-sm" placeholder="Search institution..."></div>
+              <div class="col-md-2"><input type="text" id="subFilterCountry" class="form-control form-control-sm" placeholder="Country (search)"></div>
+              <div class="col-md-2"><select id="subFilterPlan" class="form-select form-select-sm"><option value="">All Plans</option></select></div>
+              <div class="col-md-2">
+                <select id="subFilterStatus" class="form-select form-select-sm">
+                  <option value="">All Statuses</option>
+                  <option value="New">New</option>
+                  <option value="Active">Active</option>
+                  <option value="Pending Payment">Pending Payment</option>
+                  <option value="Renewal Due">Renewal Due</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Suspended">Suspended</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="col-md-1">
+                <select id="subFilterYear" class="form-select form-select-sm">
+                  <option value="">Year</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                </select>
+              </div>
+              <div class="col-md-3 d-flex gap-1">
+                <input type="date" id="subFilterDateFrom" class="form-control form-control-sm" title="Start From">
+                <input type="date" id="subFilterDateTo" class="form-control form-control-sm" title="Start To">
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Sub ID</th>
+                    <th>Institution</th>
+                    <th>Plan &amp; Membership</th>
+                    <th>Validity &amp; Renewal</th>
+                    <th>Amount &amp; Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="subTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Subscription Modal -->
+  <div class="modal fade" id="subRecordModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="subRecordModalTitle">Institution Subscription</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="subRecordForm">
+          <div class="modal-body">
+            <input type="hidden" id="subEditId">
+            <div class="mb-2"><label class="form-label small fw-semibold">Institution</label><select id="subFormInstId" class="form-select form-select-sm" required></select></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Subscription Plan</label><select id="subFormPlanId" class="form-select form-select-sm" required></select></div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Start Date</label><input type="date" id="subStartDate" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">End Date</label><input type="date" id="subEndDate" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Renewal Date</label><input type="date" id="subRenewalDate" class="form-control form-control-sm" required></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Amount (USD)</label><input type="number" id="subAmount" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Payment</label><select id="subPaymentStatus" class="form-select form-select-sm"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Status</label>
+                <select id="subStatus" class="form-select form-select-sm">
+                  <option value="New">New</option><option value="Active">Active</option><option value="Pending Payment">Pending Payment</option><option value="Renewal Due">Renewal Due</option><option value="Expired">Expired</option><option value="Suspended">Suspended</option><option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save Subscription</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Modal -->
+  <div class="modal fade" id="subPlanModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="subPlanModalTitle">Subscription Plan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="subPlanForm">
+          <div class="modal-body">
+            <input type="hidden" id="planEditId">
+            <div class="mb-2"><label class="form-label small fw-semibold">Plan Name</label><input type="text" id="planName" class="form-control form-control-sm" required></div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6"><label class="form-label small fw-semibold">Membership Type</label><input type="text" id="planType" class="form-control form-control-sm" required></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Fee (USD)</label><input type="number" id="planFee" class="form-control form-control-sm" required></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Months</label><input type="number" id="planMonths" class="form-control form-control-sm" required></div>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Status</label><select id="planStatus" class="form-select form-select-sm"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+            <div><label class="form-label small fw-semibold">Plan Features</label><textarea id="planFeatures" class="form-control form-control-sm" rows="2"></textarea></div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-navy">Save Plan</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-biz.js"></script>
+  <script>AccredPortal.EnterpriseBiz.initSubscriptions('admin');</script>
+</body>
+</html>

@@ -130,10 +130,37 @@
       return true;
     },
 
+    getAdminSimulatedRoles: function () {
+      return [
+        { role: 'Super Admin', label: 'Super Admin (Full Access)', modules: ['*'] },
+        { role: 'Panel Member', label: 'Panel Member (Assigned Inspections)', modules: ['virtual-inspection'] },
+        { role: 'Finance Administrator', label: 'Finance Administrator (Finance & Subscriptions)', modules: ['dashboard', 'payments', 'subscriptions', 'finance', 'reports'] },
+        { role: 'Communication Administrator', label: 'Communication Administrator (Broadcasts)', modules: ['dashboard', 'national-dashboard', 'communication', 'reports'] },
+        { role: 'Social Media Administrator', label: 'Social Media Administrator (Publicity)', modules: ['dashboard', 'national-dashboard', 'social-media', 'reports'] }
+      ];
+    },
+
+    switchSimulatedAdminRole: function (roleName, reviewerId) {
+      var session = this.getSession();
+      if (!session || session.loginType !== 'admin') return false;
+      var def = this.getAdminSimulatedRoles().find(function (r) { return r.role === roleName; }) || this.getAdminSimulatedRoles()[0];
+      session.role = def.role;
+      session.adminModules = def.modules;
+      session.assignedReviewerId = def.role === 'Panel Member' ? (reviewerId || 'REV-001') : null;
+      this.saveSession(session, session.rememberMe);
+      global.AccredPortal.Storage.logAudit(session.fullName + ' (' + def.role + ')', 'Role Simulation', 'Switched simulated admin role to ' + def.role);
+      return true;
+    },
+
     hasPermission: function (moduleName) {
       var session = this.getSession();
       if (!session) return false;
-      if (session.loginType === 'admin') return true;
+      if (session.loginType === 'admin') {
+        if (!session.role || session.role === 'Super Admin') return true;
+        var mods = session.adminModules || (this.getAdminSimulatedRoles().find(function (r) { return r.role === session.role; }) || { modules: ['*'] }).modules;
+        if (mods.indexOf('*') !== -1) return true;
+        return mods.indexOf(moduleName) !== -1;
+      }
       if (session.role === 'Institution Administrator') return true;
       return Array.isArray(session.permissions) && session.permissions.indexOf(moduleName) !== -1;
     },

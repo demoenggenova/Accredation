@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Country-Wide Accredited Institutions | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="small"><i class="bi bi-globe2 text-teal me-2"></i><strong>Demonstration Analytics Notice:</strong> National and cross-country accreditation distributions below reflect interactive demonstration data stored locally in browser LocalStorage.</div>
+          <button type="button" id="natExportCsvBtn" class="btn btn-sm btn-outline-teal"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Filtered CSV</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="enterprise-card mb-3">
+          <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Country (Searchable)</label>
+                <input type="text" id="natFilterCountry" class="form-control form-control-sm" placeholder="All Countries (type to search)">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">State / Province</label>
+                <select id="natFilterState" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">Accreditation Status</label>
+                <select id="natFilterStatus" class="form-select form-select-sm">
+                  <option value="">All Statuses</option>
+                  <option value="Accredited">Accredited</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Expired">Expired</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">Institution Type</label>
+                <select id="natFilterType" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">Year</label>
+                <select id="natFilterYear" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-1">
+                <button type="button" id="natFilterResetBtn" class="btn btn-sm btn-outline-secondary w-100" title="Reset Filters"><i class="bi bi-arrow-counterclockwise"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 KPIs -->
+        <div class="row g-3 mb-3" id="natKpiRow"></div>
+
+        <!-- 6 Charts -->
+        <div class="row g-3 mb-3">
+          <div class="col-lg-6">
+            <div class="enterprise-card h-100"><div class="card-header">Country-Wise Accredited vs Registered Institutions</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartCountry"></canvas></div></div></div>
+          </div>
+          <div class="col-lg-6">
+            <div class="enterprise-card h-100"><div class="card-header">State / Province Institution Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartState"></canvas></div></div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="enterprise-card h-100"><div class="card-header">Accreditation Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartStatus"></canvas></div></div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="enterprise-card h-100"><div class="card-header">Institution Type Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartType"></canvas></div></div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="enterprise-card h-100"><div class="card-header">Year-Wise Accreditation Growth</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartGrowth"></canvas></div></div></div>
+          </div>
+          <div class="col-12">
+            <div class="enterprise-card"><div class="card-header">Newly Accredited Institutions Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="natChartNewTrend"></canvas></div></div></div>
+          </div>
+        </div>
+
+        <!-- Directory Table -->
+        <div class="enterprise-card">
+          <div class="card-header">National &amp; International Institutional Accreditation Directory (Demo)</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Institution &amp; Website</th>
+                    <th>Country &amp; City/State</th>
+                    <th>Type</th>
+                    <th>Accreditation Category</th>
+                    <th>Validity Period</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="natTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-ops.js"></script>
+  <script>AccredPortal.EnterpriseOps.initNationalDashboard();</script>
+</body>
+</html>

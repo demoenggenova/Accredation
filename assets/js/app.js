@@ -5,6 +5,10 @@
 (function (global) {
   'use strict';
 
+  function lucideSvg(pathMarkup) {
+    return '<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pathMarkup + '</svg>';
+  }
+
   var ADMIN_NAV = [
     { section: 'Overview' },
     { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: 'bi-grid-1x2-fill' },
@@ -18,6 +22,14 @@
     { id: 'panels', label: 'Review Panels', href: 'panels.html', icon: 'bi-people-fill' },
     { id: 'payments', label: 'Fee Management', href: 'payments.html', icon: 'bi-credit-card-fill' },
     { id: 'ai-evaluation', label: 'AI Evaluation', href: 'ai-evaluation.html', icon: 'bi-cpu-fill' },
+    { section: 'Enterprise Operations' },
+    { id: 'virtual-inspection', label: 'Virtual Inspection', href: 'virtual-inspection.html', svgIcon: lucideSvg('<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>') },
+    { id: 'national-dashboard', label: 'National Accreditation Dashboard', href: 'national-dashboard.html', svgIcon: lucideSvg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>') },
+    { id: 'communication', label: 'Communication Management', href: 'communication.html', svgIcon: lucideSvg('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>') },
+    { id: 'social-media', label: 'Social Media Management', href: 'social-media.html', svgIcon: lucideSvg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>') },
+    { id: 'ticketing', label: 'Grievance & Ticketing', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>') },
+    { id: 'subscriptions', label: 'Subscription Management', href: 'subscriptions.html', svgIcon: lucideSvg('<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>') },
+    { id: 'finance', label: 'Finance Management', href: 'finance.html', svgIcon: lucideSvg('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>') },
     { section: 'Analytics & System' },
     { id: 'reports', label: 'Reports & Analytics', href: 'reports.html', icon: 'bi-bar-chart-fill' },
     { id: 'settings', label: 'System Settings', href: 'settings.html', icon: 'bi-gear-fill' }
@@ -37,7 +49,11 @@
     { id: 'payments', label: 'Payments & Invoices', href: 'payments.html', icon: 'bi-credit-card-fill', perm: 'Payments' },
     { id: 'inspection', label: 'Inspection & Visit', href: 'inspection.html', icon: 'bi-calendar2-check-fill', perm: 'Inspection' },
     { id: 'results', label: 'Accreditation Results', href: 'results.html', icon: 'bi-award-fill', perm: 'Results' },
-    { id: 'reports', label: 'Reports & Downloads', href: 'reports.html', icon: 'bi-file-earmark-bar-graph-fill' }
+    { id: 'reports', label: 'Reports & Downloads', href: 'reports.html', icon: 'bi-file-earmark-bar-graph-fill' },
+    { section: 'Support & Membership' },
+    { id: 'ticketing', label: 'Grievance & Support', href: 'ticketing.html', svgIcon: lucideSvg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>') },
+    { id: 'subscription', label: 'Subscription & Membership', href: 'subscription.html', svgIcon: lucideSvg('<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>') },
+    { id: 'communications', label: 'Communications & News', href: 'communications.html', svgIcon: lucideSvg('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>') }
   ];
 
   var App = {
@@ -86,13 +102,16 @@
         var allowed = true;
         if (portalType === 'college' && item.perm) {
           allowed = global.AccredPortal.Auth.hasPermission(item.perm);
+        } else if (portalType === 'admin' && session.role && session.role !== 'Super Admin') {
+          allowed = global.AccredPortal.Auth.hasPermission(item.id);
         }
         var isActive = item.id === activePage ? ' active' : '';
         var lockHtml = allowed ? '' : ' <i class="bi bi-lock-fill ms-auto opacity-50 small lock-icon"></i>';
         var href = allowed ? item.href : '#';
         var extraAttr = allowed ? '' : ' onclick="AccredPortal.App.showToast(\'Access restricted for simulated role: ' + App.escapeHtml(session.role) + '\', \'warning\'); return false;" style="opacity:0.55;"';
+        var iconHtml = item.svgIcon ? item.svgIcon : '<i class="bi ' + item.icon + '"></i>';
         sidebarHtml += '<a href="' + href + '" class="sidebar-link' + isActive + '" title="' + App.escapeHtml(item.label) + '"' + extraAttr + '>' +
-          '<i class="bi ' + item.icon + '"></i><span class="text-truncate">' + item.label + '</span>' + lockHtml + '</a>';
+          iconHtml + '<span class="text-truncate">' + item.label + '</span>' + lockHtml + '</a>';
       });
 
       sidebarHtml += '</div>' +
@@ -115,6 +134,18 @@
           '<div class="small text-muted">' + App.escapeHtml(n.message) + '</div></div>';
       }).join('') : '<div class="p-3 text-center text-muted small">No notifications</div>';
 
+      // Admin simulated role options in topbar user menu
+      var adminRoleLinksHtml = '';
+      if (portalType === 'admin' && global.AccredPortal.Auth.getAdminSimulatedRoles) {
+        adminRoleLinksHtml = '<li><hr class="dropdown-divider"></li>' +
+          '<li class="px-3 py-1 text-uppercase text-muted fw-bold" style="font-size:0.65rem;letter-spacing:0.04em;">Simulate Portal Role</li>' +
+          global.AccredPortal.Auth.getAdminSimulatedRoles().map(function (r) {
+            var isCur = (session.role || 'Super Admin') === r.role;
+            return '<li><a class="dropdown-item small admin-role-switch-item ' + (isCur ? 'active' : '') + '" href="#" data-role="' + App.escapeHtml(r.role) + '">' +
+              '<i class="bi ' + (isCur ? 'bi-check-circle-fill' : 'bi-person-badge') + ' me-2"></i>' + App.escapeHtml(r.role) + '</a></li>';
+          }).join('');
+      }
+
       // Topbar
       var topbarHtml = '<div class="d-flex align-items-center gap-3 flex-grow-1">' +
         '<button class="btn btn-light border d-lg-none" id="mobileSidebarToggle" type="button" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>' +
@@ -124,7 +155,7 @@
         '<div id="globalSearchDropdown" class="search-results-dropdown"></div>' +
         '</div></div>' +
         '<div class="d-flex align-items-center gap-2">' +
-        (portalType === 'college' ? '<span class="badge bg-teal-soft border d-none d-md-inline-flex align-items-center gap-1"><i class="bi bi-person-fill-check"></i> Role: ' + App.escapeHtml(session.role) + '</span>' : '') +
+        ((portalType === 'college' || (portalType === 'admin' && session.role && session.role !== 'Super Admin')) ? '<span class="badge bg-teal-soft border d-none d-md-inline-flex align-items-center gap-1"><i class="bi bi-person-fill-check"></i> Role: ' + App.escapeHtml(session.role) + '</span>' : '') +
         '<div class="dropdown">' +
         '<button class="btn btn-light border position-relative btn-sm px-2 py-1" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">' +
         '<i class="bi bi-bell-fill fs-6 text-navy"></i>' +
@@ -141,10 +172,10 @@
         '<span class="rounded-circle bg-navy text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;font-size:0.75rem;">' + App.escapeHtml((session.fullName || 'U').charAt(0).toUpperCase()) + '</span>' +
         '<span class="d-none d-md-inline text-start lh-1"><span class="d-block fw-semibold small text-navy">' + App.escapeHtml(session.fullName) + '</span><small class="text-muted" style="font-size:0.68rem;">' + App.escapeHtml(session.role) + '</small></span>' +
         '<i class="bi bi-chevron-down small text-muted"></i></button>' +
-        '<ul class="dropdown-menu dropdown-menu-end shadow">' +
+        '<ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:240px;">' +
         '<li class="px-3 py-2 border-bottom"><div class="fw-semibold small">' + App.escapeHtml(session.fullName) + '</div><div class="text-muted" style="font-size:0.75rem;">' + App.escapeHtml(session.email) + '</div></li>' +
         (portalType === 'admin'
-          ? '<li><a class="dropdown-item small" href="settings.html"><i class="bi bi-gear me-2"></i>Portal Settings</a></li>'
+          ? '<li><a class="dropdown-item small" href="settings.html"><i class="bi bi-gear me-2"></i>Portal Settings</a></li>' + adminRoleLinksHtml
           : '<li><a class="dropdown-item small" href="profile.html"><i class="bi bi-bank me-2"></i>Institution Profile</a></li><li><a class="dropdown-item small" href="users.html"><i class="bi bi-people-fill me-2"></i>Switch Simulated Role</a></li>') +
         '<li><hr class="dropdown-divider"></li>' +
         '<li><a class="dropdown-item small text-danger" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>' +
@@ -212,6 +243,41 @@
           e.preventDefault();
           global.AccredPortal.Auth.logout(false);
         });
+      }
+
+      // Bind Admin Simulated Role Switcher
+      if (portalType === 'admin') {
+        document.querySelectorAll('.admin-role-switch-item').forEach(function (el) {
+          el.addEventListener('click', function (e) {
+            e.preventDefault();
+            var targetRole = el.getAttribute('data-role');
+            global.AccredPortal.Auth.switchSimulatedAdminRole(targetRole, 'REV-001');
+            App.showToast('Switched simulated role to ' + targetRole, 'info');
+            setTimeout(function () {
+              if (targetRole === 'Panel Member') global.location.href = 'virtual-inspection.html';
+              else if (targetRole === 'Finance Administrator') global.location.href = 'finance.html';
+              else if (targetRole === 'Communication Administrator') global.location.href = 'communication.html';
+              else if (targetRole === 'Social Media Administrator') global.location.href = 'social-media.html';
+              else global.location.reload();
+            }, 350);
+          });
+        });
+
+        // Guard restricted Admin page if currently simulating a scoped role
+        if (session.role && session.role !== 'Super Admin' && activePage && !global.AccredPortal.Auth.hasPermission(activePage)) {
+          var contentWrap = document.querySelector('.app-content');
+          if (contentWrap) {
+            var guardAlert = document.createElement('div');
+            guardAlert.className = 'alert alert-warning small d-flex justify-content-between align-items-center mb-3';
+            guardAlert.innerHTML = '<span><i class="bi bi-shield-lock-fill me-2"></i><strong>Simulated Role Notice:</strong> Your active role (<strong>' + App.escapeHtml(session.role) + '</strong>) does not normally administer this module.</span>' +
+              '<button type="button" class="btn btn-sm btn-outline-navy" id="restoreSuperAdminBtn">Restore Super Admin</button>';
+            contentWrap.insertBefore(guardAlert, contentWrap.firstChild);
+            document.getElementById('restoreSuperAdminBtn').addEventListener('click', function () {
+              global.AccredPortal.Auth.switchSimulatedAdminRole('Super Admin');
+              global.location.reload();
+            });
+          }
+        }
       }
 
       // Mark notifications read
@@ -570,10 +636,87 @@
         'Scheduled': 'bg-teal-soft border',
         'Final Evaluation': 'bg-navy-soft border',
         'Expired': 'bg-danger-subtle text-danger border border-danger-subtle',
-        'Rejected': 'bg-danger-subtle text-danger border border-danger-subtle'
+        'Rejected': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Delivered': 'bg-success-subtle text-success border border-success-subtle',
+        'Published': 'bg-success-subtle text-success border border-success-subtle',
+        'Resolved': 'bg-success-subtle text-success border border-success-subtle',
+        'Closed': 'bg-secondary-subtle text-secondary border',
+        'Open': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Assigned': 'bg-info-subtle text-info-emphasis border border-info-subtle',
+        'Awaiting Institution Response': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Awaiting Internal Response': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Escalated': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'New': 'bg-teal-soft border',
+        'Renewal Due': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Suspended': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Cancelled': 'bg-secondary-subtle text-secondary border',
+        'Failed': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Overdue': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Unpaid': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Verification': 'bg-info-subtle text-info-emphasis border border-info-subtle',
+        'Payment Processing': 'bg-primary-subtle text-primary border border-primary-subtle',
+        'Critical': 'bg-danger text-white',
+        'High': 'bg-danger-subtle text-danger border border-danger-subtle',
+        'Medium': 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'Low': 'bg-light text-dark border'
       };
       var cls = map[status] || 'bg-light text-dark border';
       return '<span class="badge-status ' + cls + '">' + App.escapeHtml(status || '-') + '</span>';
+    },
+
+    COUNTRIES: [
+      'United States', 'Canada', 'United Kingdom', 'India', 'United Arab Emirates',
+      'Singapore', 'Australia', 'Germany', 'France', 'Switzerland', 'Netherlands',
+      'Spain', 'Italy', 'Malaysia', 'Saudi Arabia', 'Qatar', 'Japan', 'South Korea',
+      'China', 'Brazil', 'Mexico', 'Colombia', 'Peru', 'Chile', 'South Africa',
+      'Nigeria', 'Kenya', 'Egypt', 'Turkey', 'Poland', 'Ireland', 'Sweden', 'Norway',
+      'Denmark', 'New Zealand', 'Thailand', 'Indonesia', 'Philippines', 'Vietnam'
+    ],
+
+    initSearchableCountry: function (inputEl, onChange) {
+      if (!inputEl || inputEl.dataset.countryInit) return;
+      inputEl.dataset.countryInit = '1';
+      var wrap = inputEl.closest('.country-search-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'country-search-wrap';
+        inputEl.parentNode.insertBefore(wrap, inputEl);
+        wrap.appendChild(inputEl);
+      }
+      var dd = document.createElement('div');
+      dd.className = 'country-search-dropdown';
+      wrap.appendChild(dd);
+
+      function renderOpts(q) {
+        var term = String(q || '').trim().toLowerCase();
+        var list = App.COUNTRIES.filter(function (c) {
+          return !term || c.toLowerCase().indexOf(term) !== -1;
+        });
+        dd.innerHTML = list.length ? list.map(function (c) {
+          return '<div class="country-search-item" data-val="' + App.escapeHtml(c) + '">' + App.escapeHtml(c) + '</div>';
+        }).join('') : '<div class="p-2 small text-muted">No matching countries</div>';
+      }
+
+      inputEl.addEventListener('focus', function () {
+        renderOpts(inputEl.value);
+        dd.classList.add('open');
+      });
+      inputEl.addEventListener('input', function () {
+        renderOpts(inputEl.value);
+        dd.classList.add('open');
+        if (typeof onChange === 'function') onChange(inputEl.value);
+      });
+      dd.addEventListener('mousedown', function (e) {
+        var item = e.target.closest('.country-search-item');
+        if (!item) return;
+        e.preventDefault();
+        inputEl.value = item.getAttribute('data-val');
+        dd.classList.remove('open');
+        if (typeof onChange === 'function') onChange(inputEl.value);
+      });
+      inputEl.addEventListener('blur', function () {
+        setTimeout(function () { dd.classList.remove('open'); }, 160);
+      });
     },
 
     exportToCSV: function (filename, headers, rows) {

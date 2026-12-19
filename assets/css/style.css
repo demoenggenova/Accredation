@@ -593,6 +593,45 @@ html, body {
   opacity: 0.88;
   flex-shrink: 0;
 }
+.sidebar-link svg.lucide {
+  width: 18px;
+  height: 18px;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+.country-search-wrap {
+  position: relative;
+}
+.country-search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 12px 26px rgba(7, 27, 50, 0.16);
+  z-index: 1080;
+  display: none;
+  margin-top: 2px;
+}
+.country-search-dropdown.open {
+  display: block;
+}
+.country-search-item {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+}
+.country-search-item:hover,
+.country-search-item.active {
+  background: #f0fdfa;
+  color: #071B32;
+  font-weight: 600;
+}
 
 .sidebar-link:hover {
   background: rgba(255, 255, 255, 0.08);

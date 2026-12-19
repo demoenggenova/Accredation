@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Communication &amp; Broadcast Management | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="small"><i class="bi bi-broadcast-pin me-2"></i><strong>Simulated Communication Dispatch:</strong> SMS, WhatsApp, and Email broadcasts are simulated for frontend workflow demonstration. Production delivery requires external SMS, WhatsApp Business API, or SMTP integration.</div>
+          <button type="button" id="btnOpenCommTemplates" class="btn btn-sm btn-outline-navy"><i class="bi bi-file-earmark-richtext me-1"></i>Manage Templates</button>
+        </div>
+
+        <div class="row g-3 mb-3" id="commKpiRow"></div>
+
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="enterprise-card h-100">
+              <div class="card-header">Compose &amp; Target Broadcast Campaign</div>
+              <div class="card-body">
+                <form id="commCampaignForm">
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Load Reusable Template</label>
+                    <select id="commTemplateSelect" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-5">
+                      <label class="form-label small fw-semibold">Channel</label>
+                      <select id="commChannel" class="form-select form-select-sm">
+                        <option value="Email">Email</option>
+                        <option value="SMS">SMS</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                      </select>
+                    </div>
+                    <div class="col-md-7">
+                      <label class="form-label small fw-semibold">Recipient Selection Mode</label>
+                      <select id="commSelectionType" class="form-select form-select-sm">
+                        <option value="institution">Institution-Based Selection</option>
+                        <option value="stage">Application-Stage-Based Selection</option>
+                        <option value="membership">Membership-Based Selection</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mb-2" id="commTargetSubFilter"></div>
+                  <div class="p-2 bg-light border rounded mb-2" id="commMatchedPreview"></div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Subject / Header</label>
+                    <input type="text" id="commSubject" class="form-control form-control-sm" required placeholder="Enter campaign subject...">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Message Body</label>
+                    <textarea id="commMessage" class="form-control form-control-sm" rows="4" required placeholder="Write broadcast message..."></textarea>
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-5">
+                      <label class="form-label small fw-semibold">Dispatch Mode</label>
+                      <select id="commSendMode" class="form-select form-select-sm">
+                        <option value="now">Send Immediately (Sim)</option>
+                        <option value="scheduled">Schedule for Later</option>
+                      </select>
+                    </div>
+                    <div class="col-md-7">
+                      <label class="form-label small fw-semibold">Schedule Date &amp; Time</label>
+                      <input type="datetime-local" id="commScheduleDate" class="form-control form-control-sm">
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="button" id="btnCommPreview" class="btn btn-sm btn-outline-primary flex-grow-1"><i class="bi bi-eye me-1"></i>Preview</button>
+                    <button type="submit" class="btn btn-sm btn-teal flex-grow-1"><i class="bi bi-send-fill me-1"></i>Execute Broadcast</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="enterprise-card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>Communication History &amp; Delivery Status</span>
+                <div class="d-flex gap-2">
+                  <select id="commHistoryChannel" class="form-select form-select-sm" style="width:120px">
+                    <option value="">All Channels</option>
+                    <option value="Email">Email</option>
+                    <option value="SMS">SMS</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                  </select>
+                  <select id="commHistoryStatus" class="form-select form-select-sm" style="width:130px">
+                    <option value="">All Statuses</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Failed">Failed</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Channel</th>
+                        <th>Recipient Group</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Delivery</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="commHistoryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Templates Modal -->
+  <div class="modal fade" id="commTemplateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Reusable Communication Templates</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3" style="max-height:220px;overflow-y:auto;" id="commTemplateList"></div>
+          <hr>
+          <h6 class="fw-bold text-navy small mb-2">Create New Template</h6>
+          <form id="commNewTemplateForm">
+            <div class="row g-2 mb-2">
+              <div class="col-md-5"><input type="text" id="tplName" class="form-control form-control-sm" placeholder="Template name" required></div>
+              <div class="col-md-3">
+                <select id="tplChannel" class="form-select form-select-sm">
+                  <option value="Email">Email</option>
+                  <option value="SMS">SMS</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                </select>
+              </div>
+              <div class="col-md-4"><input type="text" id="tplSubject" class="form-control form-control-sm" placeholder="Default subject" required></div>
+            </div>
+            <div class="mb-2"><textarea id="tplBody" class="form-control form-control-sm" rows="2" placeholder="Template message body..." required></textarea></div>
+            <button type="submit" class="btn btn-sm btn-navy">Save Template</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-ops.js"></script>
+  <script>AccredPortal.EnterpriseOps.initCommunication();</script>
+</body>
+</html>

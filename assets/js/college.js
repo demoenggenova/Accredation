@@ -437,6 +437,10 @@
       document.getElementById('profEstYear').value = i.establishedYear || '';
       document.getElementById('profAddress').value = i.address || '';
       document.getElementById('profWebsite').value = i.website || '';
+      if (document.getElementById('profCountry')) document.getElementById('profCountry').value = i.country || '';
+      if (document.getElementById('profState')) document.getElementById('profState').value = i.state || '';
+      if (document.getElementById('profCity')) document.getElementById('profCity').value = i.city || '';
+      if (document.getElementById('profPostalCode')) document.getElementById('profPostalCode').value = i.postalCode || '';
       document.getElementById('profContact').value = i.contactPerson || '';
       document.getElementById('profEmail').value = i.email || '';
       document.getElementById('profPhone').value = i.phone || '';
@@ -452,10 +456,14 @@
     }
 
     fillForm(inst);
+    var profCountryEl = document.getElementById('profCountry');
+    if (profCountryEl && App.initSearchableCountry) App.initSearchableCountry(profCountryEl);
 
     document.getElementById('institutionProfileForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if (guardReadOnly()) return;
+      var cCity = document.getElementById('profCity') ? document.getElementById('profCity').value.trim() : (inst.city || '');
+      var cState = document.getElementById('profState') ? document.getElementById('profState').value.trim() : (inst.state || '');
       var updated = {
         name: document.getElementById('profName').value.trim(),
         code: document.getElementById('profCode').value.trim(),
@@ -463,6 +471,11 @@
         establishedYear: Number(document.getElementById('profEstYear').value) || 2000,
         address: document.getElementById('profAddress').value.trim(),
         website: document.getElementById('profWebsite').value.trim(),
+        country: profCountryEl ? profCountryEl.value.trim() : (inst.country || ''),
+        state: cState,
+        city: cCity,
+        postalCode: document.getElementById('profPostalCode') ? document.getElementById('profPostalCode').value.trim() : (inst.postalCode || ''),
+        location: (cCity && cState) ? (cCity + ', ' + cState) : (inst.location || ''),
         contactPerson: document.getElementById('profContact').value.trim(),
         email: document.getElementById('profEmail').value.trim(),
         phone: document.getElementById('profPhone').value.trim(),

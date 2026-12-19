@@ -397,6 +397,10 @@
         code: 'ABC-BS-01',
         name: 'ABC Business School',
         type: 'Business School',
+        country: 'United States',
+        state: 'New York',
+        city: 'New York',
+        postalCode: '10017',
         location: 'New York, NY',
         address: '450 Lexington Avenue, Suite 1400, New York, NY 10017',
         website: 'https://www.abcbusiness.edu',
@@ -412,6 +416,10 @@
         registrationDate: '2024-02-14',
         status: 'Active',
         accreditationStatus: 'Under Review',
+        accreditationCategory: 'Baccalaureate & Graduate Business',
+        accreditationStartDate: '2021-01-01',
+        accreditationExpiryDate: '2027-03-31',
+        membershipStatus: 'Active Membership',
         currentFrameworkId: 'FW-V2',
         accreditationHistory: [
           { cycle: '2020-2025', framework: 'ACBSP Foundation V0.9', status: 'Accredited', score: 84.6, validUntil: '2025-12-31' }
@@ -422,6 +430,10 @@
         code: 'XYZ-IM-02',
         name: 'XYZ Institute of Management',
         type: 'Management Institute',
+        country: 'United States',
+        state: 'Illinois',
+        city: 'Chicago',
+        postalCode: '60601',
         location: 'Chicago, IL',
         address: '210 N Michigan Ave, Chicago, IL 60601',
         website: 'https://www.xyzmanagement.edu',
@@ -437,6 +449,10 @@
         registrationDate: '2024-03-22',
         status: 'Active',
         accreditationStatus: 'Accredited',
+        accreditationCategory: 'Dual Business Accreditation',
+        accreditationStartDate: '2025-12-10',
+        accreditationExpiryDate: '2030-12-31',
+        membershipStatus: 'Active Membership',
         currentFrameworkId: 'FW-V1',
         accreditationHistory: [
           { cycle: '2025-2030', framework: 'ACBSP Framework V1.0', status: 'Accredited', score: 89.4, validUntil: '2030-12-31' }
@@ -447,6 +463,10 @@
         code: 'GCB-UB-03',
         name: 'Global College of Business',
         type: 'University Business College',
+        country: 'United States',
+        state: 'Massachusetts',
+        city: 'Boston',
+        postalCode: '02116',
         location: 'Boston, MA',
         address: '88 Commonwealth Ave, Boston, MA 02116',
         website: 'https://www.globalbusinesscollege.edu',
@@ -462,6 +482,10 @@
         registrationDate: '2024-06-10',
         status: 'Active',
         accreditationStatus: 'Under Review',
+        accreditationCategory: 'Baccalaureate & Graduate Business',
+        accreditationStartDate: '',
+        accreditationExpiryDate: '',
+        membershipStatus: 'Active Membership',
         currentFrameworkId: 'FW-V2',
         accreditationHistory: []
       },
@@ -470,6 +494,10 @@
         code: 'NSM-GS-04',
         name: 'National School of Management',
         type: 'Management Institute',
+        country: 'United States',
+        state: 'Texas',
+        city: 'Austin',
+        postalCode: '78701',
         location: 'Austin, TX',
         address: '1200 Congress Ave, Austin, TX 78701',
         website: 'https://www.nationalschoolmgmt.edu',
@@ -485,6 +513,10 @@
         registrationDate: '2025-01-18',
         status: 'Active',
         accreditationStatus: 'Pending',
+        accreditationCategory: 'Graduate Business Programs',
+        accreditationStartDate: '',
+        accreditationExpiryDate: '',
+        membershipStatus: 'Pending Membership',
         currentFrameworkId: 'FW-V2',
         accreditationHistory: []
       },
@@ -493,6 +525,10 @@
         code: 'PIT-TM-05',
         name: 'Premier Institute of Technology',
         type: 'Technology & Management Institute',
+        country: 'United States',
+        state: 'California',
+        city: 'San Jose',
+        postalCode: '95110',
         location: 'San Jose, CA',
         address: '500 Tech Park Blvd, San Jose, CA 95110',
         website: 'https://www.premiertech.edu',
@@ -508,9 +544,112 @@
         registrationDate: '2023-08-05',
         status: 'Active',
         accreditationStatus: 'Expired',
+        accreditationCategory: 'Technology & Business Management',
+        accreditationStartDate: '2019-01-01',
+        accreditationExpiryDate: '2024-12-31',
+        membershipStatus: 'Membership Renewal Due',
         currentFrameworkId: 'FW-V0',
         accreditationHistory: [
           { cycle: '2019-2024', framework: 'ACBSP Foundation V0.9', status: 'Expired', score: 78.2, validUntil: '2024-12-31' }
+        ]
+      },
+      {
+        id: 'INST-006',
+        code: 'MBU-CA-06',
+        name: 'Maplewood Business University (Demo)',
+        type: 'University Business College',
+        country: 'Canada',
+        state: 'Ontario',
+        city: 'Toronto',
+        postalCode: 'M5V 2T6',
+        location: 'Toronto, ON',
+        address: '150 King Street West, Toronto, ON M5V 2T6',
+        website: 'https://www.maplewoodbiz.edu.example',
+        establishedYear: 1995,
+        contactPerson: 'Dr. Claire Tremblay',
+        email: 'accreditation@maplewoodbiz.example',
+        phone: '+1 (416) 555-0192',
+        coordinator: 'Prof. Liam OConnor',
+        programsOffered: ['BCom Finance', 'MBA International Trade'],
+        departments: ['Finance', 'Global Trade', 'Analytics'],
+        studentStrength: 2100,
+        facultyStrength: 98,
+        registrationDate: '2023-05-12',
+        status: 'Active',
+        accreditationStatus: 'Accredited',
+        accreditationCategory: 'Baccalaureate & Graduate Business',
+        accreditationStartDate: '2023-07-01',
+        accreditationExpiryDate: '2028-06-30',
+        membershipStatus: 'Active Membership',
+        currentFrameworkId: 'FW-V2',
+        accreditationHistory: [
+          { cycle: '2023-2028', framework: 'ACBSP Framework V1.0', status: 'Accredited', score: 87.5, validUntil: '2028-06-30' }
+        ]
+      },
+      {
+        id: 'INST-007',
+        code: 'TSM-UK-07',
+        name: 'Thames School of Management (Demo)',
+        type: 'Business School',
+        country: 'United Kingdom',
+        state: 'England',
+        city: 'London',
+        postalCode: 'EC2N 4AY',
+        location: 'London, UK',
+        address: '42 Bishopsgate, London EC2N 4AY',
+        website: 'https://www.thamesschool.edu.example',
+        establishedYear: 2002,
+        contactPerson: 'Prof. Oliver Grant',
+        email: 'qa@thamesschool.example',
+        phone: '+44 20 7946 0182',
+        coordinator: 'Ms. Hannah Clarke',
+        programsOffered: ['BA Business Studies', 'MSc Corporate Finance'],
+        departments: ['Corporate Finance', 'Management', 'Strategy'],
+        studentStrength: 1640,
+        facultyStrength: 76,
+        registrationDate: '2022-04-09',
+        status: 'Active',
+        accreditationStatus: 'Accredited',
+        accreditationCategory: 'Dual Business Accreditation',
+        accreditationStartDate: '2022-03-01',
+        accreditationExpiryDate: '2027-02-28',
+        membershipStatus: 'Active Membership',
+        currentFrameworkId: 'FW-V1',
+        accreditationHistory: [
+          { cycle: '2022-2027', framework: 'ACBSP Framework V1.0', status: 'Accredited', score: 86.2, validUntil: '2027-02-28' }
+        ]
+      },
+      {
+        id: 'INST-008',
+        code: 'MBA-IN-08',
+        name: 'Meridian Business Academy (Demo)',
+        type: 'Management Institute',
+        country: 'India',
+        state: 'Karnataka',
+        city: 'Bengaluru',
+        postalCode: '560001',
+        location: 'Bengaluru, KA',
+        address: '100 MG Road, Bengaluru, Karnataka 560001',
+        website: 'https://www.meridianacademy.edu.example',
+        establishedYear: 2008,
+        contactPerson: 'Dr. Arvind Krishnan',
+        email: 'accreditation@meridianacademy.example',
+        phone: '+91 80 5550 1420',
+        coordinator: 'Prof. Meera Iyer',
+        programsOffered: ['PGDM Business Analytics', 'MBA Global Operations'],
+        departments: ['Analytics', 'Operations', 'Finance'],
+        studentStrength: 1480,
+        facultyStrength: 72,
+        registrationDate: '2025-02-10',
+        status: 'Active',
+        accreditationStatus: 'Accredited',
+        accreditationCategory: 'Graduate Business Programs',
+        accreditationStartDate: '2025-09-15',
+        accreditationExpiryDate: '2030-09-14',
+        membershipStatus: 'Active Membership',
+        currentFrameworkId: 'FW-V2',
+        accreditationHistory: [
+          { cycle: '2025-2030', framework: 'ACBSP Framework V2.0', status: 'Accredited', score: 88.1, validUntil: '2030-09-14' }
         ]
       }
     ];
@@ -1231,8 +1370,249 @@
       { id: 'LOG-105', timestamp: '2026-11-28 16:12', actor: 'Dr. Vikram Mehta', module: 'Applications', action: 'Submitted APP-2026-003 for National School of Management' }
     ];
 
+    var virtualInspections = [
+      {
+        id: 'VI-2027-01',
+        title: 'ABC Business School Reaccreditation Virtual Site Visit (Demo)',
+        institutionId: 'INST-001',
+        applicationId: 'APP-2026-001',
+        coordinator: 'Dr. Priya Sharma',
+        panelMemberIds: ['REV-001', 'REV-002', 'REV-003'],
+        date: '2027-01-12',
+        startTime: '09:00',
+        endTime: '16:30',
+        timezone: 'America/New_York (EST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-abc-01',
+        status: 'Scheduled',
+        agenda: [
+          { time: '09:00 - 10:00', session: 'Executive Leadership & Governance Review', lead: 'Dr. Rajesh Kumar', status: 'Scheduled' },
+          { time: '10:15 - 11:45', session: 'Assurance of Learning & Curriculum Audit', lead: 'Dr. John Mathew', status: 'Scheduled' },
+          { time: '13:30 - 15:00', session: 'Faculty Qualifications & Scholarly Outputs', lead: 'Dr. Anitha Rao', status: 'Scheduled' },
+          { time: '15:15 - 16:30', session: 'Panel Consensus & Closing Briefing', lead: 'Dr. Priya Sharma', status: 'Scheduled' }
+        ],
+        criteriaObservations: {
+          'FW-V2-CR-1': { score: 86, observation: 'Strong independent Board charter and quarterly executive minutes verified.', recommendation: 'Maintain chair succession roadmap.', updatedBy: 'Dr. Rajesh Kumar', updatedAt: '2026-12-10' },
+          'FW-V2-CR-10': { score: 88, observation: 'Peregrine outbound scores well documented across BBA and MBA cohorts.', recommendation: 'Expand MS Business Analytics cohort sample.', updatedBy: 'Dr. John Mathew', updatedAt: '2026-12-11' }
+        },
+        evidenceUploads: [
+          { id: 'VIE-1', name: 'Virtual_Tour_Campus_Facilities_Brief.pdf', uploadedBy: 'Prof. Daniel Carter', date: '2026-12-12', note: 'Pre-visit virtual lab & library walkthrough packet.' }
+        ],
+        findings: 'Preliminary documentation alignment is strong across Standards 1, 3, and 6. Verify adjunct faculty transcripts during live session.',
+        recommendations: 'Recommend proceeding to final board review upon verification of 3 adjunct faculty credential files.',
+        activityLogs: [
+          { date: '2026-12-10 10:15', actor: 'Dr. Priya Sharma', action: 'Scheduled virtual inspection VI-2027-01 and assigned 3 panel members' },
+          { date: '2026-12-12 14:40', actor: 'Prof. Daniel Carter', action: 'Uploaded pre-visit facilities packet' }
+        ]
+      },
+      {
+        id: 'VI-2027-02',
+        title: 'Global College of Business Initial Accreditation Review (Demo)',
+        institutionId: 'INST-003',
+        applicationId: 'APP-2026-002',
+        coordinator: 'Dr. Rajesh Kumar',
+        panelMemberIds: ['REV-001', 'REV-004'],
+        date: '2027-02-04',
+        startTime: '10:00',
+        endTime: '15:30',
+        timezone: 'America/New_York (EST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2027-gcb-02',
+        status: 'In Progress',
+        agenda: [
+          { time: '10:00 - 11:30', session: 'Governance & Strategic Alignment Dialogue', lead: 'Dr. Rajesh Kumar', status: 'Completed' },
+          { time: '13:00 - 15:30', session: 'Faculty Workload & AQ/PQ Verification', lead: 'Dr. Anitha Rao', status: 'In Progress' }
+        ],
+        criteriaObservations: {
+          'FW-V2-CR-1': { score: 82, observation: 'Charter reviewed; academic senate bylaws confirmed.', recommendation: 'Document annual committee effectiveness review.', updatedBy: 'Dr. Rajesh Kumar', updatedAt: '2026-12-15' }
+        },
+        evidenceUploads: [],
+        findings: 'Initial session completed cleanly; awaiting updated faculty matrix verification.',
+        recommendations: 'Provide 3-year graduate placement trend report prior to final scoring.',
+        activityLogs: [
+          { date: '2026-12-15 11:30', actor: 'Dr. Rajesh Kumar', action: 'Recorded observation for Criterion 1.1' }
+        ]
+      },
+      {
+        id: 'VI-2025-03',
+        title: 'XYZ Institute of Management Final Accreditation Inspection (Demo)',
+        institutionId: 'INST-002',
+        applicationId: 'APP-2025-001',
+        coordinator: 'Dr. John Mathew',
+        panelMemberIds: ['REV-002', 'REV-003', 'REV-005'],
+        date: '2025-11-18',
+        startTime: '09:30',
+        endTime: '16:00',
+        timezone: 'America/Chicago (CST)',
+        meetingLink: 'https://meet.acbsp-demo.invalid/vi-2025-xyz-03',
+        status: 'Completed',
+        agenda: [
+          { time: '09:30 - 12:00', session: 'Leadership & Program Rigor Evaluation', lead: 'Dr. Priya Sharma', status: 'Completed' },
+          { time: '13:30 - 16:00', session: 'Exit Briefing & Final Commendations', lead: 'Dr. John Mathew', status: 'Completed' }
+        ],
+        criteriaObservations: {},
+        evidenceUploads: [],
+        findings: 'Full compliance demonstrated across all 7 ACBSP standards.',
+        recommendations: 'Approved for 5-year ACBSP Accreditation.',
+        activityLogs: [
+          { date: '2025-11-18 16:15', actor: 'Dr. John Mathew', action: 'Marked virtual inspection VI-2025-03 Completed' }
+        ]
+      }
+    ];
+
+    var inspectionRecordings = [
+      { id: 'REC-01', title: 'XYZ Institute Leadership & Exit Briefing (Demo)', inspectionId: 'VI-2025-03', institutionId: 'INST-002', sessionName: 'Exit Briefing & Final Commendations', recordingDate: '2025-11-18', duration: '01:18:40', recordedBy: 'Dr. John Mathew', urlRef: 'sim://recordings/xyz-exit-briefing-2025.mp4', accessScope: 'Panel & Super Admin', notes: 'Simulated recording reference for prototype demonstration.' },
+      { id: 'REC-02', title: 'Global College Governance Session Part 1 (Demo)', inspectionId: 'VI-2027-02', institutionId: 'INST-003', sessionName: 'Governance & Strategic Alignment Dialogue', recordingDate: '2026-12-15', duration: '01:04:12', recordedBy: 'Dr. Rajesh Kumar', urlRef: 'sim://recordings/gcb-governance-2026.mp4', accessScope: 'Assigned Panel Only', notes: 'Contains board charter Q&A.' },
+      { id: 'REC-03', title: 'ABC Business School Pre-Visit Technical Check (Demo)', inspectionId: 'VI-2027-01', institutionId: 'INST-001', sessionName: 'Coordinator Tech Readiness Check', recordingDate: '2026-12-14', duration: '00:24:15', recordedBy: 'Dr. Priya Sharma', urlRef: 'sim://recordings/abc-tech-check-2026.mp4', accessScope: 'All Portal Roles', notes: 'Audio/screen share check verified.' }
+    ];
+
+    var commTemplates = [
+      { id: 'CTPL-1', name: 'Application Submission Reminder', channel: 'Email', subject: 'Reminder: Complete Your ACBSP Accreditation Application', body: 'Dear {{institutionName}}, please finalize and submit your ACBSP accreditation application before the cycle deadline.' },
+      { id: 'CTPL-2', name: 'Document Submission Deadline Alert', channel: 'Email', subject: 'Action Required: Upload Missing Accreditation Evidence', body: 'Dear {{institutionName}}, please upload all mandatory standard evidence files in Year-Wise Documentation before {{date}}.' },
+      { id: 'CTPL-3', name: 'Evaluation Status Update', channel: 'WhatsApp', subject: 'Evaluation Progress Update', body: 'Hello {{institutionName}}, your accreditation evaluation is currently at stage: {{status}}. Log in to view reviewer remarks.' },
+      { id: 'CTPL-4', name: 'Virtual Inspection Schedule Notice', channel: 'Email', subject: 'Confirmed Virtual Site Inspection Schedule - {{institutionName}}', body: 'Your virtual inspection session has been scheduled. Please verify your agenda and meeting link in the portal.' },
+      { id: 'CTPL-5', name: 'Payment Reminder Notice', channel: 'SMS', subject: 'Invoice Payment Reminder', body: 'ACBSP Portal Reminder: {{institutionName}} has a pending accreditation fee invoice. Please review Payments & Invoices.' },
+      { id: 'CTPL-6', name: 'Membership Renewal Reminder', channel: 'Email', subject: 'ACBSP Institutional Membership Renewal Due', body: 'Dear {{institutionName}}, your ACBSP membership renewal date is approaching. Renew in Subscription Management to retain active status.' },
+      { id: 'CTPL-7', name: 'Accreditation Approval Notification', channel: 'Email', subject: 'Congratulations! ACBSP Accreditation Approved for {{institutionName}}', body: 'We are pleased to inform {{institutionName}} that your institution has achieved ACBSP Accreditation. Download your certificate in the portal.' },
+      { id: 'CTPL-8', name: 'Accreditation Expiry Alert', channel: 'WhatsApp', subject: 'Urgent: Accreditation Cycle Expiry Notice', body: 'Urgent Notice for {{institutionName}}: Your prior accreditation cycle has expired or is expiring soon. Submit a reaccreditation application.' }
+    ];
+
+    var communications = [
+      { id: 'COMM-101', channel: 'Email', subject: 'Q1 Reaccreditation Evidence Deadline Reminder (Demo)', message: 'Please ensure all Standard 1-7 evidence PDFs for 2026-2027 are uploaded by January 5.', selectionType: 'stage', targetLabel: 'Application Stage: Panel Review / Under Review', recipientIds: ['INST-001', 'INST-003'], recipientCount: 2, scheduledAt: '2026-12-16 09:00', status: 'Delivered', deliveredCount: 2, pendingCount: 0, failedCount: 0, createdBy: 'Communication Administrator' },
+      { id: 'COMM-102', channel: 'WhatsApp', subject: 'Virtual Site Inspection Tech Check Notice (Demo)', message: 'Panel coordinators will host a 20-minute virtual test session 48 hours before inspection.', selectionType: 'institution', targetLabel: 'Selected Institutions (ABC, Global College)', recipientIds: ['INST-001', 'INST-003'], recipientCount: 2, scheduledAt: '2026-12-17 11:30', status: 'Delivered', deliveredCount: 2, pendingCount: 0, failedCount: 0, createdBy: 'Super Admin' },
+      { id: 'COMM-103', channel: 'SMS', subject: 'Membership Renewal & Reaccreditation Alert (Demo)', message: 'Your ACBSP institutional membership is marked Renewal Due. Please renew online.', selectionType: 'membership', targetLabel: 'Membership: Membership Renewal Due', recipientIds: ['INST-005'], recipientCount: 1, scheduledAt: '2026-12-18 10:00', status: 'Delivered', deliveredCount: 1, pendingCount: 0, failedCount: 0, createdBy: 'Communication Administrator' },
+      { id: 'COMM-104', channel: 'Email', subject: 'New ACBSP V3.0 Preview Webinar Invite (Demo)', message: 'Join our upcoming orientation covering 2027 draft sustainability & AI literacy standards.', selectionType: 'institution', targetLabel: 'Country: United States (All 5)', recipientIds: ['INST-001', 'INST-002', 'INST-003', 'INST-004', 'INST-005'], recipientCount: 5, scheduledAt: '2026-12-28 14:00', status: 'Scheduled', deliveredCount: 0, pendingCount: 5, failedCount: 0, createdBy: 'Communication Administrator' },
+      { id: 'COMM-105', channel: 'SMS', subject: 'Pending Fee Follow-Up Alert (Demo)', message: 'Reminder to clear application invoice prior to initial review.', selectionType: 'stage', targetLabel: 'Application Stage: Application Submitted', recipientIds: ['INST-004'], recipientCount: 1, scheduledAt: '2026-12-14 15:20', status: 'Failed', deliveredCount: 0, pendingCount: 0, failedCount: 1, createdBy: 'Super Admin' }
+    ];
+
+    var socialAnnouncements = [
+      { id: 'SOC-01', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', country: 'United States', logoText: 'XYZ', logoColor: '#0f294a', category: 'Dual Business Accreditation', validity: '2025-12-10 to 2030-12-31', awardDate: '2025-12-10', description: 'Achieved 89.4% weighted score across ACBSP V1.0 standards with >92% graduate placement excellence.', website: 'https://www.xyzmanagement.edu', imageLabel: 'Accreditation Award Banner - Chicago', channels: ['Official Website', 'LinkedIn', 'X'], content: 'Congratulations to XYZ Institute of Management (Chicago, USA) on earning full 5-year ACBSP Accreditation through 2030!', status: 'Published', scheduledDate: '2025-12-12', publishedAt: '2025-12-12' },
+      { id: 'SOC-02', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', country: 'Canada', logoText: 'MBU', logoColor: '#0d9488', category: 'Baccalaureate & Graduate Business', validity: '2023-07-01 to 2028-06-30', awardDate: '2023-07-01', description: 'Recognized for excellence in international trade curricula and Assurance of Learning benchmarks in Ontario.', website: 'https://www.maplewoodbiz.edu.example', imageLabel: 'Maple Leaf Business Excellence Visual', channels: ['Official Website', 'LinkedIn', 'Facebook', 'Instagram'], content: 'Celebrating Maplewood Business University (Toronto, Canada) for upholding world-class ACBSP academic quality!', status: 'Published', scheduledDate: '2026-11-20', publishedAt: '2026-11-20' },
+      { id: 'SOC-03', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', country: 'India', logoText: 'MBA', logoColor: '#1e4b82', category: 'Graduate Business Programs', validity: '2025-09-15 to 2030-09-14', awardDate: '2025-09-15', description: 'Accredited under ACBSP Framework V2.0 for PGDM Business Analytics & Global Operations.', website: 'https://www.meridianacademy.edu.example', imageLabel: 'Bengaluru Campus Showcase', channels: ['Official Website', 'LinkedIn', 'Instagram'], content: 'Upcoming Spotlight: Meridian Business Academy (Bengaluru, India) achieves ACBSP Framework V2.0 Accreditation!', status: 'Scheduled', scheduledDate: '2026-12-30', publishedAt: '' },
+      { id: 'SOC-04', institutionId: 'INST-007', institutionName: 'Thames School of Management (Demo)', country: 'United Kingdom', logoText: 'TSM', logoColor: '#071B32', category: 'Dual Business Accreditation', validity: '2022-03-01 to 2027-02-28', awardDate: '2022-03-01', description: 'Draft feature spotlight highlighting corporate finance faculty research milestones.', website: 'https://www.thamesschool.edu.example', imageLabel: 'London Finance Symposium Graphic', channels: ['Official Website', 'X'], content: 'Draft: Discover how Thames School of Management embeds ethical corporate governance in MSc Finance.', status: 'Draft', scheduledDate: '', publishedAt: '' }
+    ];
+
+    var tickets = [
+      {
+        id: 'TKT-1001', institutionId: 'INST-001', category: 'Evaluation & Scoring',
+        subject: 'Clarification on Adjunct Faculty Transcript Upload for Criterion 5.1',
+        description: 'We uploaded 3 new adjunct lecturer CVs in Documentation Management. Should signed degree verification forms be appended to the same PDF?',
+        priority: 'High', status: 'In Progress', attachments: ['Faculty Qualification Matrix.xlsx'],
+        assignedDepartment: 'Academic Quality Review', assignedPerson: 'Dr. Anitha Rao',
+        createdAt: '2026-12-15 09:30', assignedAt: '2026-12-15 11:00', firstResponseAt: '2026-12-15 14:20', updatedAt: '2026-12-17 16:00', resolvedAt: '',
+        slaHours: 48,
+        comments: [
+          { author: 'Dr. Anitha Rao (Admin)', role: 'Reviewer', isInternal: false, text: 'Yes, please upload a consolidated verification annex mapped to Criterion 5.1.', date: '2026-12-15 14:20' },
+          { author: 'Super Admin', role: 'Admin', isInternal: true, text: 'Internal note: Follow up before Panel A consensus call.', date: '2026-12-16 09:10' }
+        ]
+      },
+      {
+        id: 'TKT-1002', institutionId: 'INST-001', category: 'Subscription & Payment',
+        subject: 'Inspection Fee Invoice INV-2026-0058 Billing Entity Update',
+        description: 'Requesting finance team to reflect our updated accounts payable reference on Invoice INV-2026-0058.',
+        priority: 'Medium', status: 'Assigned', attachments: [],
+        assignedDepartment: 'Finance & Billing', assignedPerson: 'Finance Administrator',
+        createdAt: '2026-12-17 10:15', assignedAt: '2026-12-17 12:00', firstResponseAt: '', updatedAt: '2026-12-17 12:00', resolvedAt: '',
+        slaHours: 48,
+        comments: []
+      },
+      {
+        id: 'TKT-1003', institutionId: 'INST-003', category: 'Virtual Inspection',
+        subject: 'Time Zone Adjustment Request for Morning Governance Panel Session',
+        description: 'Our Board Chair is traveling in Europe; requesting to shift Day 1 governance session by 1 hour.',
+        priority: 'Critical', status: 'Escalated', attachments: [],
+        assignedDepartment: 'Inspection Coordination', assignedPerson: 'Dr. Rajesh Kumar',
+        createdAt: '2026-12-10 08:00', assignedAt: '2026-12-10 09:30', firstResponseAt: '2026-12-11 10:00', updatedAt: '2026-12-14 17:00', resolvedAt: '',
+        slaHours: 24,
+        comments: [
+          { author: 'Dr. Rajesh Kumar', role: 'Coordinator', isInternal: false, text: 'Reviewing panelist availability for revised 11:00 EST slot.', date: '2026-12-11 10:00' }
+        ]
+      },
+      {
+        id: 'TKT-1004', institutionId: 'INST-005', category: 'Membership',
+        subject: 'Reaccreditation & Expired Membership Renewal Reactivation Steps',
+        description: 'Confirming whether Premier Institute should renew Institutional Membership first before submitting V2.0 reaccreditation.',
+        priority: 'High', status: 'Awaiting Institution Response', attachments: [],
+        assignedDepartment: 'Membership Services', assignedPerson: 'Super Admin',
+        createdAt: '2026-12-16 13:00', assignedAt: '2026-12-16 14:00', firstResponseAt: '2026-12-16 15:45', updatedAt: '2026-12-16 15:45', resolvedAt: '',
+        slaHours: 72,
+        comments: [
+          { author: 'Super Admin', role: 'Admin', isInternal: false, text: 'Yes, please renew membership in Subscription Management, then initiate APP under ACBSP Framework V2.0.', date: '2026-12-16 15:45' }
+        ]
+      },
+      {
+        id: 'TKT-1005', institutionId: 'INST-002', category: 'Documentation & Evidence',
+        subject: 'Archived 2025-2026 Certificate Download Confirmation',
+        description: 'Confirmed successful certificate verification and archival for cycle 2025-2030.',
+        priority: 'Low', status: 'Resolved', attachments: [],
+        assignedDepartment: 'Accreditation Operations', assignedPerson: 'Super Admin',
+        createdAt: '2026-12-01 10:00', assignedAt: '2026-12-01 10:30', firstResponseAt: '2026-12-01 12:00', updatedAt: '2026-12-02 09:00', resolvedAt: '2026-12-02 09:00',
+        slaHours: 72,
+        comments: [
+          { author: 'Super Admin', role: 'Admin', isInternal: false, text: 'Certificate verified and published to Results.', date: '2026-12-02 09:00' }
+        ]
+      }
+    ];
+
+    var subscriptionPlans = [
+      { id: 'PLAN-BASIC', name: 'Basic Membership', membershipType: 'Associate', annualFee: 1800, durationMonths: 12, status: 'Active', features: 'Portal access, Framework guidelines, Standards Self-Study template' },
+      { id: 'PLAN-INST', name: 'Institutional Membership', membershipType: 'Full Institutional', annualFee: 3200, durationMonths: 12, status: 'Active', features: 'Full Accreditation Workspace, AI Self-Assessment, Ticket Support' },
+      { id: 'PLAN-PREM', name: 'Premium Membership', membershipType: 'Global Premier', annualFee: 5400, durationMonths: 12, status: 'Active', features: 'Priority Panel Scheduling, Custom Frameworks, Executive Analytics' },
+      { id: 'PLAN-APP', name: 'Accreditation Application Membership', membershipType: 'Application Bundle', annualFee: 4200, durationMonths: 12, status: 'Active', features: 'Institutional Membership + Initial Accreditation Filing Bundle' }
+    ];
+
+    var subscriptions = [
+      { id: 'SUB-001', institutionId: 'INST-001', institutionName: 'ABC Business School', country: 'United States', planId: 'PLAN-PREM', planName: 'Premium Membership', membershipType: 'Global Premier', startDate: '2026-01-01', endDate: '2026-12-31', renewalDate: '2026-12-31', amount: 5400, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-01-01', action: 'Renewed Premium Membership ($5,400)' }] },
+      { id: 'SUB-002', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', country: 'United States', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2026-02-01', endDate: '2027-01-31', renewalDate: '2027-01-31', amount: 3200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-02-01', action: 'Activated Institutional Membership ($3,200)' }] },
+      { id: 'SUB-003', institutionId: 'INST-003', institutionName: 'Global College of Business', country: 'United States', planId: 'PLAN-APP', planName: 'Accreditation Application Membership', membershipType: 'Application Bundle', startDate: '2026-03-15', endDate: '2027-03-14', renewalDate: '2027-03-14', amount: 4200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-03-15', action: 'Enrolled in Application Bundle ($4,200)' }] },
+      { id: 'SUB-004', institutionId: 'INST-004', institutionName: 'National School of Management', country: 'United States', planId: 'PLAN-BASIC', planName: 'Basic Membership', membershipType: 'Associate', startDate: '2026-11-15', endDate: '2027-11-14', renewalDate: '2027-11-14', amount: 1800, paymentStatus: 'Pending', status: 'Pending Payment', history: [{ date: '2026-11-15', action: 'New institution registration — pending invoice settlement' }] },
+      { id: 'SUB-005', institutionId: 'INST-005', institutionName: 'Premier Institute of Technology', country: 'United States', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2025-01-01', endDate: '2025-12-31', renewalDate: '2026-12-25', amount: 3200, paymentStatus: 'Overdue', status: 'Renewal Due', history: [{ date: '2025-01-01', action: '2025 Cycle Active' }, { date: '2026-01-10', action: 'Flagged Renewal Due' }] },
+      { id: 'SUB-006', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', country: 'Canada', planId: 'PLAN-PREM', planName: 'Premium Membership', membershipType: 'Global Premier', startDate: '2026-04-01', endDate: '2027-03-31', renewalDate: '2027-03-31', amount: 5400, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-04-01', action: 'Annual subscription paid' }] },
+      { id: 'SUB-007', institutionId: 'INST-007', institutionName: 'Thames School of Management (Demo)', country: 'United Kingdom', planId: 'PLAN-INST', planName: 'Institutional Membership', membershipType: 'Full Institutional', startDate: '2025-03-01', endDate: '2026-02-28', renewalDate: '2026-02-28', amount: 3200, paymentStatus: 'Paid', status: 'Expired', history: [{ date: '2025-03-01', action: 'Subscribed 2025-2026' }] },
+      { id: 'SUB-008', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', country: 'India', planId: 'PLAN-APP', planName: 'Accreditation Application Membership', membershipType: 'Application Bundle', startDate: '2026-05-01', endDate: '2027-04-30', renewalDate: '2027-04-30', amount: 4200, paymentStatus: 'Paid', status: 'Active', history: [{ date: '2026-05-01', action: 'Subscribed & Activated' }] }
+    ];
+
+    var finance = {
+      financialYears: ['FY 2025-2026', 'FY 2026-2027', 'FY 2027-2028'],
+      activeFY: 'FY 2026-2027',
+      revenues: [
+        { id: 'REV-TX-101', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Subscription Revenue', financialYear: 'FY 2026-2027', date: '2026-01-10', amount: 5400, method: 'Corporate ACH', refNo: 'TXN-SUB-9011', status: 'Paid', remarks: 'Premium annual subscription' },
+        { id: 'REV-TX-102', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-04-02', amount: 2500, method: 'Corporate ACH', refNo: 'SIM-ACH-904821', status: 'Paid', remarks: 'APP-2026-001 filing fee' },
+        { id: 'REV-TX-103', institutionId: 'INST-003', institutionName: 'Global College of Business', category: 'Accreditation Application Fees', financialYear: 'FY 2026-2027', date: '2026-05-22', amount: 2500, method: 'Wire Transfer', refNo: 'SIM-WIR-774120', status: 'Paid', remarks: 'APP-2026-002 filing fee' },
+        { id: 'REV-TX-104', institutionId: 'INST-006', institutionName: 'Maplewood Business University (Demo)', category: 'Subscription Revenue', financialYear: 'FY 2026-2027', date: '2026-04-05', amount: 5400, method: 'Wire Transfer', refNo: 'TXN-CA-4410', status: 'Paid', remarks: 'Canada membership renewal' },
+        { id: 'REV-TX-105', institutionId: 'INST-008', institutionName: 'Meridian Business Academy (Demo)', category: 'Membership Revenue', financialYear: 'FY 2026-2027', date: '2026-05-09', amount: 4200, method: 'International Card', refNo: 'TXN-IN-8821', status: 'Paid', remarks: 'New India membership bundle' },
+        { id: 'REV-TX-106', institutionId: 'INST-001', institutionName: 'ABC Business School', category: 'Inspection Revenue', financialYear: 'FY 2026-2027', date: '2026-12-01', amount: 4500, method: 'Pending Invoice', refNo: 'INV-2026-0058', status: 'Pending', remarks: 'Virtual/On-site visit fee invoiced' },
+        { id: 'REV-TX-107', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', category: 'Inspection Revenue', financialYear: 'FY 2025-2026', date: '2025-10-18', amount: 4500, method: 'Corporate ACH', refNo: 'TXN-INSP-502', status: 'Paid', remarks: '2025 inspection settlement' },
+        { id: 'REV-TX-108', institutionId: 'INST-002', institutionName: 'XYZ Institute of Management', category: 'Renewal Revenue', financialYear: 'FY 2025-2026', date: '2025-12-01', amount: 3200, method: 'Corporate ACH', refNo: 'TXN-REN-509', status: 'Paid', remarks: '5-year cycle renewal' }
+      ],
+      budgets: [
+        { id: 'BDG-1', financialYear: 'FY 2026-2027', head: 'Administration', allocated: 12000, revised: 12500 },
+        { id: 'BDG-2', financialYear: 'FY 2026-2027', head: 'Employee Salaries', allocated: 28000, revised: 28000 },
+        { id: 'BDG-3', financialYear: 'FY 2026-2027', head: 'Travel & Accommodation', allocated: 9000, revised: 8500 },
+        { id: 'BDG-4', financialYear: 'FY 2026-2027', head: 'Inspection Expenses', allocated: 7500, revised: 8000 },
+        { id: 'BDG-5', financialYear: 'FY 2026-2027', head: 'Panel Member Remuneration', allocated: 11000, revised: 11500 },
+        { id: 'BDG-6', financialYear: 'FY 2026-2027', head: 'Technology & Software', allocated: 8500, revised: 9000 },
+        { id: 'BDG-7', financialYear: 'FY 2026-2027', head: 'Marketing & Communication', allocated: 6000, revised: 6000 },
+        { id: 'BDG-8', financialYear: 'FY 2026-2027', head: 'Office Maintenance', allocated: 4000, revised: 4000 },
+        { id: 'BDG-9', financialYear: 'FY 2026-2027', head: 'Training & Development', allocated: 5500, revised: 5500 },
+        { id: 'BDG-10', financialYear: 'FY 2026-2027', head: 'Other Operational Expenses', allocated: 3500, revised: 3500 },
+        { id: 'BDG-11', financialYear: 'FY 2025-2026', head: 'Panel Member Remuneration', allocated: 9500, revised: 10000 },
+        { id: 'BDG-12', financialYear: 'FY 2025-2026', head: 'Technology & Software', allocated: 7000, revised: 7000 }
+      ],
+      expenses: [
+        { id: 'EXP-201', date: '2026-02-14', financialYear: 'FY 2026-2027', head: 'Technology & Software', description: 'Annual cloud portal & evaluation analytics licenses', amount: 3400, requestedBy: 'IT Operations', approvedBy: 'Finance Administrator', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'INV-SW-2026.pdf', remarks: 'Q1 SaaS renewal' },
+        { id: 'EXP-202', date: '2026-04-20', financialYear: 'FY 2026-2027', head: 'Panel Member Remuneration', description: 'Peer review panel honorarium for Q2 evaluations', amount: 4200, requestedBy: 'Dr. Priya Sharma', approvedBy: 'Super Admin', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'HON-Q2-2026.pdf', remarks: 'Disbursed via ACH' },
+        { id: 'EXP-203', date: '2026-07-10', financialYear: 'FY 2026-2027', head: 'Marketing & Communication', description: 'International accreditation spotlight & webinar outreach', amount: 2150, requestedBy: 'Social Media Administrator', approvedBy: 'Finance Administrator', paymentStatus: 'Paid', workflowStatus: 'Approved', docRef: 'MKT-Q3-2026.pdf', remarks: 'Approved for settlement' },
+        { id: 'EXP-204', date: '2026-10-05', financialYear: 'FY 2026-2027', head: 'Inspection Expenses', description: 'Virtual inspection moderation tooling & audit packets', amount: 1850, requestedBy: 'Dr. Rajesh Kumar', approvedBy: '', paymentStatus: 'Unpaid', workflowStatus: 'Under Review', docRef: 'INSP-EXP-104.pdf', remarks: 'Pending finance verification' },
+        { id: 'EXP-205', date: '2025-11-25', financialYear: 'FY 2025-2026', head: 'Panel Member Remuneration', description: 'XYZ Institute 2025 site inspection honorarium', amount: 3600, requestedBy: 'Dr. John Mathew', approvedBy: 'Super Admin', paymentStatus: 'Paid', workflowStatus: 'Paid', docRef: 'HON-2025-09.pdf', remarks: 'FY 2025-2026 closed' }
+      ],
+      reimbursements: [
+        { id: 'RMB-301', applicantName: 'Dr. Rajesh Kumar', applicantType: 'Panel Member', refLabel: 'VI-2027-02 (Global College)', category: 'Panel Member Remuneration', financialYear: 'FY 2026-2027', expenseDate: '2026-12-15', claimedAmount: 950, approvedAmount: 950, billsRef: 'Panel_Honorarium_Claim_RK.pdf', submissionDate: '2026-12-16', approvalStatus: 'Approved', paymentStatus: 'Payment Processing' },
+        { id: 'RMB-302', applicantName: 'Dr. John Mathew', applicantType: 'Panel Member', refLabel: 'VI-2025-03 (XYZ Institute)', category: 'Travel & Accommodation', financialYear: 'FY 2025-2026', expenseDate: '2025-11-18', claimedAmount: 1240, approvedAmount: 1180, billsRef: 'Chicago_Travel_Receipts.pdf', submissionDate: '2025-11-21', approvalStatus: 'Paid', paymentStatus: 'Paid' },
+        { id: 'RMB-303', applicantName: 'Ms. Elena Morales (Staff)', applicantType: 'Employee', refLabel: 'Annual Coordinator Workshop', category: 'Training & Development', financialYear: 'FY 2026-2027', expenseDate: '2026-11-12', claimedAmount: 620, approvedAmount: 0, billsRef: 'Workshop_Receipt.pdf', submissionDate: '2026-11-14', approvalStatus: 'Verification', paymentStatus: 'Pending' }
+      ]
+    };
+
     return {
-      version: 1,
+      version: 2,
       workflowStages: WORKFLOW_STAGES,
       frameworks: frameworks,
       institutions: institutions,
@@ -1248,7 +1628,16 @@
       collegeUsers: collegeUsers,
       aiConfig: aiConfig,
       settings: settings,
-      auditLogs: auditLogs
+      auditLogs: auditLogs,
+      virtualInspections: virtualInspections,
+      inspectionRecordings: inspectionRecordings,
+      commTemplates: commTemplates,
+      communications: communications,
+      socialAnnouncements: socialAnnouncements,
+      tickets: tickets,
+      subscriptionPlans: subscriptionPlans,
+      subscriptions: subscriptions,
+      finance: finance
     };
   }
 
@@ -1262,12 +1651,35 @@
           return seed;
         }
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.responses && !parsed.responses['INST-003::2026-2027::FW-V2-CR-1']) {
+        var needsSave = false;
+        if (parsed && (!parsed.virtualInspections || !parsed.tickets || !parsed.finance || !parsed.subscriptions || !parsed.communications || !parsed.socialAnnouncements || (parsed.responses && !parsed.responses['INST-003::2026-2027::FW-V2-CR-1']))) {
           var fresh = createSeedData();
-          Object.keys(fresh.responses || {}).forEach(function (k) {
-            if (!parsed.responses[k]) parsed.responses[k] = fresh.responses[k];
+          ['virtualInspections', 'inspectionRecordings', 'commTemplates', 'communications', 'socialAnnouncements', 'tickets', 'subscriptionPlans', 'subscriptions', 'finance'].forEach(function (k) {
+            if (!parsed[k]) { parsed[k] = fresh[k]; needsSave = true; }
           });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          Object.keys(fresh.responses || {}).forEach(function (rk) {
+            if (!parsed.responses[rk]) { parsed.responses[rk] = fresh.responses[rk]; needsSave = true; }
+          });
+          // Backfill country/state/city/accreditation fields on existing institutions
+          (parsed.institutions || []).forEach(function (inst) {
+            var match = (fresh.institutions || []).find(function (fi) { return fi.id === inst.id; });
+            if (match) {
+              ['country', 'state', 'city', 'postalCode', 'accreditationCategory', 'accreditationStartDate', 'accreditationExpiryDate', 'membershipStatus'].forEach(function (fld) {
+                if (inst[fld] === undefined) { inst[fld] = match[fld]; needsSave = true; }
+              });
+            } else {
+              if (!inst.country) { inst.country = 'United States'; needsSave = true; }
+              if (!inst.state) { inst.state = inst.location || ''; needsSave = true; }
+            }
+          });
+          // Add extra multi-country demo institutions if missing
+          (fresh.institutions || []).forEach(function (fi) {
+            if (!(parsed.institutions || []).some(function (ei) { return ei.id === fi.id; })) {
+              parsed.institutions.push(fi);
+              needsSave = true;
+            }
+          });
+          if (needsSave) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         }
         return parsed;
       } catch (e) {

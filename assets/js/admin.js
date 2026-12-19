@@ -340,6 +340,8 @@
       document.getElementById('instPagination').innerHTML = pgHtml;
     }
 
+    App.initSearchableCountry(document.getElementById('instCountry'));
+
     function openInstModal(instId) {
       var data = Storage.getData();
       var inst = instId ? data.institutions.find(function (x) { return x.id === instId; }) : null;
@@ -348,11 +350,18 @@
       document.getElementById('instName').value = inst ? inst.name : '';
       document.getElementById('instCode').value = inst ? inst.code : '';
       document.getElementById('instType').value = inst ? inst.type : 'Business School';
-      document.getElementById('instLocation').value = inst ? inst.location : '';
+      document.getElementById('instWebsite').value = inst ? (inst.website || '') : '';
+      document.getElementById('instCountry').value = inst ? (inst.country || 'United States') : 'United States';
+      document.getElementById('instState').value = inst ? (inst.state || '') : '';
+      document.getElementById('instCity').value = inst ? (inst.city || '') : '';
+      document.getElementById('instPostalCode').value = inst ? (inst.postalCode || '') : '';
       document.getElementById('instContact').value = inst ? inst.contactPerson : '';
       document.getElementById('instEmail').value = inst ? inst.email : '';
       document.getElementById('instPhone').value = inst ? (inst.phone || '') : '';
       document.getElementById('instAccredStatus').value = inst ? inst.accreditationStatus : 'Pending';
+      document.getElementById('instAccredCategory').value = inst ? (inst.accreditationCategory || 'Baccalaureate & Graduate Business') : 'Baccalaureate & Graduate Business';
+      document.getElementById('instAccredStart').value = inst ? (inst.accreditationStartDate || '') : '';
+      document.getElementById('instAccredExpiry').value = inst ? (inst.accreditationExpiryDate || '') : '';
       bootstrap.Modal.getOrCreateInstance(document.getElementById('institutionFormModal')).show();
     }
 
@@ -369,10 +378,12 @@
         '<div class="row g-3 small">' +
         '<div class="col-md-6"><strong>Code:</strong> ' + App.escapeHtml(inst.code) + '</div>' +
         '<div class="col-md-6"><strong>Type:</strong> ' + App.escapeHtml(inst.type) + '</div>' +
-        '<div class="col-md-6"><strong>Location:</strong> ' + App.escapeHtml(inst.location) + '</div>' +
-        '<div class="col-md-6"><strong>Contact Person:</strong> ' + App.escapeHtml(inst.contactPerson) + '</div>' +
-        '<div class="col-md-6"><strong>Email:</strong> ' + App.escapeHtml(inst.email) + '</div>' +
-        '<div class="col-md-6"><strong>Coordinator:</strong> ' + App.escapeHtml(inst.coordinator || '-') + '</div>' +
+        '<div class="col-md-6"><strong>Country / State:</strong> ' + App.escapeHtml((inst.country || '-') + ' — ' + (inst.state || '-')) + '</div>' +
+        '<div class="col-md-6"><strong>City / Postal:</strong> ' + App.escapeHtml((inst.city || inst.location || '-') + (inst.postalCode ? ' (' + inst.postalCode + ')' : '')) + '</div>' +
+        '<div class="col-md-6"><strong>Website:</strong> ' + (inst.website ? '<a href="' + App.escapeHtml(inst.website) + '" target="_blank" rel="noopener">' + App.escapeHtml(inst.website) + '</a>' : '-') + '</div>' +
+        '<div class="col-md-6"><strong>Accreditation Category:</strong> ' + App.escapeHtml(inst.accreditationCategory || '-') + '</div>' +
+        '<div class="col-md-6"><strong>Accreditation Dates:</strong> ' + App.escapeHtml((inst.accreditationStartDate || '-') + ' to ' + (inst.accreditationExpiryDate || '-')) + '</div>' +
+        '<div class="col-md-6"><strong>Contact Person:</strong> ' + App.escapeHtml(inst.contactPerson) + ' (' + App.escapeHtml(inst.email) + ')</div>' +
         '<div class="col-md-6"><strong>Students / Faculty:</strong> ' + (inst.studentStrength || 0) + ' / ' + (inst.facultyStrength || 0) + '</div>' +
         '<div class="col-md-6"><strong>Status:</strong> ' + App.statusBadge(inst.status) + ' ' + App.statusBadge(inst.accreditationStatus) + '</div>' +
         '<div class="col-12"><strong>Programs Offered:</strong> ' + App.escapeHtml((inst.programsOffered || []).join(', ') || '-') + '</div>' +
@@ -458,15 +469,26 @@
     document.getElementById('institutionForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var editId = document.getElementById('instEditId').value;
+      var cityVal = document.getElementById('instCity').value.trim();
+      var stateVal = document.getElementById('instState').value.trim();
+      var countryVal = document.getElementById('instCountry').value.trim() || 'United States';
       var payload = {
         name: document.getElementById('instName').value.trim(),
         code: document.getElementById('instCode').value.trim(),
         type: document.getElementById('instType').value,
-        location: document.getElementById('instLocation').value.trim(),
+        website: document.getElementById('instWebsite').value.trim(),
+        country: countryVal,
+        state: stateVal,
+        city: cityVal,
+        postalCode: document.getElementById('instPostalCode').value.trim(),
+        location: [cityVal, stateVal].filter(Boolean).join(', ') || countryVal,
         contactPerson: document.getElementById('instContact').value.trim(),
         email: document.getElementById('instEmail').value.trim(),
         phone: document.getElementById('instPhone').value.trim(),
-        accreditationStatus: document.getElementById('instAccredStatus').value
+        accreditationStatus: document.getElementById('instAccredStatus').value,
+        accreditationCategory: document.getElementById('instAccredCategory').value,
+        accreditationStartDate: document.getElementById('instAccredStart').value,
+        accreditationExpiryDate: document.getElementById('instAccredExpiry').value
       };
       Storage.update(function (d) {
         if (editId) {
@@ -478,7 +500,6 @@
           d.institutions.unshift(Object.assign({
             id: newId,
             address: payload.location,
-            website: '',
             establishedYear: 2020,
             coordinator: payload.contactPerson,
             programsOffered: ['BBA', 'MBA'],
@@ -487,6 +508,7 @@
             facultyStrength: 45,
             registrationDate: new Date().toISOString().slice(0, 10),
             status: 'Active',
+            membershipStatus: 'Pending Membership',
             currentFrameworkId: 'FW-V2',
             accreditationHistory: []
           }, payload));

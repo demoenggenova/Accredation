@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grievance &amp; Support Tickets | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+      <main class="app-content">
+        <div class="page-header" id="pageHeaderSlot"></div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="small text-muted"><i class="bi bi-life-preserver text-teal me-1"></i>Submit accreditation grievances, queries, and technical support requests with live SLA tracking.</div>
+          <button type="button" id="btnOpenTicketModal" class="btn btn-sm btn-teal"><i class="bi bi-plus-circle me-1"></i>Submit New Ticket</button>
+        </div>
+
+        <div class="row g-3 mb-3" id="ticketKpiRow"></div>
+
+        <div class="enterprise-card">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>Your Institution's Support &amp; Grievance Tickets</span>
+            <div class="d-flex flex-wrap gap-2">
+              <input type="text" id="tkSearchInput" class="form-control form-control-sm" style="width:180px" placeholder="Search subject...">
+              <select id="tkCatFilter" class="form-select form-select-sm" style="width:170px">
+                <option value="">All Categories</option>
+                <option value="Accreditation Application">Accreditation Application</option>
+                <option value="Framework & Criteria">Framework &amp; Criteria</option>
+                <option value="Documentation & Evidence">Documentation &amp; Evidence</option>
+                <option value="Evaluation & Scoring">Evaluation &amp; Scoring</option>
+                <option value="Virtual Inspection">Virtual Inspection</option>
+                <option value="Membership">Membership</option>
+                <option value="Subscription & Payment">Subscription &amp; Payment</option>
+                <option value="Technical Support">Technical Support</option>
+                <option value="General Query">General Query</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="tkPriorityFilter" class="form-select form-select-sm" style="width:130px">
+                <option value="">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="tkStatusFilter" class="form-select form-select-sm" style="width:160px">
+                <option value="">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Awaiting Institution Response">Awaiting Institution Response</option>
+                <option value="Awaiting Internal Response">Awaiting Internal Response</option>
+                <option value="Escalated">Escalated</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Subject &amp; Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>SLA Tracking</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Ticket Modal -->
+  <div class="modal fade" id="ticketCreateModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Submit Grievance / Support Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="ticketCreateForm">
+          <div class="modal-body">
+            <div class="row g-2 mb-2">
+              <div class="col-md-7"><label class="form-label small fw-semibold">Category</label>
+                <select id="tkNewCategory" class="form-select form-select-sm" required>
+                  <option value="Accreditation Application">Accreditation Application</option>
+                  <option value="Framework & Criteria">Framework &amp; Criteria</option>
+                  <option value="Documentation & Evidence">Documentation &amp; Evidence</option>
+                  <option value="Evaluation & Scoring">Evaluation &amp; Scoring</option>
+                  <option value="Virtual Inspection">Virtual Inspection</option>
+                  <option value="Membership">Membership</option>
+                  <option value="Subscription & Payment">Subscription &amp; Payment</option>
+                  <option value="Technical Support">Technical Support</option>
+                  <option value="General Query">General Query</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-5"><label class="form-label small fw-semibold">Priority</label>
+                <select id="tkNewPriority" class="form-select form-select-sm"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option><option value="Critical">Critical</option></select>
+              </div>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Subject</label><input type="text" id="tkNewSubject" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Description</label><textarea id="tkNewDescription" class="form-control form-control-sm" rows="3" required></textarea></div>
+            <div><label class="form-label small fw-semibold">Supporting Documents</label><input type="file" id="tkNewAttachment" class="form-control form-control-sm" multiple></div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-teal">Submit Ticket</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Detail Modal -->
+  <div class="modal fade" id="ticketDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="ticketDetailTitle">Ticket Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="ticketDetailBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/scoring.js"></script>
+  <script src="../assets/js/ai-simulation.js"></script>
+  <script src="../assets/js/framework.js"></script>
+  <script src="../assets/js/documents.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/enterprise-biz.js"></script>
+  <script>AccredPortal.EnterpriseBiz.initTicketing('college');</script>
+</body>
+</html>
