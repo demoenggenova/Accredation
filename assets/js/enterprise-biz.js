@@ -1146,20 +1146,20 @@
           data: {
             labels: fysAll,
             datasets: [
-              { label: 'Revenue (USD)', data: fysAll.map(function (fy) { return (fin.revenues || []).filter(function (r) { return r.financialYear === fy; }).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0); }), backgroundColor: '#12B8AD', borderRadius: 6 },
+              { label: 'Revenue Paid (USD)', data: fysAll.map(function (fy) { return (fin.revenues || []).filter(function (r) { return r.financialYear === fy && r.status === 'Paid'; }).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0); }), backgroundColor: '#12B8AD', borderRadius: 6 },
               { label: 'Expenses (USD)', data: fysAll.map(function (fy) { return (fin.expenses || []).filter(function (e) { return e.financialYear === fy && e.workflowStatus !== 'Rejected'; }).reduce(function (s, e) { return s + (parseFloat(e.amount) || 0); }, 0); }), backgroundColor: '#071B32', borderRadius: 6 }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grace: '15%' } } }
         });
 
         var moRev = {};
-        revenues.forEach(function (r) { var k = (r.date || '2026-01').slice(0, 7); moRev[k] = (moRev[k] || 0) + (parseFloat(r.amount) || 0); });
+        revenues.filter(function (r) { return r.status === 'Paid'; }).forEach(function (r) { var k = (r.date || '2026-01').slice(0, 7); moRev[k] = (moRev[k] || 0) + (parseFloat(r.amount) || 0); });
         var mrKeys = Object.keys(moRev).sort();
         renderChart('finChartMonthlyRev', {
           type: 'line',
-          data: { labels: mrKeys, datasets: [{ label: 'Monthly Revenue', data: mrKeys.map(function (k) { return moRev[k]; }), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.3 }] },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+          data: { labels: mrKeys, datasets: [{ label: 'Monthly Revenue (Paid)', data: mrKeys.map(function (k) { return moRev[k]; }), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.3 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grace: '18%' } } }
         });
 
         var moExp = {};
@@ -1168,13 +1168,21 @@
         renderChart('finChartMonthlyExp', {
           type: 'line',
           data: { labels: meKeys, datasets: [{ label: 'Monthly Expense', data: meKeys.map(function (k) { return moExp[k]; }), borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.14)', fill: true, tension: 0.3 }] },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grace: '18%' } } }
         });
 
         renderChart('finChartBudHead', {
           type: 'doughnut',
           data: { labels: budgetRows.map(function (x) { return x.b.head; }), datasets: [{ data: budgetRows.map(function (x) { return x.cap; }), backgroundColor: ['#071B32', '#12B8AD', '#087EAA', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#64748B', '#14B8A6'] }] },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: {
+              acbspDataLabels: { display: false },
+              legend: { position: 'right', labels: { boxWidth: 10, padding: 8, font: { size: 11 } } }
+            }
+          }
         });
 
         renderChart('finChartBudVsActual', {
@@ -1186,15 +1194,15 @@
               { label: 'Actual Expense', data: budgetRows.map(function (x) { return x.actual; }), backgroundColor: '#F59E0B', borderRadius: 4 }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grace: '15%' } } }
         });
 
         var revCat = {};
-        revenues.forEach(function (r) { revCat[r.category] = (revCat[r.category] || 0) + (parseFloat(r.amount) || 0); });
+        revenues.filter(function (r) { return r.status === 'Paid'; }).forEach(function (r) { revCat[r.category] = (revCat[r.category] || 0) + (parseFloat(r.amount) || 0); });
         renderChart('finChartRevCat', {
           type: 'pie',
           data: { labels: Object.keys(revCat), datasets: [{ data: Object.values(revCat), backgroundColor: ['#12B8AD', '#071B32', '#10B981', '#087EAA', '#F59E0B', '#64748B'] }] },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 11, padding: 10, font: { size: 11 } } } } }
         });
 
         var reimSt = {};
@@ -1202,7 +1210,7 @@
         renderChart('finChartReimStatus', {
           type: 'doughnut',
           data: { labels: Object.keys(reimSt), datasets: [{ data: Object.values(reimSt), backgroundColor: ['#F59E0B', '#087EAA', '#10B981', '#EF4444', '#64748B'] }] },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 11, padding: 10, font: { size: 11 } } } } }
         });
       }
 
@@ -1698,6 +1706,16 @@
     [fyFilter, dtFrom, dtTo].forEach(function (el) {
       if (el) el.addEventListener('change', renderAll);
     });
+    var finReset = document.getElementById('finFilterResetBtn');
+    if (finReset) {
+      finReset.onclick = function () {
+        var fin = Storage.getData().finance || {};
+        if (fyFilter) fyFilter.value = fin.activeFY || '';
+        if (dtFrom) dtFrom.value = '';
+        if (dtTo) dtTo.value = '';
+        renderAll();
+      };
+    }
 
     var finRevCsv = document.getElementById('finRevExportBtn');
     if (finRevCsv) {

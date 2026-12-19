@@ -1373,9 +1373,11 @@
     var virtualInspections = [
       {
         id: 'VI-2027-01',
-        title: 'ASBM University Reaccreditation Virtual Site Visit (Demo)',
+        title: 'ASBM University Reaccreditation Site Visit (Demo)',
         institutionId: 'INST-001',
         applicationId: 'APP-2026-001',
+        mode: 'Online',
+        venue: 'ACBSP Virtual Video Conference Room (ASBM Hub)',
         coordinator: 'Dr. Priya Sharma',
         panelMemberIds: ['REV-001', 'REV-002', 'REV-003'],
         date: '2027-01-12',
@@ -1409,6 +1411,8 @@
         title: 'Amity University, Haryana Initial Accreditation Review (Demo)',
         institutionId: 'INST-003',
         applicationId: 'APP-2026-002',
+        mode: 'On Campus',
+        venue: 'Amity Education Valley, Manesar Campus — Board Room B2',
         coordinator: 'Dr. Rajesh Kumar',
         panelMemberIds: ['REV-001', 'REV-004'],
         date: '2027-02-04',
@@ -1436,6 +1440,8 @@
         title: 'Apeejay School of Management Final Accreditation Inspection (Demo)',
         institutionId: 'INST-002',
         applicationId: 'APP-2025-001',
+        mode: 'On Campus',
+        venue: 'Sector 8 Dwarka Institutional Campus — Executive Senate Hall',
         coordinator: 'Dr. John Mathew',
         panelMemberIds: ['REV-002', 'REV-003', 'REV-005'],
         date: '2025-11-18',
@@ -1733,6 +1739,26 @@
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         }
+        // Ensure virtualInspections have mode ('Online' / 'On Campus' / 'Hybrid') & venue
+        var viMigrated = false;
+        (parsed.virtualInspections || []).forEach(function (vi, idx) {
+          if (!vi.mode) {
+            vi.mode = idx === 0 ? 'Online' : 'On Campus';
+            viMigrated = true;
+          }
+          if (!vi.venue) {
+            var instMatch = (parsed.institutions || []).find(function (i) { return i.id === vi.institutionId; });
+            vi.venue = vi.mode === 'Online'
+              ? 'ACBSP Online Meeting Room'
+              : ((instMatch && instMatch.address) ? (instMatch.address + ' (Campus Board Room)') : 'Institution Campus Executive Hall');
+            viMigrated = true;
+          }
+          if (vi.meetingLink && vi.meetingLink.indexOf('vi-2027-abc-01') !== -1) {
+            vi.meetingLink = 'https://meet.acbsp-demo.invalid/vi-2027-asbm-01';
+            viMigrated = true;
+          }
+        });
+        if (viMigrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         return parsed;
       } catch (e) {
         console.error('Failed to load portal data from LocalStorage:', e);

@@ -33,7 +33,10 @@
                 <label class="form-label small fw-semibold mb-1">To Date</label>
                 <input type="date" id="finDateTo" class="form-control form-control-sm">
               </div>
-              <div class="col-md-5 text-md-end">
+              <div class="col-md-1">
+                <button type="button" id="finFilterResetBtn" class="btn btn-sm btn-outline-secondary w-100" title="Reset Filters"><i class="bi bi-arrow-counterclockwise"></i></button>
+              </div>
+              <div class="col-md-4 text-md-end">
                 <button type="button" id="btnFinManageFY" class="btn btn-sm btn-outline-navy"><i class="bi bi-calendar-range-fill me-1"></i>Configure Financial Years</button>
               </div>
             </div>
@@ -59,10 +62,10 @@
               <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-teal me-2"></i>Revenue vs Expense by Financial Year</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevExpFY"></canvas></div></div></div></div>
               <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-up-arrow text-success me-2"></i>Monthly Revenue Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyRev"></canvas></div></div></div></div>
               <div class="col-lg-3"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-graph-down-arrow text-danger me-2"></i>Monthly Expense Trend</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartMonthlyExp"></canvas></div></div></div></div>
-              <div class="col-lg-4"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-navy me-2"></i>Budget Allocation by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudHead"></canvas></div></div></div></div>
-              <div class="col-lg-8"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-navy me-2"></i>Budget vs Actual Expense by Head</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartBudVsActual"></canvas></div></div></div></div>
-              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>Revenue Category Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartRevCat"></canvas></div></div></div></div>
-              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Reimbursement Status Distribution</div><div class="card-body"><div class="chart-container-sm"><canvas id="finChartReimStatus"></canvas></div></div></div></div>
+              <div class="col-lg-5"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-navy me-2"></i>Budget Allocation by Head</div><div class="card-body"><div class="chart-container"><canvas id="finChartBudHead"></canvas></div></div></div></div>
+              <div class="col-lg-7"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-bar-chart-fill text-navy me-2"></i>Budget vs Actual Expense by Head</div><div class="card-body"><div class="chart-container"><canvas id="finChartBudVsActual"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-teal me-2"></i>Revenue Category Distribution (Paid)</div><div class="card-body"><div class="chart-container"><canvas id="finChartRevCat"></canvas></div></div></div></div>
+              <div class="col-lg-6"><div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Reimbursement Status Distribution</div><div class="card-body"><div class="chart-container"><canvas id="finChartReimStatus"></canvas></div></div></div></div>
             </div>
           </div>
 

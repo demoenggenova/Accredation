@@ -1385,6 +1385,8 @@
       afterDatasetsDraw: function (chart) {
         try {
           if (!chart || !chart.chartArea) return;
+          var lblPluginCfg = chart.options && chart.options.plugins && chart.options.plugins.acbspDataLabels;
+          if (lblPluginCfg === false || (lblPluginCfg && lblPluginCfg.display === false)) return;
           var ctx = chart.ctx;
           var type = chart.config.type;
           var yScale = chart.options && chart.options.scales && chart.options.scales.y;
@@ -1408,10 +1410,12 @@
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
 
+              var safeX = Math.min(Math.max(element.x, chart.chartArea.left + 18), chart.chartArea.right - 18);
+
               if (type === 'doughnut' || type === 'pie') {
                 if (Number(val) <= 0) { ctx.restore(); return; }
                 var angleSpan = (element.endAngle || 0) - (element.startAngle || 0);
-                if (angleSpan < 0.22) { ctx.restore(); return; }
+                if (angleSpan < 0.34 || (element.outerRadius || 0) < 42) { ctx.restore(); return; }
                 var midAngle = (element.startAngle + element.endAngle) / 2;
                 var radius = type === 'doughnut'
                   ? (element.innerRadius + element.outerRadius) / 2
@@ -1423,12 +1427,12 @@
               } else if (type === 'bar') {
                 var barY = Math.max(element.y - 9, chart.chartArea.top + 8);
                 ctx.fillStyle = '#0f294a';
-                ctx.fillText(txt, element.x, barY);
+                ctx.fillText(txt, safeX, barY);
               } else if (type === 'line') {
                 var offset = dsIndex % 2 === 0 ? -11 : 13;
-                var ptY = Math.min(Math.max(element.y + offset, chart.chartArea.top + 8), chart.chartArea.bottom - 8);
+                var ptY = Math.min(Math.max(element.y + offset, chart.chartArea.top + 10), chart.chartArea.bottom - 10);
                 ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';
-                ctx.fillText(txt, element.x, ptY);
+                ctx.fillText(txt, safeX, ptY);
               } else if (type === 'radar') {
                 ctx.font = '700 10px Inter, system-ui, sans-serif';
                 ctx.fillStyle = typeof dataset.borderColor === 'string' ? dataset.borderColor : '#0f294a';

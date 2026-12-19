@@ -152,26 +152,50 @@
       }
     }
 
+    function updateModeFields() {
+      var modeVal = document.getElementById('viMode') ? document.getElementById('viMode').value : 'Online';
+      var instId = document.getElementById('viInstId') ? document.getElementById('viInstId').value : '';
+      var venueEl = document.getElementById('viVenue');
+      var linkEl = document.getElementById('viMeetingLink');
+      var linkGroup = document.getElementById('viMeetingLinkGroup');
+      if (linkGroup) linkGroup.style.opacity = modeVal === 'On Campus' ? '0.6' : '1';
+      if (linkEl) linkEl.required = modeVal !== 'On Campus';
+      if (venueEl && !venueEl.value.trim()) {
+        var d = Storage.getData();
+        var inst = (d.institutions || []).find(function (i) { return i.id === instId; });
+        venueEl.value = modeVal === 'Online'
+          ? 'ACBSP Online Meeting Room'
+          : ((inst && inst.address) ? inst.address + ' (Campus Board Room)' : 'Institution Campus Executive Hall');
+      }
+    }
+
     function openScheduleModal(viId) {
       var data = Storage.getData();
       var form = document.getElementById('viScheduleForm');
       if (form) form.reset();
       var vi = viId ? (data.virtualInspections || []).find(function (x) { return x.id === viId; }) : null;
-      document.getElementById('viScheduleModalTitle').textContent = vi ? 'Edit Virtual Inspection Schedule' : 'Schedule New Virtual Inspection';
+      document.getElementById('viScheduleModalTitle').textContent = vi ? 'Edit Inspection Schedule' : 'Schedule Inspection (On Campus / Online)';
       document.getElementById('viEditId').value = vi ? vi.id : '';
       document.getElementById('viTitle').value = vi ? vi.title : '';
-      document.getElementById('viCoordinator').value = vi ? vi.coordinator : 'Super Admin Coordinator';
+      if (document.getElementById('viMode')) document.getElementById('viMode').value = vi ? (vi.mode || 'Online') : 'Online';
+      document.getElementById('viCoordinator').value = vi ? vi.coordinator : 'Dr. Priya Sharma';
       document.getElementById('viDate').value = vi ? vi.date : '2027-01-18';
       document.getElementById('viStartTime').value = vi ? vi.startTime : '09:00';
       document.getElementById('viEndTime').value = vi ? vi.endTime : '16:30';
-      document.getElementById('viTimezone').value = vi ? vi.timezone : 'America/New_York (EST)';
-      document.getElementById('viMeetingLink').value = vi ? vi.meetingLink : 'https://meet.acbsp-portal.example/room-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('viTimezone').value = vi ? vi.timezone : 'Asia/Kolkata (IST)';
+      if (document.getElementById('viVenue')) document.getElementById('viVenue').value = vi ? (vi.venue || '') : '';
+      document.getElementById('viMeetingLink').value = vi ? (vi.meetingLink || '') : 'https://meet.acbsp-portal.example/room-' + Math.floor(1000 + Math.random() * 9000);
       document.getElementById('viStatus').value = vi ? vi.status : 'Scheduled';
       populateScheduleSelectors(
         vi ? vi.institutionId : ((data.institutions[0] && data.institutions[0].id) || ''),
         vi ? vi.applicationId : '',
         vi ? vi.panelMemberIds : ['REV-001', 'REV-002']
       );
+      if (document.getElementById('viMode')) document.getElementById('viMode').onchange = function () {
+        if (document.getElementById('viVenue')) document.getElementById('viVenue').value = '';
+        updateModeFields();
+      };
+      updateModeFields();
       if (scheduleModal) scheduleModal.show();
     }
 
@@ -295,13 +319,16 @@
         '</div>';
       }).join('');
 
+      var viMode = vi.mode || 'Online';
+      var modeBadgeCls = viMode === 'On Campus' ? 'bg-navy text-white' : (viMode === 'Hybrid' ? 'bg-primary-subtle text-primary' : 'bg-teal-soft');
+      var locLine = [inst.city, inst.state].filter(Boolean).join(', ');
       wsBody.innerHTML =
         '<div class="row g-3 mb-3">' +
           '<div class="col-lg-4">' +
             '<div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-building-fill text-navy me-2"></i>Institution &amp; Application Context</div><div class="card-body d-flex flex-column justify-content-between">' +
               '<div>' +
                 '<h6 class="fw-bold text-navy mb-1">' + App.escapeHtml(inst.name || vi.institutionId) + '</h6>' +
-                '<div class="small text-muted mb-2">' + App.escapeHtml((inst.city || '') + (inst.state ? ', ' + inst.state : '') + ' &bull; ' + (inst.country || '')) + '</div>' +
+                '<div class="small text-muted mb-2">' + App.escapeHtml(locLine) + (locLine && inst.country ? ' &bull; ' : '') + App.escapeHtml(inst.country || '') + '</div>' +
                 '<div class="small mb-1"><strong>Application:</strong> ' + App.escapeHtml(appRec.id || vi.applicationId || 'General') + ' (' + App.escapeHtml(appRec.applicationType || 'Accreditation') + ')</div>' +
                 '<div class="small mb-1"><strong>Framework:</strong> ' + App.escapeHtml(fw.name || '') + '</div>' +
                 '<div class="small mb-2"><strong>Coordinator:</strong> ' + App.escapeHtml(vi.coordinator) + '</div>' +
@@ -318,19 +345,20 @@
             '</div></div>' +
           '</div>' +
           '<div class="col-lg-4">' +
-            '<div class="enterprise-card h-100"><div class="card-header"><i class="bi bi-camera-video-fill text-teal me-2"></i>Simulated Meeting Access</div><div class="card-body d-flex flex-column justify-content-between">' +
+            '<div class="enterprise-card h-100"><div class="card-header d-flex justify-content-between align-items-center gap-2"><span><i class="bi ' + (viMode === 'On Campus' ? 'bi-building-fill-check' : 'bi-camera-video-fill') + ' text-teal me-2"></i>Meeting Access</span><span class="badge ' + modeBadgeCls + '">' + App.escapeHtml(viMode) + '</span></div><div class="card-body d-flex flex-column justify-content-between">' +
               '<div>' +
                 '<div class="d-flex justify-content-between align-items-center mb-2">' +
                   '<span class="small text-muted">Visit Status</span>' + App.statusBadge(vi.status) +
                 '</div>' +
                 '<div class="small mb-1"><i class="bi bi-calendar-event-fill text-teal me-1"></i><strong>Date:</strong> ' + App.escapeHtml(vi.date) + '</div>' +
                 '<div class="small mb-1"><i class="bi bi-clock-fill text-teal me-1"></i><strong>Window:</strong> ' + App.escapeHtml(vi.startTime + ' - ' + vi.endTime + ' (' + vi.timezone + ')') + '</div>' +
-                '<div class="small mb-2"><i class="bi bi-link-45deg text-teal me-1"></i><strong>Room URL:</strong> <span class="text-break text-primary">' + App.escapeHtml(vi.meetingLink) + '</span></div>' +
-                '<div class="alert alert-light border small py-2 mb-2"><i class="bi bi-info-circle-fill me-1 text-info"></i>Simulated room access for prototype demonstration (no live video bridge).</div>' +
+                (vi.venue ? '<div class="small mb-1"><i class="bi bi-geo-alt-fill text-navy me-1"></i><strong>Venue:</strong> ' + App.escapeHtml(vi.venue) + '</div>' : '') +
+                (viMode !== 'On Campus' && vi.meetingLink ? '<div class="small mb-2"><i class="bi bi-link-45deg text-teal me-1"></i><strong>Room URL:</strong> <span class="text-break text-primary">' + App.escapeHtml(vi.meetingLink) + '</span></div>' : '') +
+                '<div class="alert alert-light border small py-2 mb-2 mt-2"><i class="bi bi-info-circle-fill me-1 text-info"></i>' + (viMode === 'On Campus' ? 'Physical on-campus inspection briefing & schedule check-in.' : 'Online meeting room access (simulated prototype bridge).') + '</div>' +
               '</div>' +
               '<div class="d-flex gap-2">' +
-                '<button type="button" id="btnJoinSimulatedMeeting" class="btn btn-sm btn-teal flex-grow-1"><i class="bi bi-camera-video-fill me-1"></i>Launch Simulated Room</button>' +
-                '<button type="button" id="btnCopyMeetingLink" class="btn btn-sm btn-outline-secondary" title="Copy Link"><i class="bi bi-clipboard-fill"></i></button>' +
+                '<button type="button" id="btnJoinSimulatedMeeting" class="btn btn-sm btn-teal flex-grow-1"><i class="bi ' + (viMode === 'On Campus' ? 'bi-geo-alt-fill' : 'bi-camera-video-fill') + ' me-1"></i>' + (viMode === 'On Campus' ? 'Campus Visit Check-In' : 'Join Meeting Room') + '</button>' +
+                (vi.meetingLink ? '<button type="button" id="btnCopyMeetingLink" class="btn btn-sm btn-outline-secondary" title="Copy Meeting / Venue Info"><i class="bi bi-clipboard-fill"></i></button>' : '') +
               '</div>' +
             '</div></div>' +
           '</div>' +
@@ -642,21 +670,27 @@
       ]);
 
       var q = (document.getElementById('viSearchInput') ? document.getElementById('viSearchInput').value.toLowerCase() : '');
+      var modeF = (document.getElementById('viModeFilter') ? document.getElementById('viModeFilter').value : '');
       var stF = (document.getElementById('viStatusFilter') ? document.getElementById('viStatusFilter').value : '');
       var filtered = inspections.filter(function (v) {
+        var vMode = v.mode || 'Online';
+        var matchMode = !modeF || vMode === modeF;
         var matchSt = !stF || v.status === stF;
-        var text = (v.id + ' ' + v.title + ' ' + getInstName(data, v.institutionId) + ' ' + v.coordinator).toLowerCase();
-        return matchSt && (!q || text.indexOf(q) !== -1);
+        var text = (v.id + ' ' + v.title + ' ' + getInstName(data, v.institutionId) + ' ' + v.coordinator + ' ' + (v.venue || '')).toLowerCase();
+        return matchMode && matchSt && (!q || text.indexOf(q) !== -1);
       });
 
       var tbody = document.getElementById('viScheduleTableBody');
       if (tbody) {
         tbody.innerHTML = filtered.length ? filtered.map(function (v) {
           var revNames = (v.panelMemberIds || []).map(function (rid) { return getReviewerName(data, rid); }).join(', ');
+          var vMode = v.mode || 'Online';
+          var mCls = vMode === 'On Campus' ? 'bg-navy text-white' : (vMode === 'Hybrid' ? 'bg-primary-subtle text-primary' : 'bg-teal-soft');
           return '<tr>' +
             '<td class="fw-semibold text-navy text-nowrap">' + App.escapeHtml(v.id) + '</td>' +
             '<td><div class="fw-semibold">' + App.escapeHtml(v.title) + '</div><small class="text-muted">App: ' + App.escapeHtml(v.applicationId || 'N/A') + '</small></td>' +
             '<td>' + App.escapeHtml(getInstName(data, v.institutionId)) + '</td>' +
+            '<td><span class="badge ' + mCls + '">' + App.escapeHtml(vMode) + '</span><div class="small text-muted mt-1">' + App.escapeHtml(v.venue || (vMode === 'Online' ? 'Online Room' : 'Campus Venue')) + '</div></td>' +
             '<td class="text-nowrap"><div>' + App.escapeHtml(v.date) + '</div><small class="text-muted">' + App.escapeHtml(v.startTime + ' - ' + v.endTime) + '</small></td>' +
             '<td><div class="small fw-semibold">' + App.escapeHtml(v.coordinator) + '</div><small class="text-muted">' + App.escapeHtml(revNames) + '</small></td>' +
             '<td class="text-nowrap">' + App.statusBadge(v.status) + '</td>' +
@@ -666,7 +700,7 @@
               '<button type="button" class="btn btn-xs btn-outline-danger vi-del-btn" data-id="' + App.escapeHtml(v.id) + '" title="Delete"><i class="bi bi-trash-fill"></i></button>' : '') +
             '</div></td>' +
           '</tr>';
-        }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No virtual inspections match the filter.</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No inspections match the filter.</td></tr>';
 
         tbody.querySelectorAll('.vi-open-ws').forEach(function (btn) {
           btn.onclick = function () {
@@ -839,6 +873,8 @@
             title: document.getElementById('viTitle').value.trim(),
             institutionId: instId,
             applicationId: appId,
+            mode: document.getElementById('viMode') ? document.getElementById('viMode').value : 'Online',
+            venue: document.getElementById('viVenue') ? document.getElementById('viVenue').value.trim() : '',
             coordinator: document.getElementById('viCoordinator').value.trim(),
             panelMemberIds: memberIds,
             date: document.getElementById('viDate').value,
@@ -912,8 +948,10 @@
     }
 
     var sIn = document.getElementById('viSearchInput');
+    var modeSel = document.getElementById('viModeFilter');
     var stSel = document.getElementById('viStatusFilter');
     if (sIn) sIn.addEventListener('input', renderAll);
+    if (modeSel) modeSel.addEventListener('change', renderAll);
     if (stSel) stSel.addEventListener('change', renderAll);
 
     var viCsvBtn = document.getElementById('viExportCsvBtn');

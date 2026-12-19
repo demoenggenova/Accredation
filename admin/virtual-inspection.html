@@ -17,10 +17,12 @@
       <main class="app-content">
         <div class="page-header" id="pageHeaderSlot"></div>
 
-        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-          <div class="small"><i class="bi bi-info-circle-fill me-2"></i><strong>Simulated Virtual Inspection Environment:</strong> Meeting rooms, live session indicators, and video recording playback/downloads are simulated locally in browser storage without external video conferencing or cloud storage integration.</div>
-          <div class="d-flex flex-wrap gap-2">
-            <button type="button" id="btnOpenViScheduleModal" class="btn btn-sm btn-navy"><i class="bi bi-calendar-plus-fill me-1"></i>Schedule Virtual Inspection</button>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="alert alert-info border-0 shadow-sm small py-2 px-3 mb-0 flex-grow-1">
+            <i class="bi bi-info-circle-fill me-2"></i><strong>Inspection Environment:</strong> Supports both <strong>On Campus</strong> and <strong>Online</strong> visit schedules. Video meeting access and session recording playback are simulated locally.
+          </div>
+          <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+            <button type="button" id="btnOpenViScheduleModal" class="btn btn-sm btn-navy"><i class="bi bi-calendar-plus-fill me-1"></i>Schedule Inspection</button>
             <button type="button" id="btnOpenViRecModal" class="btn btn-sm btn-outline-teal"><i class="bi bi-camera-reels-fill me-1"></i>Add Recording Ref</button>
           </div>
         </div>
@@ -46,8 +48,14 @@
               <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span><i class="bi bi-calendar-check-fill text-teal me-2"></i>Scheduled Virtual Site Visits</span>
                 <div class="d-flex flex-wrap gap-2">
-                  <input type="text" id="viSearchInput" class="form-control form-control-sm" style="width:220px" placeholder="Search title, institution...">
-                  <select id="viStatusFilter" class="form-select form-select-sm" style="width:165px">
+                  <input type="text" id="viSearchInput" class="form-control form-control-sm" style="width:200px" placeholder="Search title, institution...">
+                  <select id="viModeFilter" class="form-select form-select-sm" style="width:140px">
+                    <option value="">All Modes</option>
+                    <option value="Online">Online</option>
+                    <option value="On Campus">On Campus</option>
+                    <option value="Hybrid">Hybrid</option>
+                  </select>
+                  <select id="viStatusFilter" class="form-select form-select-sm" style="width:160px">
                     <option value="">All Statuses</option>
                     <option value="Scheduled">Scheduled</option>
                     <option value="In Progress">In Progress</option>
@@ -65,6 +73,7 @@
                         <th>ID</th>
                         <th>Inspection Title &amp; Application</th>
                         <th>Institution</th>
+                        <th>Mode &amp; Venue</th>
                         <th>Date &amp; Window</th>
                         <th>Coordinator &amp; Panel</th>
                         <th>Status</th>
@@ -81,12 +90,10 @@
           <!-- Tab 2: Inspection Workspace -->
           <div class="tab-pane fade" id="viTabWorkspace" role="tabpanel">
             <div class="enterprise-card mb-3">
-              <div class="card-body py-3">
-                <div class="row align-items-center g-2">
-                  <div class="col-md-4 fw-semibold small text-navy"><i class="bi bi-door-open-fill text-teal me-1"></i>Select Active Inspection Session:</div>
-                  <div class="col-md-8">
-                    <select id="viWorkspaceSelect" class="form-select form-select-sm"></select>
-                  </div>
+              <div class="card-body py-2 px-3">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <span class="fw-semibold small text-navy text-nowrap"><i class="bi bi-door-open-fill text-teal me-1"></i>Active Inspection Session:</span>
+                  <select id="viWorkspaceSelect" class="form-select form-select-sm flex-grow-1" style="min-width:260px;"></select>
                 </div>
               </div>
             </div>
@@ -134,11 +141,19 @@
           <div class="modal-body">
             <input type="hidden" id="viEditId">
             <div class="row g-3">
-              <div class="col-md-8">
+              <div class="col-md-6">
                 <label class="form-label small fw-semibold">Inspection Title</label>
-                <input type="text" id="viTitle" class="form-control form-control-sm" required placeholder="e.g. Initial Reaccreditation Virtual Site Visit">
+                <input type="text" id="viTitle" class="form-control form-control-sm" required placeholder="e.g. Reaccreditation Site Visit">
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Schedule Mode</label>
+                <select id="viMode" class="form-select form-select-sm">
+                  <option value="Online">Online (Virtual)</option>
+                  <option value="On Campus">On Campus (Physical)</option>
+                  <option value="Hybrid">Hybrid (On Campus + Online)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Status</label>
                 <select id="viStatus" class="form-select form-select-sm">
                   <option value="Scheduled">Scheduled</option>
@@ -170,10 +185,10 @@
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Time Zone</label>
                 <select id="viTimezone" class="form-select form-select-sm">
+                  <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST)</option>
                   <option value="America/New_York (EST)">America/New_York (EST)</option>
                   <option value="America/Chicago (CST)">America/Chicago (CST)</option>
                   <option value="Europe/London (GMT)">Europe/London (GMT)</option>
-                  <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST)</option>
                   <option value="UTC">UTC</option>
                 </select>
               </div>
@@ -181,9 +196,13 @@
                 <label class="form-label small fw-semibold">Inspection Coordinator</label>
                 <input type="text" id="viCoordinator" class="form-control form-control-sm" required>
               </div>
-              <div class="col-12">
-                <label class="form-label small fw-semibold">Simulated Meeting Room Link</label>
-                <input type="text" id="viMeetingLink" class="form-control form-control-sm" required>
+              <div class="col-md-6" id="viVenueGroup">
+                <label class="form-label small fw-semibold">Campus Venue / Room Details</label>
+                <input type="text" id="viVenue" class="form-control form-control-sm" placeholder="Campus building, boardroom, or virtual hub">
+              </div>
+              <div class="col-md-6" id="viMeetingLinkGroup">
+                <label class="form-label small fw-semibold">Meeting Room Link (for Online / Hybrid)</label>
+                <input type="text" id="viMeetingLink" class="form-control form-control-sm" placeholder="https://meet.acbsp-portal.example/room-...">
               </div>
               <div class="col-12">
                 <label class="form-label small fw-semibold">Assign Panel Members</label>
