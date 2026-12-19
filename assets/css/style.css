@@ -1000,20 +1000,40 @@ button.evidence-chip:hover {
 /* ==========================================================================
    Cards, KPIs, Tables, Badges (Uniform Alignment & Typography)
    ========================================================================== */
+.min-w-0 { min-width: 0 !important; }
+.border-teal {
+  border-color: var(--teal-600) !important;
+  box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.2), var(--shadow-sm) !important;
+}
+
 .enterprise-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
 }
 
-.enterprise-card .card-header {
+.enterprise-card > .card-header {
   background: transparent;
   border-bottom: 1px solid var(--border-color);
   padding: 13px 18px;
   font-weight: 600;
   font-size: 0.94rem;
   color: var(--navy-900);
+}
+
+.enterprise-card > .card-body {
+  flex: 1 1 auto;
+}
+
+.enterprise-card > .card-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-color);
+  background: #ffffff;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .kpi-card {

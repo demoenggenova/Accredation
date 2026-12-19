@@ -17,15 +17,32 @@
       <main class="app-content">
         <div class="page-header" id="pageHeaderSlot"></div>
 
-        <div class="enterprise-card mb-3">
-          <div class="card-header"><i class="bi bi-envelope-fill text-navy me-2"></i>Communications Addressed to Your Institution (Simulated Log)</div>
+        <div class="alert alert-info border-0 shadow-sm small mb-3">
+          <i class="bi bi-info-circle-fill me-2"></i><strong>Communications &amp; Publicity Hub:</strong> Review official SMS, WhatsApp, and Email notifications sent to your institution alongside published ACBSP accreditation announcements (simulated).
+        </div>
+
+        <div class="row g-3 mb-3" id="collegeCommKpiRow"></div>
+
+        <div class="enterprise-card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="bi bi-envelope-fill text-navy me-2"></i>Communications Addressed to Your Institution (Simulated Log)</span>
+            <div class="d-flex flex-wrap gap-2">
+              <input type="text" id="colCommSearchInput" class="form-control form-control-sm" style="width:200px" placeholder="Search subject...">
+              <select id="colCommChannelFilter" class="form-select form-select-sm" style="width:140px">
+                <option value="">All Channels</option>
+                <option value="Email">Email</option>
+                <option value="SMS">SMS</option>
+                <option value="WhatsApp">WhatsApp</option>
+              </select>
+            </div>
+          </div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Channel</th>
-                    <th>Subject</th>
+                    <th>Subject &amp; Audience</th>
                     <th>Date</th>
                     <th>Delivery Status</th>
                     <th class="text-end">Action</th>
@@ -37,7 +54,10 @@
           </div>
         </div>
 
-        <h6 class="fw-bold text-navy mb-2"><i class="bi bi-megaphone-fill text-teal me-2"></i>Published Accreditation Announcements</h6>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h6 class="fw-bold text-navy mb-0"><i class="bi bi-megaphone-fill text-teal me-2"></i>Published Accreditation Announcements</h6>
+          <span class="small text-muted" id="collegePubCountBadge"></span>
+        </div>
         <div class="row g-3" id="collegePublishedAnnouncementsGrid"></div>
       </main>
     </div>

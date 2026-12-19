@@ -1826,25 +1826,46 @@
 
     var data = Storage.getData();
     var instId = session.institutionId;
-    var comms = (data.communications || []).filter(function (c) {
+    var allComms = (data.communications || []).filter(function (c) {
       return (c.recipientIds || []).indexOf(instId) !== -1 || c.targetLabel === 'All Registered Institutions';
     });
+    var published = (data.socialAnnouncements || []).filter(function (a) { return a.status === 'Published'; });
+    published.sort(function (a, b) {
+      return (b.institutionId === instId ? 1 : 0) - (a.institutionId === instId ? 1 : 0);
+    });
 
-    var commBody = document.getElementById('collegeCommTableBody');
-    if (commBody) {
+    var emCount = allComms.filter(function (c) { return c.channel === 'Email'; }).length;
+    var msgCount = allComms.filter(function (c) { return c.channel === 'SMS' || c.channel === 'WhatsApp'; }).length;
+    renderKpiCards(document.getElementById('collegeCommKpiRow'), 'col-12 col-sm-6 col-xl-3', [
+      { label: 'Total Communications', val: allComms.length, icon: 'bi-envelope-fill', bg: 'bg-navy-soft' },
+      { label: 'Email Notices', val: emCount, icon: 'bi-send-check-fill', bg: 'bg-primary-subtle text-primary' },
+      { label: 'SMS / WhatsApp Alerts', val: msgCount, icon: 'bi-chat-dots-fill', bg: 'bg-success-subtle text-success' },
+      { label: 'Published Announcements', val: published.length, icon: 'bi-megaphone-fill', bg: 'bg-teal-soft' }
+    ]);
+
+    function renderCommTable() {
+      var q = document.getElementById('colCommSearchInput') ? document.getElementById('colCommSearchInput').value.trim().toLowerCase() : '';
+      var ch = document.getElementById('colCommChannelFilter') ? document.getElementById('colCommChannelFilter').value : '';
+      var comms = allComms.filter(function (c) {
+        if (ch && c.channel !== ch) return false;
+        if (q && (c.subject + ' ' + c.targetLabel + ' ' + c.message).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var commBody = document.getElementById('collegeCommTableBody');
+      if (!commBody) return;
       commBody.innerHTML = comms.length ? comms.map(function (c) {
         return '<tr>' +
           '<td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">' + App.escapeHtml(c.channel) + '</span></td>' +
-          '<td class="fw-semibold">' + App.escapeHtml(c.subject) + '</td>' +
+          '<td><div class="fw-semibold">' + App.escapeHtml(c.subject) + '</div><small class="text-muted">' + App.escapeHtml(c.targetLabel) + '</small></td>' +
           '<td class="text-nowrap small">' + App.escapeHtml(c.scheduledAt) + '</td>' +
           '<td class="text-nowrap">' + App.statusBadge(c.status) + '</td>' +
           '<td class="text-end text-nowrap"><div class="table-action-group"><button type="button" class="btn btn-xs btn-outline-primary col-comm-view" data-id="' + App.escapeHtml(c.id) + '"><i class="bi bi-eye-fill"></i>Read</button></div></td>' +
         '</tr>';
-      }).join('') : '<tr><td colspan="5" class="text-center text-muted py-4">No official communications recorded for your institution yet.</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="text-center text-muted py-4">No official communications match your filter.</td></tr>';
 
       commBody.querySelectorAll('.col-comm-view').forEach(function (btn) {
         btn.onclick = function () {
-          var c = comms.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+          var c = allComms.find(function (x) { return x.id === btn.getAttribute('data-id'); });
           if (!c) return;
           App.openDetailModal(c.subject,
             '<p class="small text-muted">Channel: ' + App.escapeHtml(c.channel) + ' &bull; Date: ' + App.escapeHtml(c.scheduledAt) + '</p>' +
@@ -1854,24 +1875,37 @@
       });
     }
 
+    var sIn = document.getElementById('colCommSearchInput');
+    var chSel = document.getElementById('colCommChannelFilter');
+    if (sIn) sIn.addEventListener('input', renderCommTable);
+    if (chSel) chSel.addEventListener('change', renderCommTable);
+    renderCommTable();
+
+    var pubCntEl = document.getElementById('collegePubCountBadge');
+    if (pubCntEl) pubCntEl.textContent = published.length + ' Published Showcase(s)';
+
     var pubGrid = document.getElementById('collegePublishedAnnouncementsGrid');
     if (pubGrid) {
-      var published = (data.socialAnnouncements || []).filter(function (a) { return a.status === 'Published'; });
-      published.sort(function (a, b) {
-        return (b.institutionId === instId ? 1 : 0) - (a.institutionId === instId ? 1 : 0);
-      });
       pubGrid.innerHTML = published.length ? published.map(function (a) {
         var isOwn = a.institutionId === instId;
-        return '<div class="col-md-6"><div class="enterprise-card h-100 ' + (isOwn ? 'border-teal' : '') + '">' +
+        return '<div class="col-12 col-lg-6"><div class="enterprise-card h-100 ' + (isOwn ? 'border-teal' : '') + '">' +
           '<div class="card-header d-flex justify-content-between align-items-center gap-2">' +
-            '<span class="min-w-0">' + App.escapeHtml(a.institutionName) + (isOwn ? ' <span class="badge bg-teal text-white ms-1">Your Institution</span>' : '') + '</span>' +
-            App.statusBadge(a.status) +
+            '<span class="fw-bold text-navy text-truncate min-w-0">' + App.escapeHtml(a.institutionName) + '</span>' +
+            '<span class="flex-shrink-0">' + App.statusBadge(a.status) + '</span>' +
           '</div>' +
-          '<div class="card-body">' +
-            '<div class="small text-muted mb-2">' + App.escapeHtml(a.country + ' • ' + a.category + ' • Validity: ' + a.validity) + '</div>' +
-            '<p class="small mb-2">' + App.escapeHtml(a.description) + '</p>' +
-            '<div class="p-2 bg-light rounded small mb-2">' + App.escapeHtml(a.content) + '</div>' +
-            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1 mb-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
+          '<div class="card-body d-flex flex-column justify-content-between gap-2">' +
+            '<div>' +
+              '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small text-muted mb-2">' +
+                '<span>' + App.escapeHtml(a.country + ' • ' + a.category + ' • Validity: ' + a.validity) + '</span>' +
+                (isOwn ? '<span class="badge bg-teal text-white">Your Institution</span>' : '') +
+              '</div>' +
+              '<p class="small mb-2">' + App.escapeHtml(a.description) + '</p>' +
+            '</div>' +
+            '<div class="p-2 bg-light border rounded small">' + App.escapeHtml(a.content) + '</div>' +
+          '</div>' +
+          '<div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">' +
+            '<div>' + (a.channels || []).map(function (ch) { return '<span class="badge bg-primary-subtle text-primary me-1">' + App.escapeHtml(ch) + '</span>'; }).join('') + '</div>' +
+            '<small class="text-teal fw-semibold text-truncate">' + App.escapeHtml(a.website || '') + '</small>' +
           '</div>' +
         '</div></div>';
       }).join('') : '<div class="col-12 text-muted small">No published announcements available.</div>';
