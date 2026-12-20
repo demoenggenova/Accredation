@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Architecture &amp; Capabilities Deck (PPD) | ACBSP Accreditation Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #071B32;
+      --navy-900: #0B2948;
+      --navy-800: #133B63;
+      --teal-600: #0D9488;
+      --teal-500: #12B8AD;
+      --teal-100: #CCFBF1;
+      --bg-page: #F4F7FB;
+      --border: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .ppd-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Hero Banner */
+    .ppd-hero {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(18, 184, 173, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(8, 126, 170, 0.24) 0%, transparent 44%),
+        linear-gradient(135deg, #071B32 0%, #0B2948 58%, #0E3F5E 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 32px 34px;
+      box-shadow: 0 18px 42px rgba(7, 27, 50, 0.18);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ppd-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 184, 173, 0.18);
+      border: 1px solid rgba(92, 225, 213, 0.42);
+      color: #5CE1D5;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ppd-hero h1 {
+      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .ppd-hero h1 span { color: #5CE1D5; }
+    .ppd-stat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .ppd-stat-pill .num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #5CE1D5;
+      line-height: 1.1;
+    }
+    .ppd-stat-pill .lbl {
+      font-size: 0.74rem;
+      color: rgba(226, 232, 240, 0.88);
+    }
+
+    /* Section Card */
+    .ppd-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.05);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .ppd-card-header {
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--border);
+      background: #FAFCFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ppd-card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-950);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .ppd-section-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal-600);
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Architecture Block Diagram */
+    .arch-diagram {
+      padding: 22px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+    }
+    .arch-tier {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      position: relative;
+    }
+    .arch-tier-navy { border-color: #1E3A5F; background: #F8FBFF; }
+    .arch-tier-teal { border-color: #0D9488; background: #F4FFFC; }
+    .arch-tier-slate { border-color: #64748B; background: #F8FAFC; }
+
+    .arch-tier-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      padding: 3px 11px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .bg-navy-label { background: var(--navy-950); }
+    .bg-teal-label { background: var(--teal-600); }
+    .bg-slate-label { background: #334155; }
+
+    .block-node {
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--navy-900);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      height: 100%;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.04);
+    }
+    .block-node.teal-accent { border-left-color: var(--teal-500); }
+    .block-node.blue-accent { border-left-color: #0284C7; }
+    .block-node.amber-accent { border-left-color: #D97706; }
+    .block-node.purple-accent { border-left-color: #7C3AED; }
+    .block-node-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy-950);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .block-node-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .arch-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 0;
+      color: var(--teal-600);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .arch-connector-pill {
+      background: #ECFEFF;
+      border: 1px solid #A5F3FC;
+      color: #0E7490;
+      padding: 3px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Engine Detail Cards */
+    .engine-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+      padding: 16px 18px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .engine-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(7, 27, 50, 0.08);
+    }
+    .engine-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .io-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2E8F0;
+      font-size: 0.72rem;
+    }
+    .io-chip {
+      background: #F1F5F9;
+      color: #334155;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-weight: 600;
+    }
+    .io-chip.out {
+      background: #F0FDFA;
+      color: #0F766E;
+      border: 1px solid #CCFBF1;
+    }
+
+    /* Lifecycle Flow */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .flow-step {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-top: 4px solid var(--teal-500);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+    }
+    .flow-step-num {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--teal-600);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .flow-step h6 {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--navy-950);
+      margin-bottom: 4px;
+    }
+    .flow-step p {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    @media (max-width: 991.98px) {
+      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575.98px) {
+      .flow-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #FFFFFF; }
+      .ppd-shell { max-width: 100%; padding: 0; }
+      .no-print { display: none !important; }
+      .ppd-card, .ppd-hero { box-shadow: none !important; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ppd-shell">
+    <!-- 1. EXECUTIVE HERO -->
+    <section class="ppd-hero">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div style="max-width: 820px;">
+          <div class="ppd-hero-badge">
+            <i class="bi bi-shield-fill-check"></i>
+            <span>Product Presentation Document (PPD) &bull; System Architecture</span>
+          </div>
+          <h1>ACBSP <span>Accreditation Management Portal</span></h1>
+          <p class="mb-3 opacity-75" style="font-size: 0.96rem;">
+            An end-to-end digital accreditation lifecycle suite empowering Accreditation Boards, Peer Review Panels, Finance/Operations Teams, and Higher-Education Institutions from registration and subscription through AI-assisted self-study, inspection, scoring, and certification.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 no-print">
+          <a href="login.html" class="btn btn-light btn-sm fw-semibold px-3">
+            <i class="bi bi-box-arrow-in-right me-1 text-primary"></i>Launch Live Portal
+          </a>
+          <button type="button" onclick="window.print()" class="btn btn-sm fw-semibold px-3 text-white" style="background:#12B8AD;border-color:#12B8AD;">
+            <i class="bi bi-printer-fill me-1"></i>Print / Save PDF Deck
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-2 mt-2">
+        <div class="col-6 col-md-3">
+          <div class="ppd-stat-pill">
+            <div class="num">10 Engines</div>
+            <div class="lbl">Modular Business &amp; Quality Cores</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ppd-stat-pill">
+            <div class="num">35 Screens</div>
+            <div class="lbl">Admin, College &amp; Architecture Views</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ppd-stat-pill">
+            <div class="num">12+ Roles</div>
+            <div class="lbl">Super Admin, Panel, Finance &amp; College RBAC</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ppd-stat-pill">
+            <div class="num">100% Client-Side</div>
+            <div class="lbl">HTML5, BS 5.3, Chart.js &amp; LocalStorage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SYSTEM ARCHITECTURE BLOCK DIAGRAM -->
+    <section class="ppd-card">
+      <div class="ppd-card-header">
+        <h2 class="ppd-card-title"><i class="bi bi-diagram-3-fill text-teal"></i>Product Architecture &amp; Functional Block Diagram</h2>
+        <span class="ppd-section-tag">3-Tier Modular Architecture</span>
+      </div>
+      <div class="arch-diagram">
+        <!-- TIER 1: PRESENTATION & RBAC PORTALS -->
+        <div class="arch-tier arch-tier-navy">
+          <div class="arch-tier-label bg-navy-label"><i class="bi bi-window-sidebar"></i>Layer 1 &mdash; Experience Portals &amp; Role-Based Access Gateway</div>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <div class="block-node">
+                <div class="block-node-title"><i class="bi bi-shield-lock-fill text-primary"></i>Authentication &amp; RBAC Router</div>
+                <div class="block-node-sub">Dual login gateway (<code>admin</code> / <code>college</code>), Remember-Me, role simulator for Super Admin, Panel Member, Finance Admin, Comm Admin, Social Media Admin &amp; 7 College roles.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="block-node teal-accent">
+                <div class="block-node-title"><i class="bi bi-speedometer2 text-teal"></i>Super Admin Operations Console</div>
+                <div class="block-node-sub">18 integrated modules spanning institutions, frameworks, workflow approvals, panels, virtual/on-campus inspections, finance, subscriptions, tickets &amp; national analytics.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="block-node blue-accent">
+                <div class="block-node-title"><i class="bi bi-bank2 text-info"></i>Institution / College Self-Service</div>
+                <div class="block-node-sub">14 institution-scoped views: profile, user RBAC, applications, framework workspace, year-wise evidence vault, AI self-assessment, payments, tickets &amp; membership.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-connector">
+          <span class="arch-connector-pill"><i class="bi bi-arrow-down-up"></i>Role-Scoped Reads &amp; Writes &bull; Dynamic DOM Controllers (<code>admin.js</code>, <code>college.js</code>, <code>enterprise-ops.js</code>, <code>enterprise-biz.js</code>)</span>
+        </div>
+
+        <!-- TIER 2: 10 CORE ENGINES -->
+        <div class="arch-tier arch-tier-teal">
+          <div class="arch-tier-label bg-teal-label"><i class="bi bi-cpu-fill"></i>Layer 2 &mdash; Core Domain &amp; Business Processing Engines</div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6 col-xl">
+              <div class="block-node">
+                <div class="block-node-title"><i class="bi bi-layers-fill text-primary"></i>1. Framework Creation Engine</div>
+                <div class="block-node-sub">Versioned Standards &rarr; Criteria &rarr; Sub-Criteria builder, Draft/Active/Archived, Clone, Preview, &amp; Custom College Override.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node teal-accent">
+                <div class="block-node-title"><i class="bi bi-calculator-fill text-teal"></i>2. Scoring &amp; Weightage Engine</div>
+                <div class="block-node-sub">Weighted rollup across 7 standards (100%); computes Self, AI, Reviewer &amp; Final Panel composite scores.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node purple-accent">
+                <div class="block-node-title"><i class="bi bi-stars text-primary"></i>3. AI Evaluation Engine (Sim)</div>
+                <div class="block-node-sub">4-parameter evaluator (Relevance, Evidence, Quality, Compliance) generating scores &amp; improvement actions.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node blue-accent">
+                <div class="block-node-title"><i class="bi bi-send-check-fill text-info"></i>4. Application Workflow Engine</div>
+                <div class="block-node-sub">11-stage accreditation state machine, stage deadline timers, clarifications, reviewer &amp; panel assignment.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node amber-accent">
+                <div class="block-node-title"><i class="bi bi-folder-fill text-warning"></i>5. Documentation &amp; PDF Engine</div>
+                <div class="block-node-sub">Multi-year repository (2024&ndash;2027), gap detector, pure-JS ACBSP PDF report &amp; certificate generator.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-md-6 col-xl">
+              <div class="block-node teal-accent">
+                <div class="block-node-title"><i class="bi bi-camera-video-fill text-teal"></i>6. Inspection &amp; Panel Engine</div>
+                <div class="block-node-sub">On-Campus, Online &amp; Hybrid site-visit scheduling, agendas, meeting access, criterion scoring &amp; recordings.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node">
+                <div class="block-node-title"><i class="bi bi-patch-check-fill text-success"></i>7. Subscription Engine</div>
+                <div class="block-node-sub">Configurable membership tiers, cycle validity, renewal alerts, payment settlement &amp; country metrics.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node amber-accent">
+                <div class="block-node-title"><i class="bi bi-wallet-fill text-warning"></i>8. Finance &amp; Budget Engine</div>
+                <div class="block-node-sub">Multi-FY revenue ledger, 10 budget heads with live utilization %, expense approvals &amp; reimbursements.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node purple-accent">
+                <div class="block-node-title"><i class="bi bi-ticket-perforated-fill text-danger"></i>9. Grievance &amp; SLA Engine</div>
+                <div class="block-node-sub">10-category ticketing, elapsed/remaining SLA countdown, auto breach flagging, escalation &amp; audit comments.</div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xl">
+              <div class="block-node blue-accent">
+                <div class="block-node-title"><i class="bi bi-megaphone-fill text-info"></i>10. Broadcast &amp; Publicity Engine</div>
+                <div class="block-node-sub">Targeted Email/SMS/WhatsApp campaigns, reusable templates, social post previews &amp; national GIS analytics.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-connector">
+          <span class="arch-connector-pill"><i class="bi bi-database-fill-gear"></i>Transactional State Sync &bull; JSON Schema Auto-Migration &bull; Audit Logging</span>
+        </div>
+
+        <!-- TIER 3: PLATFORM DATA & SHARED SERVICES -->
+        <div class="arch-tier arch-tier-slate">
+          <div class="arch-tier-label bg-slate-label"><i class="bi bi-hdd-stack-fill"></i>Layer 3 &mdash; Client-Side Data Persistence, Analytics &amp; Embedded Utilities</div>
+          <div class="row g-2">
+            <div class="col-md-3">
+              <div class="block-node">
+                <div class="block-node-title"><i class="bi bi-database-fill text-navy"></i>LocalStorage State Store</div>
+                <div class="block-node-sub">Single-source JSON state (<code>acbsp_accreditation_portal_v2</code>), JSON backup/restore, auto-migration &amp; 100-event audit trail.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="block-node teal-accent">
+                <div class="block-node-title"><i class="bi bi-bar-chart-fill text-teal"></i>Chart.js Analytics Layer</div>
+                <div class="block-node-sub">30+ dynamic charts with global <code>acbspDataLabels</code> plugin, drill-down chart popups &amp; live filter bindings.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="block-node blue-accent">
+                <div class="block-node-title"><i class="bi bi-file-earmark-pdf-fill text-danger"></i>Client PDF &amp; CSV Exporter</div>
+                <div class="block-node-sub">Zero-dependency PDF stream builder generating multi-page ACBSP evaluation reports, receipts, certificates &amp; CSVs.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="block-node purple-accent">
+                <div class="block-node-title"><i class="bi bi-robot text-primary"></i>ACBSP Process Assistant</div>
+                <div class="block-node-sub">Context-aware floating assistant guiding Admins and Institutions through workflows, scores, docs &amp; tickets.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DETAILED ENGINE SPECIFICATIONS -->
+    <section class="ppd-card">
+      <div class="ppd-card-header">
+        <h2 class="ppd-card-title"><i class="bi bi-gear-wide-connected text-navy"></i>Core Product Engines &mdash; Functional Deep Dive</h2>
+        <span class="ppd-section-tag">10 Specialized Engines</span>
+      </div>
+      <div class="p-3 p-md-4">
+        <div class="row g-3">
+          <!-- Engine 1 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-primary-subtle text-primary"><i class="bi bi-layers-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 01 &bull; <code>framework.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Framework Creation &amp; Versioning Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Creates, clones, previews, publishes, and archives ACBSP accreditation versions (e.g., <strong>V0.9</strong> Archived, <strong>V1.0</strong> Active, <strong>V2.0</strong> Active, <strong>V3.0</strong> Draft). Preserves historical framework snapshots on past applications while allowing institutions to build isolated <strong>Internal Custom Frameworks</strong> and Supplementary Criteria with Super Admin override control.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Standards &amp; 21+ Criteria</span>
+                <span class="io-chip out">Out: Versioned Rubrics &amp; Score Rules</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 2 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-success-subtle text-success"><i class="bi bi-patch-check-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 02 &bull; <code>enterprise-biz.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Subscription &amp; Membership Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Manages institutional onboarding plans (<strong>Basic</strong>, <strong>Institutional</strong>, <strong>Premium</strong>, <strong>Application Bundle</strong>), tracks validity dates, flags <code>Renewal Due</code> / <code>Expired</code> states, supports simulated payment &amp; 12-month auto-renewal, and automatically posts settled fees directly into the <strong>Finance Revenue Ledger</strong>.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Plans, Institutions &amp; Payments</span>
+                <span class="io-chip out">Out: Active Memberships &amp; 6 Analytics Charts</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 3 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-info-subtle text-info-emphasis"><i class="bi bi-calculator-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 03 &bull; <code>scoring.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Accreditation Scoring &amp; Weightage Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Computes criterion-level attainment and aggregates weighted scores across 7 ACBSP Standards (<strong>Leadership 15%, Strategic Planning 15%, Stakeholder Focus 15%, Measurement 10%, Faculty 15%, Process 15%, Results 15%</strong>). Supports dynamic Admin weight editing while excluding institution supplementary criteria from official scores.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Self, AI, Reviewer &amp; Panel Marks</span>
+                <span class="io-chip out">Out: Weighted Institutional Scorecards</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 4 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-stars"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 04 &bull; <code>ai-simulation.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">AI-Assisted Self-Assessment Engine (Simulated)</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Evaluates institutional criterion narratives and mapped attachments using configurable rule weights (<strong>Relevance 30%, Evidence 25%, Doc Quality 25%, Compliance 20%</strong>). Generates diagnostic strengths, gaps, missing evidence alerts, and actionable recommendations with iterative re-evaluation support.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Narrative Text + Mapped Files</span>
+                <span class="io-chip out">Out: 0&ndash;100 AI Readiness Score &amp; Action Plan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 5 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-primary-subtle text-primary"><i class="bi bi-camera-video-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 05 &bull; <code>enterprise-ops.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">On-Campus &amp; Online Inspection Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Schedules <strong>Online</strong>, <strong>On Campus</strong>, and <strong>Hybrid</strong> accreditation site visits, assigns Panel Members &amp; Coordinators, manages session agendas, provides a dedicated Panel Inspection Workspace (criteria evaluation, evidence uploads, findings submission), and maintains role-restricted session recordings.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Mode (Online/Campus), Panel &amp; Criteria</span>
+                <span class="io-chip out">Out: Visit Reports &amp; Session Summaries</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 6 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-success-subtle text-success"><i class="bi bi-wallet-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 06 &bull; <code>enterprise-biz.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Finance, Budget &amp; Reimbursement Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Tracks multi-Financial-Year ledgers (<code>FY 2025&ndash;2028</code>), 6 revenue streams, and 10 budget heads with live <strong>Actual Expense</strong>, <strong>Available Budget</strong>, and <strong>Utilization %</strong> computation. Enforces Expense &amp; Panel/Staff Reimbursement workflows (<code>Submitted &rarr; Verification &rarr; Approved &rarr; Paid</code>) with PDF voucher downloads.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: FY, Revenues, Budgets, Claims</span>
+                <span class="io-chip out">Out: 10 Live KPIs, 7 Charts &amp; PDF Vouchers</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 7 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-danger-subtle text-danger"><i class="bi bi-ticket-perforated-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 07 &bull; <code>enterprise-biz.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Grievance, Ticketing &amp; SLA Tracking Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Provides institution-scoped grievance filing across 10 categories with file attachments, reopen capability, and department/coordinator routing. Runs a live <strong>Time-Driven SLA Engine</strong> computing elapsed vs remaining hours, highlighting SLA breaches, and triggering escalation workflows.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Priority SLA Targets (24h&ndash;96h)</span>
+                <span class="io-chip out">Out: Live SLA Status, Internal/Public Replies</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 8 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-info-subtle text-info-emphasis"><i class="bi bi-megaphone-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 08 &bull; <code>enterprise-ops.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Communication, Broadcast &amp; Publicity Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Executes simulated multi-channel broadcasts (<strong>Email, SMS, WhatsApp</strong>) with dynamic recipient targeting by Institution, Country/State, 10 Application Stages, or Membership Status, plus a <strong>Social Media Publicity Showcase</strong> previewing Website, LinkedIn, Instagram, Facebook &amp; X accreditation announcements.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Templates, Audience Rules &amp; Media</span>
+                <span class="io-chip out">Out: Campaign Logs &amp; Public Announcements</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 9 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-folder-fill"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 09 &bull; <code>documents.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">Year-Wise Documentation &amp; Client PDF Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Maintains cycle-isolated evidence portfolios (<code>2024&ndash;2025</code>, <code>2025&ndash;2026</code>, <code>2026&ndash;2027</code>) with drag-and-drop uploads, document versioning, approval states, and missing evidence detection. Generates structured ACBSP PDF evaluation reports, fee receipts, and printable certificates purely in JavaScript.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Uploaded Files &amp; Portal Datasets</span>
+                <span class="io-chip out">Out: Valid Multi-Page PDFs &amp; Certificates</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 10 -->
+          <div class="col-lg-6">
+            <div class="engine-card">
+              <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="engine-icon bg-primary-subtle text-primary"><i class="bi bi-globe-americas"></i></div>
+                  <div>
+                    <div class="small text-muted fw-bold">ENGINE 10 &bull; <code>enterprise-ops.js</code> &amp; <code>admin.js</code></div>
+                    <h5 class="fw-bold mb-0 fs-6">National Accreditation &amp; Workflow Governance Engine</h5>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Powers the <strong>11-stage Application State Machine</strong> (Draft &rarr; Approved/Rejected) alongside the <strong>Country-Wide Accredited Institutions Dashboard</strong> featuring searchable country/state/status/type/year filters, 6 geographic trend charts, and complete institutional cycle histories.</p>
+              </div>
+              <div class="io-strip">
+                <span class="io-chip">In: Institution Geo &amp; Application States</span>
+                <span class="io-chip out">Out: National Insights &amp; CSV/PDF Reports</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. END-TO-END ACCREDITATION LIFECYCLE FLOW -->
+    <section class="ppd-card">
+      <div class="ppd-card-header">
+        <h2 class="ppd-card-title"><i class="bi bi-signpost-split-fill text-teal"></i>End-to-End Accreditation Lifecycle Flow</h2>
+        <span class="ppd-section-tag">Cross-Engine Orchestration</span>
+      </div>
+      <div class="p-3 p-md-4">
+        <div class="flow-grid">
+          <div class="flow-step">
+            <div class="flow-step-num">Step 01</div>
+            <h6>Onboarding &amp; Membership</h6>
+            <p>Institution registers with Country/State metadata, selects a Membership Plan, and activates Subscription &amp; Revenue sync.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num">Step 02</div>
+            <h6>Framework &amp; Application</h6>
+            <p>Admin publishes ACBSP Version; Institution submits Initial/Reaccreditation application and settles fees.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num">Step 03</div>
+            <h6>Self-Study &amp; Evidence</h6>
+            <p>Departments map criteria, upload year-wise documentation, and run AI-Assisted Self-Assessment for readiness.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num">Step 04</div>
+            <h6>Peer &amp; Panel Review</h6>
+            <p>Assigned reviewers and review panels score criteria, request clarifications, and resolve grievances under SLA.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num">Step 05</div>
+            <h6>On-Campus / Online Visit</h6>
+            <p>Panel conducts scheduled Online, On-Campus, or Hybrid inspection with live agendas, observations &amp; expense claims.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num">Step 06</div>
+            <h6>Certification &amp; Publicity</h6>
+            <p>Final weighted score triggers Approved status, printable ACBSP Certificate, PDF Report &amp; Social Media recognition.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RBAC ACCESS & TECHNICAL SUMMARY -->
+    <section class="ppd-card mb-0">
+      <div class="ppd-card-header">
+        <h2 class="ppd-card-title"><i class="bi bi-people-fill text-navy"></i>Role-Based Access Control (RBAC) &amp; Technical Matrix</h2>
+        <span class="ppd-section-tag">Security &amp; Technology Stack</span>
+      </div>
+      <div class="p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Portal Role</th>
+                <th>Scope &amp; Data Isolation</th>
+                <th>Permitted Engines &amp; Capabilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold text-navy text-nowrap">Super Admin</td>
+                <td>Global Platform Scope</td>
+                <td>Unrestricted access to all 18 Admin modules, Framework Overrides, Application Decisions, Financial Years, Budgets &amp; System Settings.</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-navy text-nowrap">Panel Member</td>
+                <td>Assigned Inspections Only</td>
+                <td>Scoped to assigned Online/On-Campus Inspection Schedules, Panel Inspection Workspace, Criteria Observations, &amp; authorized Recordings.</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-navy text-nowrap">Finance Administrator</td>
+                <td>Financial Operations Scope</td>
+                <td>Manages Fee Tracking, Subscriptions, Revenue Ledgers, 10 Budget Heads, Expense Approvals, &amp; Panel/Staff Reimbursements.</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-navy text-nowrap">Communication &amp; Social Admins</td>
+                <td>Outreach &amp; Publicity Scope</td>
+                <td>Creates targeted Email/SMS/WhatsApp campaigns, templates, and official Website/Social Media accreditation announcements.</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-teal text-nowrap">Institution Administrator &amp; 6 Staff Roles</td>
+                <td>Strict Institution-ID Isolation</td>
+                <td>Manages institution profile, custom users, applications, self-study workspace, year-wise docs, AI assessment, payments, tickets &amp; subscriptions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
